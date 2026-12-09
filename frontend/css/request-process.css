@@ -1,0 +1,871 @@
+/* ==========================================
+   1. CẤU HÌNH CHUNG
+========================================== */
+
+.rp-page {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 24px;
+    color: #17243b;
+}
+
+.rp-page * {
+    box-sizing: border-box;
+}
+
+.rp-page [hidden] {
+    display: none !important;
+}
+
+.rp-page button,
+.rp-page textarea {
+    font-family: inherit;
+}
+
+.rp-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   2. BREADCRUMB
+========================================== */
+
+.rp-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.rp-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.rp-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.rp-breadcrumb svg {
+    width: 15px;
+    height: 15px;
+}
+
+
+/* ==========================================
+   3. TIÊU ĐỀ TRANG
+========================================== */
+
+.rp-heading {
+    margin-bottom: 24px;
+}
+
+.rp-heading h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.rp-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   4. THÔNG TIN BÀI ĐĂNG
+========================================== */
+
+.rp-post-card {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 22px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.rp-post-image {
+    position: relative;
+    flex-shrink: 0;
+    width: 160px;
+    height: 120px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #f1f5f9;
+}
+
+.rp-post-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rp-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #94a3b8;
+}
+
+.rp-image-placeholder svg {
+    width: 38px;
+    height: 38px;
+}
+
+.rp-post-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-post-information h2 {
+    margin: 0 0 12px;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+}
+
+.rp-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    margin-top: 15px;
+}
+
+.rp-post-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.rp-post-meta svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+}
+
+.rp-post-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 15px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.rp-post-detail svg {
+    width: 15px;
+    height: 15px;
+}
+
+
+/* ==========================================
+   5. BỐ CỤC HAI CỘT
+========================================== */
+
+.rp-layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.85fr)
+                           minmax(0, 1.65fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.rp-panel {
+    min-width: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.rp-panel-header {
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.rp-panel-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.rp-panel-header p {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   6. DANH SÁCH YÊU CẦU
+========================================== */
+
+.rp-request-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 720px;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.rp-request-card {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #17243b;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rp-request-card:hover {
+    border-color: #93c5fd;
+    background: #f8fbff;
+}
+
+.rp-request-card.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.rp-request-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.rp-request-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.rp-request-avatar svg {
+    width: 20px;
+    height: 20px;
+}
+
+.rp-request-person {
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-request-person strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.rp-request-person span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.rp-request-date {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 13px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.rp-request-date svg {
+    width: 15px;
+    height: 15px;
+}
+
+.rp-request-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.rp-request-bottom > svg {
+    width: 17px;
+    height: 17px;
+    color: #94a3b8;
+}
+
+
+/* ==========================================
+   7. NHÃN TRẠNG THÁI
+========================================== */
+
+.rp-status {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rp-status.status-processing,
+.rp-status.status-pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.rp-status.status-confirmed,
+.rp-status.status-finding_owner {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.rp-status.status-rejected {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.rp-status.status-cancelled {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.rp-status.status-disputed {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+.rp-status.status-completed,
+.rp-status.status-returned {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.rp-status.status-searching {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+
+/* ==========================================
+   8. CHI TIẾT YÊU CẦU
+========================================== */
+
+.rp-detail-content {
+    padding: 24px;
+}
+
+.rp-detail-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.rp-info-item {
+    min-width: 0;
+}
+
+.rp-info-item label {
+    display: block;
+    margin-bottom: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.rp-info-item strong {
+    display: block;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.rp-detail-section {
+    margin-top: 24px;
+}
+
+.rp-detail-section h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.rp-text-content {
+    min-height: 60px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rp-muted {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   9. BẰNG CHỨNG SỞ HỮU
+========================================== */
+
+.rp-evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rp-evidence-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #334155;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.rp-evidence-file:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.rp-file-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.rp-file-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.rp-file-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-file-information strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #2563eb;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.rp-file-information span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.rp-evidence-file > svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    color: #64748b;
+}
+
+
+/* ==========================================
+   10. LƯU Ý VÀ KẾT QUẢ XỬ LÝ
+========================================== */
+
+.rp-privacy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px;
+    margin-top: 24px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.rp-privacy-note svg {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+}
+
+.rp-privacy-note p {
+    margin: 0;
+}
+
+.rp-state-notice {
+    padding: 15px;
+    margin-top: 20px;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    background: #f8fbff;
+    color: #1d4ed8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   11. CÁC NÚT XỬ LÝ
+========================================== */
+
+.rp-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 24px;
+    margin-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.rp-primary-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.rp-secondary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rp-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rp-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.rp-button-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.rp-button-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.rp-button-danger {
+    border-color: #fecaca;
+    background: #ffffff;
+    color: #dc2626;
+}
+
+.rp-button-danger:hover:not(:disabled) {
+    background: #fef2f2;
+}
+
+.rp-button-secondary {
+    border-color: #dbe3ed;
+    background: #ffffff;
+    color: #475569;
+}
+
+.rp-button-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.rp-button-primary.danger {
+    background: #dc2626;
+}
+
+.rp-button-primary.danger:hover:not(:disabled) {
+    background: #b91c1c;
+}
+
+.rp-primary-actions .rp-button-danger {
+    flex: 1;
+}
+
+.rp-primary-actions .rp-button-primary {
+    flex: 2;
+}
+
+.rp-secondary-actions .rp-button {
+    flex: 1;
+}
+
+
+/* ==========================================
+   12. TRẠNG THÁI TRỐNG
+========================================== */
+
+.rp-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 170px;
+    padding: 25px;
+    color: #94a3b8;
+    text-align: center;
+}
+
+.rp-empty svg {
+    width: 38px;
+    height: 38px;
+}
+
+.rp-empty p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   13. THÔNG BÁO
+========================================== */
+
+.rp-message {
+    padding: 15px 18px;
+    margin-bottom: 22px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background: #ecfdf5;
+    color: #15803d;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.rp-message.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+
+/* ==========================================
+   14. ĐANG TẢI
+========================================== */
+
+.rp-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 40px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.rp-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid #dbeafe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: rpSpin 0.8s linear infinite;
+}
+
+@keyframes rpSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==========================================
+   15. HỘP THOẠI XỬ LÝ
+========================================== */
+
+.rp-dialog {
+    width: min(500px, calc(100% - 32px));
+    max-height: calc(100% - 40px);
+    padding: 28px;
+    overflow-y: auto;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #17243b;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.18);
+}
+
+.rp-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.rp-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.rp-dialog-description {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.rp-dialog label {
+    display: block;
+    margin-bottom: 10px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rp-dialog textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 13px;
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+    outline: none;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+}
+
+.rp-dialog textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.rp-character-count {
+    margin-top: 7px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: right;
+}
+
+.rp-dialog-error {
+    padding: 12px;
+    margin-top: 14px;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.rp-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 22px;
+    margin-top: 22px;
+    border-top: 1px solid #e2e8f0;
+}
+
+
+/* ==========================================
+   16. RESPONSIVE
+========================================== */
+
+@media (max-width: 1050px) {
+
+    .rp-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .rp-request-list {
+        max-height: 350px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .rp-heading h1 {
+        font-size: 23px;
+    }
+
+    .rp-post-card {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .rp-post-image {
+        width: 100%;
+        height: 180px;
+    }
+
+    .rp-detail-content {
+        padding: 18px;
+    }
+
+    .rp-detail-info {
+        grid-template-columns: 1fr;
+    }
+
+    .rp-primary-actions,
+    .rp-secondary-actions,
+    .rp-dialog-actions {
+        flex-direction: column;
+    }
+
+    .rp-button {
+        width: 100%;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rp-spinner {
+        animation: none;
+    }
+
+}
+.rp-page #rpHandover {
+    flex: 1;
+    text-decoration: none;
+}

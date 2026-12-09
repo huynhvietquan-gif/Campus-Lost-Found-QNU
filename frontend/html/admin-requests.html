@@ -1,0 +1,739 @@
+<section class="ar-page" id="adminRequestsPage">
+
+    <!-- ======================================
+         1. TIÊU ĐỀ TRANG
+    ======================================= -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <h1>Giám sát yêu cầu nhận đồ</h1>
+
+            <p>
+
+                Theo dõi tiến trình xác minh, hỗ trợ
+                giải quyết tranh chấp và trao trả đồ vật.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div id="arMessage"
+         class="ar-message"
+         role="alert"
+         hidden></div>
+
+    <!-- ======================================
+         2. THỐNG KÊ YÊU CẦU
+    ======================================= -->
+
+    <div class="ar-statistics">
+
+        <!-- Tổng yêu cầu -->
+
+        <button type="button"
+                class="ar-stat-card"
+                data-request-filter="all">
+
+            <div class="ar-stat-icon ar-icon-blue">
+
+                <i data-lucide="clipboard-list"></i>
+
+            </div>
+
+            <div>
+
+                <span class="ar-stat-label">
+
+                    Tổng yêu cầu
+
+                </span>
+
+                <strong class="ar-stat-value"
+                        id="arTotal">0</strong>
+
+            </div>
+
+        </button>
+
+        <!-- Đang xử lý -->
+
+        <button type="button"
+                class="ar-stat-card"
+                data-request-filter="processing">
+
+            <div class="ar-stat-icon ar-icon-orange">
+
+                <i data-lucide="clock"></i>
+
+            </div>
+
+            <div>
+
+                <span class="ar-stat-label">
+
+                    Đang xử lý
+
+                </span>
+
+                <strong class="ar-stat-value"
+                        id="arProcessing">0</strong>
+
+            </div>
+
+        </button>
+
+        <!-- Đã xác nhận -->
+
+        <button type="button"
+                class="ar-stat-card"
+                data-request-filter="confirmed">
+
+            <div class="ar-stat-icon ar-icon-green">
+
+                <i data-lucide="circle-check"></i>
+
+            </div>
+
+            <div>
+
+                <span class="ar-stat-label">
+
+                    Đã xác nhận
+
+                </span>
+
+                <strong class="ar-stat-value"
+                        id="arConfirmed">0</strong>
+
+            </div>
+
+        </button>
+
+        <!-- Đã hủy -->
+
+        <button type="button"
+                class="ar-stat-card"
+                data-request-filter="cancelled">
+
+            <div class="ar-stat-icon ar-icon-gray">
+
+                <i data-lucide="circle-x"></i>
+
+            </div>
+
+            <div>
+
+                <span class="ar-stat-label">
+
+                    Đã hủy
+
+                </span>
+
+                <strong class="ar-stat-value"
+                        id="arCancelled">0</strong>
+
+            </div>
+
+        </button>
+
+    </div>
+
+    <!-- ======================================
+         3. DANH SÁCH YÊU CẦU
+    ======================================= -->
+
+    <div class="ar-card">
+
+        <div class="ar-card-header">
+
+            <h2>
+
+                Danh sách yêu cầu
+
+                <span class="ar-list-count">
+
+                    - <span id="arListCount">0</span>
+
+                </span>
+
+            </h2>
+
+            <button type="button"
+                    class="admin-button"
+                    id="arExport">
+
+                <i data-lucide="download"></i>
+
+                Xuất danh sách
+
+            </button>
+
+        </div>
+
+        <!-- Tìm kiếm và bộ lọc -->
+
+        <form class="ar-filter-form"
+              id="arFilterForm">
+
+            <div class="ar-search">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="arKeyword"
+                       maxlength="200"
+                       aria-label="Tìm kiếm yêu cầu"
+                       placeholder="Tìm mã yêu cầu, đồ vật, người dùng...">
+
+            </div>
+
+            <select id="arStatus"
+                    aria-label="Trạng thái">
+
+                <option value="all">
+
+                    Trạng thái: Tất cả
+
+                </option>
+
+                <option value="processing">
+
+                    Đang xử lý
+
+                </option>
+
+                <option value="confirmed">
+
+                    Đã xác nhận
+
+                </option>
+
+                <option value="cancelled">
+
+                    Đã hủy
+
+                </option>
+
+                <option value="disputed">
+
+                    Đang tranh chấp
+
+                </option>
+
+                <option value="rejected">
+
+                    Bị từ chối
+
+                </option>
+
+            </select>
+
+            <select id="arType"
+                    aria-label="Loại yêu cầu">
+
+                <option value="all">
+
+                    Loại yêu cầu: Tất cả
+
+                </option>
+
+                <option value="claim">
+
+                    Yêu cầu nhận lại
+
+                </option>
+
+                <option value="return">
+
+                    Yêu cầu hoàn trả
+
+                </option>
+
+            </select>
+
+            <button type="submit"
+                    class="admin-button admin-button-primary">
+
+                Tìm kiếm
+
+            </button>
+
+            <button type="button"
+                    class="admin-button"
+                    id="arReset">
+
+                Xóa bộ lọc
+
+            </button>
+
+        </form>
+
+        <!-- Đang tải -->
+
+        <div class="admin-loading"
+             id="arLoading"
+             hidden>
+
+            <span class="admin-spinner"></span>
+
+            Đang tải danh sách yêu cầu...
+
+        </div>
+
+        <!-- Bảng dữ liệu -->
+
+        <div class="ar-table-wrapper">
+
+            <table class="ar-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Mã yêu cầu</th>
+
+                        <th>Đồ vật</th>
+
+                        <th>Người yêu cầu</th>
+
+                        <th>Người đăng</th>
+
+                        <th>Ngày gửi</th>
+
+                        <th>Trạng thái</th>
+
+                        <th>Thao tác</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="arTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Không tìm thấy yêu cầu -->
+
+        <div class="ar-empty"
+             id="arEmpty"
+             hidden>
+
+            <i data-lucide="clipboard-list"></i>
+
+            <p>
+
+                Không tìm thấy yêu cầu phù hợp.
+
+            </p>
+
+        </div>
+
+        <!-- Phân trang -->
+
+        <div class="ar-table-footer">
+
+            <span id="arResultCount">
+
+                Hiển thị 0 / 0 yêu cầu
+
+            </span>
+
+            <div class="ar-pagination"
+                 id="arPagination"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Ghi chú -->
+
+    <div class="ar-info">
+
+        <i data-lucide="shield-check"></i>
+
+        <span>
+
+            Quản trị viên hỗ trợ xác minh quyền sở hữu
+            và giải quyết tranh chấp. Việc hoàn tất trao trả
+            phải được xác nhận bởi cả hai bên liên quan.
+
+        </span>
+
+    </div>
+
+    <!-- ======================================
+         4. HỘP THOẠI CHI TIẾT
+    ======================================= -->
+
+    <dialog class="ar-dialog"
+            id="arDetailDialog">
+
+        <header class="ar-dialog-header">
+
+            <h2>Chi tiết yêu cầu nhận đồ</h2>
+
+            <button type="button"
+                    class="admin-icon-button"
+                    id="arCloseDetail"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </header>
+
+        <div class="ar-dialog-body">
+
+            <!-- Thông tin tổng quan -->
+
+            <div class="ar-detail-heading">
+
+                <div>
+
+                    <span class="ar-request-code"
+                          id="arDetailCode"></span>
+
+                    <h3 id="arDetailTitle"></h3>
+
+                </div>
+
+                <div id="arDetailStatus"></div>
+
+            </div>
+
+            <div class="ar-detail-grid">
+
+                <div class="ar-detail-field">
+
+                    <label>Loại yêu cầu</label>
+
+                    <span id="arDetailType"></span>
+
+                </div>
+
+                <div class="ar-detail-field">
+
+                    <label>Ngày gửi yêu cầu</label>
+
+                    <span id="arDetailDate"></span>
+
+                </div>
+
+                <div class="ar-detail-field">
+
+                    <label>Người yêu cầu</label>
+
+                    <span id="arDetailRequester"></span>
+
+                </div>
+
+                <div class="ar-detail-field">
+
+                    <label>Người đăng</label>
+
+                    <span id="arDetailOwner"></span>
+
+                </div>
+
+                <div class="ar-detail-field">
+
+                    <label>Địa điểm</label>
+
+                    <span id="arDetailLocation"></span>
+
+                </div>
+
+                <div class="ar-detail-field">
+
+                    <label>Trạng thái bài đăng</label>
+
+                    <span id="arDetailPostStatus"></span>
+
+                </div>
+
+            </div>
+
+            <!-- ==================================
+                 5. THÔNG TIN XÁC MINH
+            =================================== -->
+
+            <div class="ar-section">
+
+                <h3>Thông tin xác minh quyền sở hữu</h3>
+
+                <div class="ar-text-block">
+
+                    <label>
+
+                        Đặc điểm nhận dạng được cung cấp
+
+                    </label>
+
+                    <p id="arIdentification"></p>
+
+                </div>
+
+                <div class="ar-text-block">
+
+                    <label>Lời nhắn của người yêu cầu</label>
+
+                    <p id="arNote"></p>
+
+                </div>
+
+                <div class="ar-text-block">
+
+                    <label>Kết quả xử lý</label>
+
+                    <p id="arResponse"></p>
+
+                </div>
+
+                <div class="ar-text-block">
+
+                    <label>Bằng chứng sở hữu</label>
+
+                    <div class="ar-evidence-list"
+                         id="arEvidenceList"></div>
+
+                    <p id="arNoEvidence"
+                       hidden>
+
+                        Chưa có tệp bằng chứng.
+
+                    </p>
+
+                </div>
+
+                <div class="ar-info">
+
+                    <i data-lucide="lock"></i>
+
+                    <span>
+
+                        Bằng chứng là dữ liệu riêng tư,
+                        chỉ được sử dụng cho mục đích xác minh
+                        và giải quyết yêu cầu nhận đồ.
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- ==================================
+                 6. TIẾN TRÌNH TRAO TRẢ
+            =================================== -->
+
+            <div class="ar-section">
+
+                <h3>Tiến trình trao trả đồ vật</h3>
+
+                <div class="ar-handover-grid">
+
+                    <div class="ar-handover-card">
+
+                        <strong>
+
+                            Người yêu cầu
+
+                        </strong>
+
+                        <span id="arRequesterHandover"></span>
+
+                    </div>
+
+                    <div class="ar-handover-card">
+
+                        <strong>
+
+                            Người đăng
+
+                        </strong>
+
+                        <span id="arOwnerHandover"></span>
+
+                    </div>
+
+                </div>
+
+                <div class="ar-message ar-success"
+                     id="arCompletedNotice"
+                     hidden
+                     style="margin-top: 14px;">
+
+                    Hai bên đã xác nhận hoàn tất trao trả.
+
+                </div>
+
+                <div class="ar-warning"
+                     id="arDisputeNotice"
+                     hidden>
+
+                    <i data-lucide="alert-triangle"></i>
+
+                    <span>
+
+                        Bài đăng đang có yêu cầu tranh chấp.
+                        Việc xác nhận trao trả phải tạm dừng
+                        cho đến khi tranh chấp được giải quyết.
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- ==================================
+                 7. THAO TÁC QUẢN TRỊ
+            =================================== -->
+
+            <div class="ar-section">
+
+                <h3>Hỗ trợ xử lý yêu cầu</h3>
+
+                <div class="ar-management">
+
+                    <div class="ar-message ar-error"
+                         id="arActionError"
+                         role="alert"
+                         hidden></div>
+
+                    <label for="arActionNote">
+
+                        Nội dung xác minh / Lý do xử lý *
+
+                    </label>
+
+                    <textarea id="arActionNote"
+                              maxlength="2000"
+                              placeholder="Nhập kết quả xác minh, nội dung cần bổ sung hoặc lý do xử lý tranh chấp..."></textarea>
+
+                    <div class="ar-management-field"
+                         id="arEvidenceTargetField">
+
+                        <label for="arEvidenceTarget">
+
+                            Đối tượng cần bổ sung bằng chứng
+
+                        </label>
+
+                        <select id="arEvidenceTarget">
+
+                            <option value="requester">
+
+                                Người yêu cầu
+
+                            </option>
+
+                            <option value="owner">
+
+                                Người đăng
+
+                            </option>
+
+                            <option value="both">
+
+                                Cả hai bên
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="ar-action-buttons">
+
+                        <button type="button"
+                                class="admin-button admin-button-primary"
+                                id="arSaveNote">
+
+                            <i data-lucide="save"></i>
+
+                            Lưu ghi nhận
+
+                        </button>
+
+                        <button type="button"
+                                class="admin-button"
+                                id="arEvidenceAction">
+
+                            <i data-lucide="file-plus"></i>
+
+                            Yêu cầu bổ sung bằng chứng
+
+                        </button>
+
+                        <button type="button"
+                                class="admin-button ar-button-warning"
+                                id="arDisputeAction">
+
+                            <i data-lucide="alert-triangle"></i>
+
+                            Đánh dấu tranh chấp
+
+                        </button>
+
+                        <button type="button"
+                                class="admin-button"
+                                id="arResumeAction"
+                                hidden>
+
+                            <i data-lucide="refresh-cw"></i>
+
+                            Tiếp tục xử lý
+
+                        </button>
+
+                        <button type="button"
+                                class="admin-button ar-button-success"
+                                id="arConfirmAction"
+                                hidden>
+
+                            <i data-lucide="check-circle"></i>
+
+                            Xác nhận kết quả xác minh
+
+                        </button>
+
+                        <button type="button"
+                                class="admin-button ar-button-danger"
+                                id="arRejectAction"
+                                hidden>
+
+                            <i data-lucide="x-circle"></i>
+
+                            Từ chối yêu cầu
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ==================================
+                 8. LỊCH SỬ XỬ LÝ
+            =================================== -->
+
+            <div class="ar-section">
+
+                <h3>Lịch sử xử lý</h3>
+
+                <div id="arHistory"></div>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+</section>

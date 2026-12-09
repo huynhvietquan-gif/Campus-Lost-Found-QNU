@@ -1,0 +1,355 @@
+<section class="search-page" id="searchPage">
+
+    <!-- 1. TIÊU ĐỀ -->
+
+    <header class="search-page-heading">
+
+        <h2>Tìm kiếm đồ thất lạc</h2>
+
+        <p>
+            Tìm đồ đã mất hoặc giúp đồ nhặt được
+            trở về với chủ nhân, QNUer nhé!
+        </p>
+
+    </header>
+
+
+    <!-- 2. BIỂU MẪU TÌM KIẾM -->
+
+    <form
+        class="search-filter-card"
+        id="searchForm"
+    >
+
+        <!-- Từ khóa -->
+
+        <div class="search-field">
+
+            <label for="searchKeyword">
+                Từ khóa
+            </label>
+
+            <div class="search-keyword-row">
+
+                <div class="search-input-wrapper">
+
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="search"
+                        id="searchKeyword"
+                        name="keyword"
+                        maxlength="200"
+                        placeholder="Nhập tên đồ vật, đặc điểm nhận dạng..."
+                        autocomplete="off"
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="search-submit-button"
+                    id="searchSubmit"
+                >
+                    Tìm kiếm
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- 3. BỘ LỌC CHÍNH -->
+
+        <div class="search-filters">
+
+            <!-- Danh mục -->
+
+            <div class="search-field">
+
+                <label for="searchCategory">
+                    Loại đồ vật
+                </label>
+
+                <div class="search-select-wrapper">
+
+                    <i data-lucide="layout-grid"></i>
+
+                    <select
+                        id="searchCategory"
+                        name="category_id"
+                    >
+
+                        <option value="">
+                            Tất cả loại đồ vật
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- Khu vực -->
+
+            <div class="search-field">
+
+                <label for="searchLocation">
+                    Khu vực
+                </label>
+
+                <div class="search-select-wrapper">
+
+                    <i data-lucide="map-pin"></i>
+
+                    <select
+                        id="searchLocation"
+                        name="location"
+                    >
+
+                        <option value="">
+                            Tất cả khu vực
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- Loại tin -->
+
+            <div class="search-field">
+
+                <label for="searchType">
+                    Loại tin
+                </label>
+
+                <div class="search-select-wrapper">
+
+                    <i data-lucide="clipboard-list"></i>
+
+                    <select
+                        id="searchType"
+                        name="post_type"
+                    >
+
+                        <option value="">
+                            Tất cả loại tin
+                        </option>
+
+                        <option value="lost">
+                            Đồ bị mất
+                        </option>
+
+                        <option value="found">
+                            Nhặt được
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- Thời gian -->
+
+            <div class="search-field">
+
+                <label for="searchTime">
+                    Khoảng thời gian
+                </label>
+
+                <div class="search-select-wrapper">
+
+                    <i data-lucide="calendar-days"></i>
+
+                    <select
+                        id="searchTime"
+                        name="time"
+                    >
+
+                        <option value="">
+                            Tất cả thời gian
+                        </option>
+
+                        <option value="today">
+                            Hôm nay
+                        </option>
+
+                        <option value="7days">
+                            7 ngày gần đây
+                        </option>
+
+                        <option value="30days">
+                            30 ngày gần đây
+                        </option>
+
+                        <option value="custom">
+                            Khoảng thời gian
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 4. BỘ LỌC TRẠNG THÁI -->
+
+        <div class="search-extra-filters">
+
+            <div class="search-field">
+
+                <label for="searchStatus">
+                    Trạng thái
+                </label>
+
+                <div class="search-select-wrapper">
+
+                    <i data-lucide="list-filter"></i>
+
+                    <select
+                        id="searchStatus"
+                        name="status"
+                    >
+
+                        <option value="">
+                            Tất cả trạng thái
+                        </option>
+
+                        <option value="searching">
+                            Đang tìm kiếm
+                        </option>
+
+                        <option value="finding_owner">
+                            Đang tìm chủ
+                        </option>
+
+                        <option value="returned">
+                            Đã trả lại
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 5. KHOẢNG THỜI GIAN TÙY CHỌN -->
+
+        <div
+            class="search-date-range"
+            id="searchDateRange"
+            hidden
+        >
+
+            <div class="search-field">
+
+                <label for="searchFromDate">
+                    Từ ngày
+                </label>
+
+                <input
+                    type="date"
+                    id="searchFromDate"
+                    name="from_date"
+                >
+
+            </div>
+
+            <div class="search-field">
+
+                <label for="searchToDate">
+                    Đến ngày
+                </label>
+
+                <input
+                    type="date"
+                    id="searchToDate"
+                    name="to_date"
+                >
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    <!-- 6. THANH KẾT QUẢ -->
+
+    <div class="search-result-toolbar">
+
+        <h3 id="searchCount" aria-live="polite">
+            Đang tải bài đăng...
+        </h3>
+
+        <button
+            type="button"
+            class="search-clear-button"
+            id="searchClear"
+        >
+
+            <i data-lucide="rotate-ccw"></i>
+
+            Xóa bộ lọc
+
+        </button>
+
+    </div>
+
+
+    <!-- 7. THÔNG BÁO LỖI -->
+
+    <p
+        class="search-message"
+        id="searchMessage"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+
+    <!-- 8. DANH SÁCH ĐỒ VẬT -->
+
+    <div
+        class="search-results"
+        id="searchResults"
+    ></div>
+
+
+    <!-- 9. TẢI THÊM -->
+
+    <div class="search-load-more">
+
+        <button
+            type="button"
+            class="search-more-button"
+            id="searchMore"
+            hidden
+        >
+            Tải thêm
+        </button>
+
+    </div>
+
+
+    <!-- 10. GỢI Ý -->
+
+    <p class="search-footer-tip">
+
+        Mẹo: Hãy mô tả đồ đã mất thật rõ ràng
+        để tăng cơ hội tìm lại đồ.
+
+    </p>
+
+</section>

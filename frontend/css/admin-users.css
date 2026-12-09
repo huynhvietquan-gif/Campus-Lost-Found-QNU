@@ -1,0 +1,602 @@
+/* ==========================================
+   1. THẺ THỐNG KÊ TÀI KHOẢN
+========================================== */
+
+.au-page [hidden] {
+    display: none !important;
+}
+
+.au-page .au-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.au-page .au-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--admin-border, #e2e8f0);
+    border-radius: 12px;
+    background: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.au-page .au-stat-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.07);
+}
+
+.au-page .au-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.au-page .au-stat-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.au-page .au-icon-blue {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.au-page .au-icon-green {
+    color: #059669;
+    background: #ecfdf5;
+}
+
+.au-page .au-icon-gray {
+    color: #64748b;
+    background: #f1f5f9;
+}
+
+.au-page .au-stat-label {
+    display: block;
+    font-size: 13px;
+    color: var(--admin-muted, #64748b);
+    margin-bottom: 7px;
+}
+
+.au-page .au-stat-value {
+    display: block;
+    color: var(--admin-navy, #203780);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+/* ==========================================
+   2. KHUNG DANH SÁCH
+========================================== */
+
+.au-page .au-card {
+    border: 1px solid var(--admin-border, #e2e8f0);
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.au-page .au-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px;
+}
+
+.au-page .au-card-header h2 {
+    font-size: 17px;
+    color: var(--admin-navy, #203780);
+    margin: 0;
+}
+
+.au-page .au-list-count {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* ==========================================
+   3. TÌM KIẾM VÀ BỘ LỌC
+========================================== */
+
+.au-page .au-filter-form {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr)
+        minmax(130px, 180px)
+        minmax(110px, 150px)
+        auto auto;
+    gap: 10px;
+    padding: 0 20px 20px;
+}
+
+.au-page .au-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--admin-border, #e2e8f0);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.au-page .au-search svg {
+    width: 18px;
+    height: 18px;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.au-page .au-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+}
+
+.au-page .au-filter-form select {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--admin-border, #e2e8f0);
+    border-radius: 8px;
+    color: var(--admin-text, #172033);
+    background: #ffffff;
+    font-size: 12px;
+}
+
+/* ==========================================
+   4. BẢNG TÀI KHOẢN
+========================================== */
+
+.au-page .au-table-wrapper {
+    overflow-x: auto;
+}
+
+.au-page .au-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.au-page .au-table th {
+    padding: 14px 15px;
+    background: #f5f7fa;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.au-page .au-table td {
+    padding: 15px;
+    border-top: 1px solid var(--admin-border, #e2e8f0);
+    vertical-align: middle;
+}
+
+.au-page .au-table tr:hover td {
+    background: #f8fafc;
+}
+
+.au-page .au-table th:first-child,
+.au-page .au-table td:first-child {
+    text-align: center;
+    width: 45px;
+}
+
+.au-page .au-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.au-page .au-user-name {
+    color: var(--admin-text, #172033);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.au-page .au-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+}
+
+.au-page .au-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.au-page .au-muted {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.au-page .au-email {
+    overflow-wrap: anywhere;
+    max-width: 210px;
+}
+
+.au-page .au-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.au-page .au-action {
+    border: 0;
+    background: transparent;
+    padding: 5px 0;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.au-page .au-action:hover {
+    text-decoration: underline;
+}
+
+.au-page .au-action-view {
+    color: #2563eb;
+}
+
+.au-page .au-action-lock {
+    color: #475569;
+}
+
+.au-page .au-action-delete {
+    color: #dc2626;
+}
+
+/* ==========================================
+   5. PHÂN TRANG
+========================================== */
+
+.au-page .au-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--admin-border, #e2e8f0);
+    color: #64748b;
+    font-size: 12px;
+}
+
+.au-page .au-pagination {
+    display: flex;
+    gap: 5px;
+}
+
+.au-page .au-page-button {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #2563eb;
+    cursor: pointer;
+}
+
+.au-page .au-page-button.active {
+    color: #ffffff;
+    background: #2563eb;
+}
+
+.au-page .au-page-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   6. THÔNG BÁO
+========================================== */
+
+.au-page .au-message {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.au-page .au-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.au-page .au-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.au-page .au-empty {
+    text-align: center;
+    padding: 45px 20px;
+    color: #64748b;
+}
+
+.au-page .au-empty svg {
+    width: 32px;
+    height: 32px;
+    color: #94a3b8;
+}
+
+.au-page .au-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 14px;
+    background: #edf4ff;
+    color: #203780;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.au-page .au-info svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   7. HỘP THOẠI CHI TIẾT
+========================================== */
+
+.au-page .au-dialog {
+    width: min(700px, calc(100% - 32px));
+    max-height: 90dvh;
+    padding: 0;
+    border: 1px solid var(--admin-border, #e2e8f0);
+    border-radius: 14px;
+    background: #ffffff;
+    color: var(--admin-text, #172033);
+    overflow-y: auto;
+}
+
+.au-page .au-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.au-page .au-dialog-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.au-page .au-dialog-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #203780;
+}
+
+.au-page .au-dialog-body {
+    padding: 24px;
+}
+
+.au-page .au-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.au-page .au-profile .au-avatar {
+    width: 68px;
+    height: 68px;
+    font-size: 22px;
+}
+
+.au-page .au-profile h3 {
+    margin: 0 0 6px;
+    color: #203780;
+    font-size: 21px;
+}
+
+.au-page .au-profile p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.au-page .au-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.au-page .au-detail-field {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 13px;
+}
+
+.au-page .au-detail-field label {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.au-page .au-detail-field span {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   8. THỐNG KÊ CÁ NHÂN
+========================================== */
+
+.au-page .au-personal-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.au-page .au-personal-card {
+    padding: 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    background: #eff6ff;
+}
+
+.au-page .au-personal-card span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.au-page .au-personal-card strong {
+    color: #2563eb;
+    font-size: 24px;
+}
+
+/* ==========================================
+   9. THAO TÁC QUẢN TRỊ
+========================================== */
+
+.au-page .au-management {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.au-page .au-management h3 {
+    color: #203780;
+    font-size: 16px;
+    margin: 0 0 14px;
+}
+
+.au-page .au-management label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.au-page .au-management textarea {
+    width: 100%;
+    min-height: 90px;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.au-page .au-management-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.au-page .au-button-danger {
+    color: #dc2626;
+    background: #ffffff;
+    border-color: #fecaca;
+}
+
+.au-page .au-button-danger:hover {
+    background: #fef2f2;
+}
+
+.au-page .au-button-success {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+}
+
+.au-page .au-button-success:hover {
+    background: #047857;
+}
+
+/* ==========================================
+   10. RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .au-page .au-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .au-page .au-search {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .au-page .au-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .au-page .au-stat-card {
+        padding: 16px;
+    }
+
+    .au-page .au-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .au-page .au-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .au-page .au-dialog-body {
+        padding: 16px;
+    }
+
+    .au-page .au-management-buttons button {
+        flex: 1;
+    }
+
+}

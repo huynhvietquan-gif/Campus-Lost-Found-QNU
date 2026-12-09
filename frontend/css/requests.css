@@ -1,0 +1,782 @@
+/* =========================================
+   1. CẤU HÌNH CHUNG
+========================================= */
+
+.rq-page {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 24px;
+    color: #17243b;
+}
+
+.rq-page * {
+    box-sizing: border-box;
+}
+
+.rq-page [hidden] {
+    display: none !important;
+}
+
+.rq-page button,
+.rq-page input {
+    font-family: inherit;
+}
+
+
+/* =========================================
+   2. TIÊU ĐỀ TRANG
+========================================= */
+
+.rq-heading {
+    margin-bottom: 24px;
+}
+
+.rq-heading h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.rq-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   3. THỐNG KÊ
+========================================= */
+
+.rq-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.rq-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.rq-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+}
+
+.rq-stat-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.rq-stat-icon.blue {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.rq-stat-icon.orange {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.rq-stat-icon.green {
+    background: #ecfdf5;
+    color: #16a34a;
+}
+
+.rq-stat-information {
+    min-width: 0;
+}
+
+.rq-stat-information p {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.rq-stat-information strong {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+
+/* =========================================
+   4. KHUNG TÌM KIẾM VÀ BỘ LỌC
+========================================= */
+
+.rq-filter-card {
+    padding: 22px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.rq-type-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.rq-type-button {
+    min-height: 38px;
+    padding: 9px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rq-type-button:hover {
+    color: #2563eb;
+    border-color: #93c5fd;
+}
+
+.rq-type-button.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+
+/* =========================================
+   5. Ô TÌM KIẾM
+========================================= */
+
+.rq-search-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.rq-search-wrapper > svg {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    width: 19px;
+    height: 19px;
+    color: #94a3b8;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.rq-page .rq-search-wrapper input {
+    display: block;
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 44px;
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #17243b;
+    font-size: 14px;
+    outline: none;
+}
+
+.rq-page .rq-search-wrapper input:focus {
+    border-color: #2563eb;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.rq-search-wrapper input::placeholder {
+    color: #94a3b8;
+}
+
+
+/* =========================================
+   6. BỘ LỌC TRẠNG THÁI
+========================================= */
+
+.rq-status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.rq-filter-button {
+    min-height: 34px;
+    padding: 8px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rq-filter-button:hover {
+    border-color: #93c5fd;
+    color: #2563eb;
+}
+
+.rq-filter-button.active {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   7. TIÊU ĐỀ DANH SÁCH
+========================================= */
+
+.rq-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.rq-list-heading h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.rq-list-heading span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   8. DANH SÁCH YÊU CẦU
+========================================= */
+
+.rq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.rq-request-card {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    transition: 0.2s;
+}
+
+.rq-request-card:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+
+/* =========================================
+   9. HÌNH ẢNH ĐỒ VẬT
+========================================= */
+
+.rq-item-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f1f5f9;
+}
+
+.rq-item-image > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rq-image-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.rq-image-placeholder svg {
+    width: 36px;
+    height: 36px;
+}
+
+
+/* =========================================
+   10. NỘI DUNG YÊU CẦU
+========================================= */
+
+.rq-request-content {
+    min-width: 0;
+}
+
+.rq-request-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.rq-item-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.rq-request-type {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   11. TRẠNG THÁI YÊU CẦU
+========================================= */
+
+.rq-status {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.rq-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.rq-status.status-processing {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.rq-status.status-confirmed,
+.rq-status.status-completed {
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+.rq-status.status-cancelled {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.rq-status.status-disputed {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.rq-status.status-rejected {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+
+/* =========================================
+   12. THÔNG TIN ĐỊA ĐIỂM, THỜI GIAN
+========================================= */
+
+.rq-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 14px 0;
+}
+
+.rq-meta {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.rq-meta svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+}
+
+
+/* =========================================
+   13. LỜI NHẮN VÀ KẾT QUẢ XỬ LÝ
+========================================= */
+
+.rq-note {
+    padding: 12px 14px;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rq-note strong {
+    font-weight: 600;
+    color: #334155;
+}
+
+.rq-result {
+    padding: 12px 14px;
+    margin-top: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.rq-result p {
+    margin: 0;
+}
+
+
+/* =========================================
+   14. CÁC NÚT CHỨC NĂNG
+========================================= */
+
+.rq-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.rq-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rq-button-primary {
+    background: var(--primary, #2563eb);
+    color: #ffffff;
+}
+
+.rq-button-primary:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.rq-button-cancel {
+    border-color: #fecaca;
+    background: #ffffff;
+    color: #dc2626;
+}
+
+.rq-button-cancel:hover {
+    background: #fef2f2;
+}
+
+.rq-button-secondary {
+    border-color: #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+.rq-button-secondary:hover {
+    background: #f8fafc;
+}
+
+.rq-button-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.rq-button-danger:hover {
+    background: #b91c1c;
+}
+
+.rq-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   15. DANH SÁCH TRỐNG
+========================================= */
+
+.rq-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.rq-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.rq-empty-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+.rq-empty h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+.rq-empty p {
+    margin: 0 0 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   16. THÔNG BÁO
+========================================= */
+
+.rq-message {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background: #ecfdf5;
+    color: #15803d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.rq-message.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+
+/* =========================================
+   17. TRẠNG THÁI ĐANG TẢI
+========================================= */
+
+.rq-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 45px 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.rq-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #dbeafe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: rqSpin 0.8s linear infinite;
+}
+
+@keyframes rqSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================
+   18. HỘP THOẠI XÁC NHẬN HỦY
+========================================= */
+
+.rq-cancel-dialog {
+    width: min(450px, calc(100% - 32px));
+    padding: 28px;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #17243b;
+    text-align: center;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.18);
+}
+
+.rq-cancel-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.rq-dialog-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.rq-dialog-icon svg {
+    width: 30px;
+    height: 30px;
+}
+
+.rq-cancel-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 21px;
+}
+
+.rq-cancel-dialog p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.rq-dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+
+/* =========================================
+   19. RESPONSIVE
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .rq-statistics {
+        gap: 12px;
+    }
+
+    .rq-stat-card {
+        padding: 16px;
+        gap: 10px;
+    }
+
+    .rq-request-card {
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .rq-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .rq-request-card {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .rq-item-image {
+        aspect-ratio: 16 / 9;
+    }
+
+    .rq-heading h1 {
+        font-size: 23px;
+    }
+
+    .rq-filter-card {
+        padding: 16px;
+    }
+
+    .rq-card-actions {
+        justify-content: stretch;
+    }
+
+    .rq-card-actions .rq-button {
+        flex: 1;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rq-spinner {
+        animation: none;
+    }
+
+}

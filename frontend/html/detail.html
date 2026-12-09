@@ -1,0 +1,259 @@
+<section class="detail-page" id="detailPage">
+
+    <!-- 1. ĐƯỜNG DẪN ĐIỀU HƯỚNG -->
+
+    <nav class="detail-breadcrumb"
+         aria-label="Đường dẫn điều hướng">
+
+        <a href="/timkiemdothatlac/backend/php/home.php?page=search"
+           data-page="search">
+
+            <i data-lucide="arrow-left"></i>
+
+            Tìm kiếm
+
+        </a>
+
+        <span>/</span>
+
+        <span>Chi tiết đồ vật</span>
+
+    </nav>
+
+
+    <!-- 2. TRẠNG THÁI ĐANG TẢI -->
+
+    <div class="detail-loading"
+         id="detailLoading">
+
+        <div class="detail-spinner"></div>
+
+        <p>Đang tải thông tin đồ vật...</p>
+
+    </div>
+
+
+    <!-- 3. THÔNG BÁO LỖI -->
+
+    <div class="detail-message"
+         id="detailMessage"
+         role="alert"
+         hidden>
+
+    </div>
+
+
+    <!-- 4. NỘI DUNG CHI TIẾT -->
+
+    <div id="detailContent" hidden>
+
+        <!-- 4.1. Tiêu đề và trạng thái -->
+
+        <header class="detail-heading">
+
+            <div>
+
+                <h1 id="detailTitle"></h1>
+
+                <p id="detailSubtitle"></p>
+
+            </div>
+
+            <span class="detail-status"
+                  id="detailStatus">
+
+            </span>
+
+        </header>
+
+
+        <!-- 4.2. Thông tin đồ vật -->
+
+        <article class="detail-information-card">
+
+            <div class="detail-information-grid">
+
+                <!-- Hình ảnh đồ vật -->
+
+                <div class="detail-gallery">
+
+                    <div class="detail-main-image">
+
+                        <div class="detail-image-placeholder"
+                             id="detailPlaceholder">
+
+                            <i data-lucide="image"></i>
+
+                            <span>Ảnh đồ vật</span>
+
+                        </div>
+
+                        <img id="detailImage"
+                             alt="Ảnh đồ vật"
+                             hidden>
+
+                        <!-- Ảnh trước -->
+
+                        <button type="button"
+                                class="detail-image-button detail-previous"
+                                id="detailPrevious"
+                                aria-label="Ảnh trước"
+                                hidden>
+
+                            <i data-lucide="chevron-left"></i>
+
+                        </button>
+
+                        <!-- Ảnh tiếp theo -->
+
+                        <button type="button"
+                                class="detail-image-button detail-next"
+                                id="detailNext"
+                                aria-label="Ảnh tiếp theo"
+                                hidden>
+
+                            <i data-lucide="chevron-right"></i>
+
+                        </button>
+
+                        <!-- Số thứ tự ảnh -->
+
+                        <span class="detail-image-counter"
+                              id="detailCounter"
+                              hidden>
+
+                        </span>
+
+                    </div>
+
+                    <!-- Danh sách ảnh thu nhỏ -->
+
+                    <div class="detail-thumbnails"
+                         id="detailThumbnails"
+                         hidden>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Thông tin chi tiết -->
+
+                <div class="detail-information">
+
+                    <h2>Thông tin chi tiết</h2>
+
+                    <dl class="detail-information-list">
+
+                        <div class="detail-information-row">
+
+                            <dt>Loại đồ vật</dt>
+
+                            <dd id="detailCategory"></dd>
+
+                        </div>
+
+                        <div class="detail-information-row">
+
+                            <dt>Địa điểm</dt>
+
+                            <dd id="detailLocation"></dd>
+
+                        </div>
+
+                        <div class="detail-information-row">
+
+                            <dt>Thời gian</dt>
+
+                            <dd id="detailEventTime"></dd>
+
+                        </div>
+
+                        <div class="detail-information-row">
+
+                            <dt>Ngày đăng</dt>
+
+                            <dd id="detailCreatedAt"></dd>
+
+                        </div>
+
+                        <div class="detail-information-row">
+
+                            <dt>Người đăng</dt>
+
+                            <dd id="detailOwner"></dd>
+
+                        </div>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+
+            <!-- 4.3. Mô tả đồ vật -->
+
+            <div class="detail-description">
+
+                <h3>Mô tả đồ vật</h3>
+
+                <p id="detailDescription"></p>
+
+            </div>
+
+        </article>
+
+
+        <!-- 5. GỬI YÊU CẦU -->
+
+        <section class="detail-action-card">
+
+            <div class="detail-action-heading">
+
+                <div class="detail-action-icon">
+
+                    <i data-lucide="shield-check"></i>
+
+                </div>
+
+                <div>
+
+                    <h3 id="detailActionTitle"></h3>
+
+                    <p id="detailActionText"></p>
+
+                </div>
+
+            </div>
+
+
+            <!-- 5.1. Các nút chức năng -->
+
+            <div class="detail-actions">
+
+                <a class="detail-primary-button"
+                   id="detailActionButton"
+                   hidden>
+
+                    <i data-lucide="send"></i>
+
+                    <span>Gửi yêu cầu nhận lại</span>
+
+                </a>
+
+                <a href="/timkiemdothatlac/backend/php/home.php?page=search"
+                   class="detail-secondary-button"
+                   data-page="search">
+
+                    Quay lại danh sách
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</section>

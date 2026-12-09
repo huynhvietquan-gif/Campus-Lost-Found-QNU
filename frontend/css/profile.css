@@ -1,0 +1,374 @@
+
+/* ========================================
+   1. KHUNG HỒ SƠ CÁ NHÂN
+======================================== */
+
+.profile-card {
+    background: var(--white);
+
+    border-radius: 16px;
+
+    padding: clamp(20px, 3vw, 40px);
+
+    color: var(--text-primary);
+}
+
+
+/* ========================================
+   2. BỐ CỤC HỒ SƠ
+======================================== */
+
+.profile-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(180px, 1fr)
+        minmax(0, 2.6fr);
+
+    gap: clamp(24px, 4vw, 64px);
+
+    align-items: start;
+}
+
+
+/* ========================================
+   3. KHU VỰC ẢNH ĐẠI DIỆN
+======================================== */
+
+.profile-photo {
+    text-align: center;
+
+    padding-top: 24px;
+
+    position: relative;
+}
+
+
+/* Khung ảnh đại diện */
+
+.profile-avatar {
+    width: min(100%, 190px);
+
+    aspect-ratio: 1;
+
+    margin: 0 auto 24px;
+
+    position: relative;
+
+    border: 5px solid #e5edf9;
+    border-radius: 50%;
+
+    background: #f1f5ff;
+}
+
+
+/* Hình ảnh và biểu tượng mặc định */
+
+.profile-avatar > svg,
+.profile-avatar > img {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+}
+
+
+/* Ẩn biểu tượng mặc định khi có ảnh */
+
+.profile-avatar:has(img:not([hidden])) > svg {
+    display: none;
+}
+
+
+/* ========================================
+   4. BIỂU TƯỢNG CAMERA
+======================================== */
+
+.profile-camera {
+    position: absolute;
+
+    bottom: 2px;
+    right: 0;
+
+    background: var(--primary);
+    color: white;
+
+    border: 2px solid white;
+    border-radius: 50%;
+
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    cursor: pointer;
+}
+
+
+/* ========================================
+   5. NÚT ĐỔI ẢNH ĐẠI DIỆN
+======================================== */
+
+.profile-upload {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    border: 1px solid var(--primary);
+    color: var(--primary);
+
+    border-radius: 8px;
+
+    padding: 10px;
+
+    cursor: pointer;
+}
+
+.profile-upload svg {
+    width: 18px;
+}
+
+
+/* Hướng dẫn định dạng ảnh */
+
+.profile-photo small {
+    display: block;
+
+    color: var(--text-secondary);
+
+    margin-top: 8px;
+}
+
+
+/* Ẩn input chọn ảnh mặc định */
+
+.profile-file {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+}
+
+
+/* Trạng thái focus */
+
+.profile-photo:focus-within .profile-upload {
+    outline: 2px solid var(--primary);
+}
+
+
+/* ========================================
+   6. KHU VỰC THÔNG TIN CÁ NHÂN
+======================================== */
+
+.profile-fields {
+    display: grid;
+
+    gap: 20px;
+}
+
+
+/* ========================================
+   7. BỐ CỤC TỪNG TRƯỜNG THÔNG TIN
+======================================== */
+
+.profile-row {
+    display: grid;
+
+    grid-template-columns:
+        minmax(90px, 1fr)
+        minmax(0, 2.7fr);
+
+    gap: 14px;
+
+    align-items: center;
+}
+
+
+/* Khung chứa input */
+
+.profile-input {
+    position: relative;
+
+    min-width: 0;
+}
+
+
+/* ========================================
+   8. Ô NHẬP THÔNG TIN
+======================================== */
+
+.profile-input input {
+    width: 100%;
+    height: 52px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    padding: 0 14px;
+
+    font-size: 15px;
+
+    color: var(--text-primary);
+    background: white;
+}
+
+
+/* ========================================
+   9. TRƯỜNG KHÔNG ĐƯỢC CHỈNH SỬA
+======================================== */
+
+.profile-input input[readonly] {
+    background: #eef2f7;
+    color: #8493a9;
+
+    padding-right: 40px;
+}
+
+
+/* Biểu tượng khóa */
+
+.profile-input > svg {
+    position: absolute;
+
+    right: 14px;
+    top: 16px;
+
+    width: 20px;
+    height: 20px;
+
+    color: #8493a9;
+
+    pointer-events: none;
+}
+
+
+/* Trạng thái focus của input */
+
+.profile-input input:focus {
+    outline: 2px solid var(--primary);
+
+    outline-offset: 1px;
+}
+
+
+/* ========================================
+   10. KHU VỰC NÚT THAO TÁC
+======================================== */
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 16px;
+
+    border-top: 1px solid var(--border);
+
+    padding-top: 28px;
+    margin-top: 28px;
+}
+
+
+/* ========================================
+   11. NÚT HỦY
+======================================== */
+
+.profile-actions button {
+    padding: 13px 28px;
+
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+
+    background: white;
+    color: var(--text-primary);
+
+    font-size: 15px;
+}
+
+
+/* ========================================
+   12. NÚT LƯU THAY ĐỔI
+======================================== */
+
+.profile-actions button[type="submit"] {
+    background: var(--primary);
+    color: white;
+
+    border-color: var(--primary);
+}
+
+
+/* Trạng thái vô hiệu hóa nút */
+
+.profile-actions button:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   13. THÔNG BÁO KẾT QUẢ CẬP NHẬT
+======================================== */
+
+#profileMessage {
+    margin-top: 18px;
+
+    color: var(--success);
+}
+
+
+/* Thông báo lỗi */
+
+#profileMessage.error {
+    color: var(--danger);
+}
+
+
+/* ========================================
+   14. RESPONSIVE - MÁY TÍNH BẢNG
+======================================== */
+
+@media (max-width: 1050px) {
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-photo {
+        max-width: 240px;
+
+        margin: auto;
+
+        width: 100%;
+
+        padding-top: 0;
+    }
+
+}
+
+
+/* ========================================
+   15. RESPONSIVE - ĐIỆN THOẠI
+======================================== */
+
+@media (max-width: 540px) {
+
+    .profile-row {
+        grid-template-columns: 1fr;
+
+        gap: 5px;
+    }
+
+    .profile-actions button {
+        padding: 12px 16px;
+    }
+
+}

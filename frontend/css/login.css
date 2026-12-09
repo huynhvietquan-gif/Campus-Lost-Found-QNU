@@ -1,0 +1,963 @@
+
+/* =========================================
+   1. KHAI BÁO BIẾN MÀU SẮC
+========================================= */
+
+:root {
+
+    --primary-color: #285bea;
+
+    --primary-hover: #1d4ed8;
+
+    --primary-light: #eff6ff;
+
+    --white-color: #ffffff;
+
+    --text-primary: #172033;
+
+    --text-secondary: #64748b;
+
+    --border-color: #dce3ed;
+
+    --background-color: #f4f7fb;
+
+    --error-color: #dc2626;
+
+    --success-color: #15803d;
+
+}
+
+
+/* =========================================
+   2. RESET CSS VÀ THIẾT LẬP CHUNG
+========================================= */
+
+* {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+html {
+
+    font-size: 16px;
+
+}
+
+body {
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background-color: var(--background-color);
+
+    color: var(--text-primary);
+
+    line-height: 1.6;
+
+    min-height: 100vh;
+
+}
+
+button,
+input {
+
+    font-family: inherit;
+
+    font-size: inherit;
+
+}
+
+button {
+
+    cursor: pointer;
+
+}
+
+a {
+
+    text-decoration: none;
+
+}
+
+[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* =========================================
+   3. BỐ CỤC CHÍNH
+========================================= */
+
+.login-container {
+
+    display: flex;
+
+    width: 100%;
+
+    min-height: 100vh;
+
+    min-height: 100dvh;
+
+}
+
+
+/* =========================================
+   4. HÌNH NỀN BÊN TRÁI
+========================================= */
+
+.banner-section {
+
+    position: relative;
+
+    width: 50%;
+
+    min-height: 100vh;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    overflow: hidden;
+
+    isolation: isolate;
+
+}
+
+
+/* Hình ảnh nền khuôn viên trường */
+
+.banner-section::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: -8px;
+
+    background-image:
+        url("/timkiemdothatlac/assets/images/campus-qnu.jpg");
+
+    background-color: #315b91;
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    filter: blur(3px);
+
+    z-index: -2;
+
+}
+
+
+/* Lớp phủ tối trên hình ảnh */
+
+.banner-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background: linear-gradient(
+
+        180deg,
+
+        rgba(15, 23, 42, 0.18),
+
+        rgba(15, 23, 42, 0.48)
+
+    );
+
+    z-index: -1;
+
+}
+
+
+/* Nội dung trên hình nền */
+
+.banner-content {
+
+    width: 100%;
+
+    max-width: 600px;
+
+    padding: 40px;
+
+    color: var(--white-color);
+
+    text-align: center;
+
+}
+
+
+/* Tiêu đề Campus Lost & Found */
+
+.banner-title {
+
+    font-size: clamp(28px, 3vw, 42px);
+
+    font-weight: 700;
+
+    line-height: 1.3;
+
+    letter-spacing: -0.8px;
+
+    margin-bottom: 18px;
+
+    text-shadow:
+        0 2px 12px rgba(0, 0, 0, 0.25);
+
+}
+
+
+/* Mô tả hệ thống */
+
+.banner-description {
+
+    max-width: 430px;
+
+    margin: 0 auto;
+
+    font-size: 18px;
+
+    font-weight: 400;
+
+    line-height: 1.8;
+
+    color: rgba(255, 255, 255, 0.95);
+
+}
+
+
+/* =========================================
+   5. KHU VỰC ĐĂNG NHẬP BÊN PHẢI
+========================================= */
+
+.login-section {
+
+    width: 50%;
+
+    min-height: 100vh;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    background-color: var(--white-color);
+
+    padding: 48px;
+
+}
+
+
+/* Khung biểu mẫu */
+
+.login-card {
+
+    width: 100%;
+
+    max-width: 440px;
+
+    padding: 12px 0;
+
+}
+
+
+/* =========================================
+   6. TIÊU ĐỀ BIỂU MẪU
+========================================= */
+
+.login-header {
+
+    margin-bottom: 32px;
+
+}
+
+.login-header h2 {
+
+    font-size: 32px;
+
+    font-weight: 700;
+
+    line-height: 1.3;
+
+    letter-spacing: -0.6px;
+
+    color: var(--text-primary);
+
+    margin-bottom: 10px;
+
+}
+
+.login-header p {
+
+    font-size: 15px;
+
+    color: var(--text-secondary);
+
+    line-height: 1.6;
+
+}
+
+
+/* =========================================
+   7. NHÓM TRƯỜNG NHẬP LIỆU
+========================================= */
+
+.form-group {
+
+    margin-bottom: 22px;
+
+}
+
+.form-group label {
+
+    display: block;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: var(--text-primary);
+
+    margin-bottom: 9px;
+
+}
+
+
+/* Khung chứa input */
+
+.input-wrapper {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    width: 100%;
+
+}
+
+
+/* Thiết kế icon bên trái */
+
+.input-icon {
+
+    position: absolute;
+
+    left: 15px;
+
+    color: #94a3b8;
+
+    pointer-events: none;
+
+}
+
+
+/* Thiết kế ô nhập dữ liệu */
+
+.input-wrapper input {
+
+    width: 100%;
+
+    height: 52px;
+
+    padding: 0 46px;
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 8px;
+
+    background-color: var(--white-color);
+
+    color: var(--text-primary);
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition:
+
+        border-color 0.2s ease,
+
+        box-shadow 0.2s ease;
+
+}
+
+
+/* Chữ gợi ý trong input */
+
+.input-wrapper input::placeholder {
+
+    color: #94a3b8;
+
+    font-size: 14px;
+
+}
+
+
+/* Hiệu ứng khi đưa chuột vào */
+
+.input-wrapper input:hover {
+
+    border-color: #a5b4cc;
+
+}
+
+
+/* Hiệu ứng khi chọn ô nhập */
+
+.input-wrapper input:focus {
+
+    border-color: var(--primary-color);
+
+    box-shadow:
+        0 0 0 3px rgba(40, 91, 234, 0.12);
+
+}
+
+
+/* Đổi màu icon khi input được chọn */
+
+.input-wrapper:focus-within .input-icon {
+
+    color: var(--primary-color);
+
+}
+
+
+/* =========================================
+   8. NÚT HIỆN VÀ ẨN MẬT KHẨU
+========================================= */
+
+.toggle-password {
+
+    position: absolute;
+
+    right: 8px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    width: 36px;
+
+    height: 36px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    background-color: transparent;
+
+    color: #94a3b8;
+
+    transition:
+
+        color 0.2s ease,
+
+        background-color 0.2s ease;
+
+}
+
+.toggle-password:hover {
+
+    color: var(--primary-color);
+
+    background-color: var(--primary-light);
+
+}
+
+.toggle-password:focus-visible {
+
+    outline: 2px solid var(--primary-color);
+
+}
+
+.toggle-password.is-visible {
+
+    color: var(--primary-color);
+
+}
+
+
+/* =========================================
+   9. GHI NHỚ ĐĂNG NHẬP VÀ QUÊN MẬT KHẨU
+========================================= */
+
+.form-options {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: 4px;
+
+    margin-bottom: 26px;
+
+}
+
+
+/* Checkbox ghi nhớ */
+
+.remember-option {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    font-size: 14px;
+
+    color: var(--text-secondary);
+
+    cursor: pointer;
+
+    user-select: none;
+
+}
+
+.remember-option input {
+
+    width: 17px;
+
+    height: 17px;
+
+    accent-color: var(--primary-color);
+
+    cursor: pointer;
+
+}
+
+
+/* Liên kết quên mật khẩu */
+
+.forgot-link {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: var(--primary-color);
+
+    transition: color 0.2s ease;
+
+}
+
+.forgot-link:hover {
+
+    color: var(--primary-hover);
+
+    text-decoration: underline;
+
+}
+
+
+/* =========================================
+   10. NÚT ĐĂNG NHẬP
+========================================= */
+
+.login-button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    width: 100%;
+
+    min-height: 52px;
+
+    padding: 12px 20px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background-color: var(--primary-color);
+
+    color: var(--white-color);
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    transition:
+
+        background-color 0.2s ease,
+
+        box-shadow 0.2s ease,
+
+        transform 0.2s ease;
+
+}
+
+
+/* Hiệu ứng khi rê chuột */
+
+.login-button:hover {
+
+    background-color: var(--primary-hover);
+
+    box-shadow:
+        0 5px 15px rgba(40, 91, 234, 0.2);
+
+}
+
+
+/* Hiệu ứng khi nhấn nút */
+
+.login-button:active {
+
+    transform: scale(0.99);
+
+}
+
+
+/* Trạng thái đang xử lý */
+
+.login-button:disabled {
+
+    opacity: 0.7;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+}
+
+.login-button:focus-visible {
+
+    outline: 3px solid #93b4ed;
+
+    outline-offset: 3px;
+
+}
+
+
+/* =========================================
+   11. LIÊN KẾT ĐĂNG KÝ
+========================================= */
+
+.register-section {
+
+    text-align: center;
+
+    margin-top: 26px;
+
+}
+
+.register-section p {
+
+    color: var(--text-secondary);
+
+    font-size: 14px;
+
+}
+
+.register-section a {
+
+    margin-left: 4px;
+
+    font-weight: 600;
+
+    color: var(--primary-color);
+
+}
+
+.register-section a:hover {
+
+    text-decoration: underline;
+
+}
+
+
+/* =========================================
+   12. HIỂN THỊ LỖI NHẬP LIỆU
+========================================= */
+
+.error-message {
+
+    display: block;
+
+    color: var(--error-color);
+
+    font-size: 12px;
+
+    margin-top: 6px;
+
+}
+
+.error-message:empty {
+
+    display: none;
+
+}
+
+
+/* Viền đỏ khi dữ liệu không hợp lệ */
+
+.input-wrapper input.is-invalid {
+
+    border-color: var(--error-color);
+
+}
+
+.input-wrapper input.is-invalid:focus {
+
+    box-shadow:
+        0 0 0 3px rgba(220, 38, 38, 0.1);
+
+}
+
+
+/* =========================================
+   13. THÔNG BÁO ĐĂNG NHẬP
+========================================= */
+
+.alert-message {
+
+    padding: 12px 15px;
+
+    margin-bottom: 22px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    border: 1px solid transparent;
+
+}
+
+
+/* Thông báo lỗi */
+
+.alert-message.error {
+
+    color: #b91c1c;
+
+    background-color: #fef2f2;
+
+    border-color: #fecaca;
+
+}
+
+
+/* Thông báo thành công */
+
+.alert-message.success {
+
+    color: var(--success-color);
+
+    background-color: #f0fdf4;
+
+    border-color: #bbf7d0;
+
+}
+
+
+/* =========================================
+   14. HIỆU ỨNG LOADING
+========================================= */
+
+.loading-spinner {
+
+    width: 18px;
+
+    height: 18px;
+
+    border: 2px solid rgba(255, 255, 255, 0.4);
+
+    border-top-color: var(--white-color);
+
+    border-radius: 50%;
+
+    animation: spin 0.7s linear infinite;
+
+}
+
+@keyframes spin {
+
+    from {
+
+        transform: rotate(0deg);
+
+    }
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+/* =========================================
+   15. RESPONSIVE CHO MÁY TÍNH BẢNG
+========================================= */
+
+@media screen and (max-width: 1024px) {
+
+    .banner-section {
+
+        width: 45%;
+
+    }
+
+    .login-section {
+
+        width: 55%;
+
+        padding: 32px;
+
+    }
+
+    .banner-content {
+
+        padding: 24px;
+
+    }
+
+    .banner-description {
+
+        font-size: 16px;
+
+    }
+
+}
+
+
+/* =========================================
+   16. RESPONSIVE CHO ĐIỆN THOẠI
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+    .login-container {
+
+        flex-direction: column;
+
+    }
+
+    .banner-section {
+
+        width: 100%;
+
+        min-height: 240px;
+
+    }
+
+    .banner-title {
+
+        font-size: 28px;
+
+    }
+
+    .banner-description {
+
+        font-size: 14px;
+
+    }
+
+    .login-section {
+
+        width: 100%;
+
+        min-height: auto;
+
+        flex: 1;
+
+        padding: 36px 24px;
+
+    }
+
+    .login-card {
+
+        max-width: 440px;
+
+    }
+
+    .login-header h2 {
+
+        font-size: 27px;
+
+    }
+
+}
+
+
+/* Điện thoại màn hình nhỏ */
+
+@media screen and (max-width: 380px) {
+
+    .login-section {
+
+        padding: 28px 18px;
+
+    }
+
+    .banner-title {
+
+        font-size: 24px;
+
+    }
+
+    .form-options {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+    .remember-option,
+    .forgot-link {
+
+        font-size: 13px;
+
+    }
+
+}
+
+
+/* Hỗ trợ người dùng hạn chế chuyển động */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+
+        animation-duration: 0.01ms !important;
+
+        transition-duration: 0.01ms !important;
+
+    }
+
+}

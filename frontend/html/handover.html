@@ -1,0 +1,523 @@
+<section class="ho-page" id="handoverPage">
+
+
+    <!-- ==================================
+         1. ĐIỀU HƯỚNG
+    =================================== -->
+
+    <nav class="ho-breadcrumb"
+         aria-label="Điều hướng">
+
+        <a id="hoBack"
+           href="/timkiemdothatlac/backend/php/home.php?page=requests">
+
+            <i data-lucide="arrow-left"></i>
+
+            <span id="hoBackText">
+
+                Chi tiết yêu cầu
+
+            </span>
+
+        </a>
+
+        <i data-lucide="chevron-right"></i>
+
+        <span>Trao trả đồ vật</span>
+
+    </nav>
+
+
+    <!-- ==================================
+         2. TIÊU ĐỀ
+    =================================== -->
+
+    <header class="ho-heading">
+
+        <h1>Xác nhận trao trả đồ vật</h1>
+
+        <p>
+
+            Liên hệ và xác nhận việc bàn giao để đồ vật được trở về đúng chủ sở hữu.
+
+        </p>
+
+    </header>
+
+
+    <!-- ==================================
+         3. THÔNG BÁO
+    =================================== -->
+
+    <div class="ho-message"
+         id="hoMessage"
+         role="status"
+         aria-live="polite"
+         hidden>
+
+    </div>
+
+
+    <!-- ==================================
+         4. ĐANG TẢI
+    =================================== -->
+
+    <div class="ho-loading"
+         id="hoLoading">
+
+        <div class="ho-spinner"></div>
+
+        <span>Đang tải thông tin trao trả...</span>
+
+    </div>
+
+
+    <!-- ==================================
+         5. NỘI DUNG CHÍNH
+    =================================== -->
+
+    <div class="ho-content"
+         id="hoContent"
+         hidden>
+
+
+        <!-- 5.1. Thông tin đồ vật -->
+
+        <article class="ho-card">
+
+            <h2 id="hoItemHeading">
+
+                Thông tin đồ vật
+
+            </h2>
+
+            <div class="ho-post">
+
+                <div class="ho-post-image">
+
+                    <div class="ho-image-placeholder"
+                         id="hoImagePlaceholder">
+
+                        <i data-lucide="image"></i>
+
+                    </div>
+
+                    <img id="hoPostImage"
+                         alt="Hình ảnh đồ vật"
+                         hidden>
+
+                </div>
+
+                <div class="ho-post-information">
+
+                    <h3 id="hoPostTitle">—</h3>
+
+                    <div class="ho-post-badges">
+
+                        <span class="ho-status"
+                              id="hoRequestStatus">
+
+                            —
+
+                        </span>
+
+                        <span class="ho-status"
+                              id="hoPostStatus">
+
+                            —
+
+                        </span>
+
+                    </div>
+
+                    <div class="ho-post-meta">
+
+                        <div>
+
+                            <i data-lucide="clipboard-list"></i>
+
+                            <span>Mã yêu cầu:</span>
+
+                            <strong id="hoRequestCode">
+
+                                —
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <i data-lucide="map-pin"></i>
+
+                            <span id="hoPostLocation">
+
+                                —
+
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <i data-lucide="calendar-days"></i>
+
+                            <span id="hoPostDate">
+
+                                —
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- ==================================
+             6. THÔNG BÁO XÁC MINH
+        =================================== -->
+
+        <div class="ho-notice"
+             id="hoNotice">
+
+            <div class="ho-notice-icon">
+
+                <i data-lucide="shield-check"></i>
+
+            </div>
+
+            <div>
+
+                <h3 id="hoNoticeTitle">
+
+                    Yêu cầu đã được xác minh
+
+                </h3>
+
+                <p id="hoNoticeDescription">
+
+                </p>
+
+                <p class="ho-completed-date"
+                   id="hoCompletedDate"
+                   hidden>
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             7. THÔNG TIN TRAO TRẢ
+        =================================== -->
+
+        <article class="ho-card"
+                 id="hoContactSection">
+
+            <h2>Thông tin trao trả</h2>
+
+            <div class="ho-partner">
+
+                <div class="ho-partner-avatar">
+
+                    <i data-lucide="user-round"></i>
+
+                </div>
+
+                <div>
+
+                    <label id="hoPartnerRole">
+
+                        Người dùng liên quan
+
+                    </label>
+
+                    <strong id="hoPartnerName">
+
+                        —
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Lưu ý bảo mật -->
+
+            <div class="ho-privacy">
+
+                <i data-lucide="lock-keyhole"></i>
+
+                <p>
+
+                    Thông tin liên hệ được chia sẻ sau khi yêu cầu được chấp thuận, theo sự đồng ý của các bên.
+
+                </p>
+
+            </div>
+
+
+            <!-- Trạng thái đồng ý -->
+
+            <div class="ho-state-list">
+
+                <div class="ho-state-row">
+
+                    <span>Sự đồng ý của bạn</span>
+
+                    <span class="ho-state"
+                          id="hoMyConsent">
+
+                        Chưa đồng ý chia sẻ
+
+                    </span>
+
+                </div>
+
+                <div class="ho-state-row">
+
+                    <span>Sự đồng ý của người còn lại</span>
+
+                    <span class="ho-state"
+                          id="hoPartnerConsent">
+
+                        Chưa đồng ý chia sẻ
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Thông tin liên hệ thực tế -->
+
+            <div class="ho-contact-information"
+                 id="hoContactInformation"
+                 hidden>
+
+                <h3>Thông tin liên hệ</h3>
+
+                <div class="ho-contact-row">
+
+                    <i data-lucide="mail"></i>
+
+                    <div>
+
+                        <label>Email</label>
+
+                        <strong id="hoPartnerEmail">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="ho-contact-row">
+
+                    <i data-lucide="phone"></i>
+
+                    <div>
+
+                        <label>Số điện thoại</label>
+
+                        <strong id="hoPartnerPhone">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- ==================================
+             8. TIẾN ĐỘ TRAO TRẢ
+        =================================== -->
+
+        <article class="ho-card"
+                 id="hoProgressSection">
+
+            <h2>Tiến độ trao trả</h2>
+
+            <div class="ho-state-list">
+
+                <div class="ho-state-row">
+
+                    <span>Xác nhận của bạn</span>
+
+                    <span class="ho-state"
+                          id="hoMyConfirmation">
+
+                        Chưa xác nhận
+
+                    </span>
+
+                </div>
+
+                <div class="ho-state-row">
+
+                    <span>Xác nhận của người còn lại</span>
+
+                    <span class="ho-state"
+                          id="hoPartnerConfirmation">
+
+                        Chưa xác nhận
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="ho-privacy">
+
+                <i data-lucide="info"></i>
+
+                <p>
+
+                    Chỉ xác nhận sau khi đồ vật đã được bàn giao thực tế. Nên lựa chọn địa điểm công cộng trong khuôn viên trường để trao trả an toàn.
+
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- ==================================
+             9. CÁC NÚT THAO TÁC
+        =================================== -->
+
+        <div class="ho-actions"
+             id="hoActions">
+
+            <button type="button"
+                    class="ho-button ho-button-primary"
+                    id="hoContactButton">
+
+                <i data-lucide="phone"></i>
+
+                Liên hệ người dùng
+
+            </button>
+
+            <button type="button"
+                    class="ho-button ho-button-secondary"
+                    id="hoWithdrawButton"
+                    hidden>
+
+                Ngừng chia sẻ liên hệ
+
+            </button>
+
+            <button type="button"
+                    class="ho-button ho-button-success"
+                    id="hoConfirmButton">
+
+                Đã nhận được đồ
+
+            </button>
+
+        </div>
+
+
+        <!-- ==================================
+             10. LIÊN KẾT CUỐI TRANG
+        =================================== -->
+
+        <div class="ho-footer">
+
+            <a class="ho-detail-link"
+               id="hoPostDetail">
+
+                Xem chi tiết đồ vật
+
+                <i data-lucide="arrow-up-right"></i>
+
+            </a>
+
+            <button type="button"
+                    class="ho-button ho-button-secondary"
+                    id="hoRefreshButton">
+
+                <i data-lucide="refresh-cw"></i>
+
+                Cập nhật trạng thái
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================
+         11. HỘP THOẠI XÁC NHẬN
+    =================================== -->
+
+    <dialog class="ho-dialog"
+            id="hoDialog"
+            aria-labelledby="hoDialogTitle">
+
+        <form id="hoDialogForm">
+
+            <h2 id="hoDialogTitle">
+
+                Xác nhận
+
+            </h2>
+
+            <p id="hoDialogDescription">
+
+            </p>
+
+            <div class="ho-dialog-error"
+                 id="hoDialogError"
+                 role="alert"
+                 hidden>
+
+            </div>
+
+            <div class="ho-dialog-actions">
+
+                <button type="button"
+                        class="ho-button ho-button-secondary"
+                        id="hoDialogCancel">
+
+                    Hủy
+
+                </button>
+
+                <button type="submit"
+                        class="ho-button ho-button-primary"
+                        id="hoDialogSubmit">
+
+                    Xác nhận
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</section>

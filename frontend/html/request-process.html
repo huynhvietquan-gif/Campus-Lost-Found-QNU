@@ -1,0 +1,520 @@
+<section class="rp-page" id="requestProcessPage">
+
+
+    <!-- ==================================
+         1. BREADCRUMB
+    =================================== -->
+
+    <nav class="rp-breadcrumb"
+         aria-label="Điều hướng">
+
+        <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts"
+           data-page="my-posts">
+
+            <i data-lucide="arrow-left"></i>
+
+            Tin của tôi
+
+        </a>
+
+        <i data-lucide="chevron-right"></i>
+
+        <span id="rpBreadcrumbTitle">
+
+            Đồ vật
+
+        </span>
+
+        <i data-lucide="chevron-right"></i>
+
+        <span>Xử lý yêu cầu</span>
+
+    </nav>
+
+
+    <!-- ==================================
+         2. TIÊU ĐỀ
+    =================================== -->
+
+    <header class="rp-heading">
+
+        <h1>Xử lý yêu cầu</h1>
+
+        <p>
+
+            Xem thông tin xác minh của từng người yêu cầu để trao trả đồ vật đúng chủ sở hữu.
+
+        </p>
+
+    </header>
+
+
+    <!-- ==================================
+         3. THÔNG BÁO
+    =================================== -->
+
+    <div class="rp-message"
+         id="rpMessage"
+         role="status"
+         aria-live="polite"
+         hidden>
+
+    </div>
+
+
+    <!-- ==================================
+         4. ĐANG TẢI
+    =================================== -->
+
+    <div class="rp-loading"
+         id="rpLoading">
+
+        <div class="rp-spinner"></div>
+
+        <span>Đang tải danh sách yêu cầu...</span>
+
+    </div>
+
+
+    <!-- ==================================
+         5. NỘI DUNG CHÍNH
+    =================================== -->
+
+    <div id="rpContent" hidden>
+
+
+        <!-- 5.1. Thông tin đồ vật -->
+
+        <article class="rp-post-card">
+
+            <div class="rp-post-image">
+
+                <div class="rp-image-placeholder"
+                     id="rpImagePlaceholder">
+
+                    <i data-lucide="image"></i>
+
+                </div>
+
+                <img id="rpPostImage"
+                     alt="Hình ảnh đồ vật"
+                     hidden>
+
+            </div>
+
+            <div class="rp-post-information">
+
+                <h2 id="rpPostTitle">
+
+                    Tên đồ vật
+
+                </h2>
+
+                <span class="rp-status"
+                      id="rpPostStatus">
+
+                    —
+
+                </span>
+
+                <div class="rp-post-meta">
+
+                    <span>
+
+                        <i data-lucide="map-pin"></i>
+
+                        <span id="rpPostLocation">—</span>
+
+                    </span>
+
+                    <span>
+
+                        <i data-lucide="calendar-days"></i>
+
+                        <span id="rpPostDate">—</span>
+
+                    </span>
+
+                </div>
+
+                <a class="rp-post-detail"
+                   id="rpPostDetail"
+                   hidden>
+
+                    Xem chi tiết đồ vật
+
+                    <i data-lucide="arrow-up-right"></i>
+
+                </a>
+
+            </div>
+
+        </article>
+
+
+        <!-- ==================================
+             6. BỐ CỤC XỬ LÝ YÊU CẦU
+        =================================== -->
+
+        <div class="rp-layout">
+
+
+            <!-- 6.1. Danh sách người yêu cầu -->
+
+            <aside class="rp-panel">
+
+                <header class="rp-panel-header">
+
+                    <h2>Danh sách yêu cầu</h2>
+
+                    <p id="rpRequestCount">
+
+                        0 yêu cầu
+
+                    </p>
+
+                </header>
+
+                <div class="rp-request-list"
+                     id="rpRequestList">
+
+                </div>
+
+            </aside>
+
+
+            <!-- 6.2. Chi tiết yêu cầu -->
+
+            <article class="rp-panel">
+
+                <header class="rp-panel-header">
+
+                    <h2>Chi tiết yêu cầu</h2>
+
+                </header>
+
+
+                <!-- Chưa chọn yêu cầu -->
+
+                <div class="rp-empty"
+                     id="rpDetailEmpty">
+
+                    <i data-lucide="clipboard-list"></i>
+
+                    <p>
+
+                        Chọn một yêu cầu để xem thông tin xác minh.
+
+                    </p>
+
+                </div>
+
+
+                <!-- Nội dung yêu cầu -->
+
+                <div class="rp-detail-content"
+                     id="rpDetailContent"
+                     hidden>
+
+
+                    <!-- Thông tin cơ bản -->
+
+                    <div class="rp-detail-info">
+
+                        <div class="rp-info-item">
+
+                            <label>Mã yêu cầu</label>
+
+                            <strong id="rpRequestCode">
+
+                                —
+
+                            </strong>
+
+                        </div>
+
+                        <div class="rp-info-item">
+
+                            <label>Trạng thái</label>
+
+                            <span class="rp-status"
+                                  id="rpRequestStatus">
+
+                                —
+
+                            </span>
+
+                        </div>
+
+                        <div class="rp-info-item">
+
+                            <label>Người yêu cầu</label>
+
+                            <strong id="rpRequesterName">
+
+                                —
+
+                            </strong>
+
+                        </div>
+
+                        <div class="rp-info-item">
+
+                            <label>Ngày gửi</label>
+
+                            <strong id="rpRequestDate">
+
+                                —
+
+                            </strong>
+
+                        </div>
+
+                        <div class="rp-info-item">
+
+                            <label>Loại yêu cầu</label>
+
+                            <strong id="rpRequestType">
+
+                                —
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Đặc điểm nhận dạng -->
+
+                    <section class="rp-detail-section">
+
+                        <h3>
+
+                            Đặc điểm nhận dạng được cung cấp
+
+                        </h3>
+
+                        <div class="rp-text-content"
+                             id="rpIdentification">
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Bằng chứng sở hữu -->
+
+                    <section class="rp-detail-section">
+
+                        <h3 id="rpEvidenceTitle">
+
+                            Bằng chứng sở hữu
+
+                        </h3>
+
+                        <div class="rp-evidence-list"
+                             id="rpEvidenceList">
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Lời nhắn -->
+
+                    <section class="rp-detail-section">
+
+                        <h3>Lời nhắn của người yêu cầu</h3>
+
+                        <div class="rp-text-content"
+                             id="rpRequestMessage">
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Phản hồi xử lý -->
+
+                    <section class="rp-detail-section"
+                             id="rpResponseSection"
+                             hidden>
+
+                        <h3>Nội dung phản hồi</h3>
+
+                        <div class="rp-text-content"
+                             id="rpResponseMessage">
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Lưu ý bảo mật -->
+
+                    <div class="rp-privacy-note">
+
+                        <i data-lucide="shield-check"></i>
+
+                        <p>
+
+                            Thông tin xác minh chỉ được sử dụng để đối chiếu quyền sở hữu. Thông tin liên hệ được chia sẻ sau khi yêu cầu được chấp thuận và có sự đồng ý của các bên.
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- Kết quả xử lý -->
+
+                    <div class="rp-state-notice"
+                         id="rpStateNotice"
+                         hidden>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         7. NÚT XỬ LÝ
+                    =================================== -->
+
+                    <div class="rp-actions">
+
+                        <div class="rp-primary-actions">
+
+                            <button type="button"
+                                    class="rp-button rp-button-danger"
+                                    id="rpReject">
+
+                                <i data-lucide="x-circle"></i>
+
+                                Từ chối
+
+                            </button>
+
+                            <button type="button"
+                                    class="rp-button rp-button-primary"
+                                    id="rpAccept">
+
+                                <i data-lucide="check-circle"></i>
+
+                                Chấp thuận yêu cầu
+
+                            </button>
+
+                        </div>
+
+                        <div class="rp-secondary-actions">
+
+                            <button type="button"
+                                    class="rp-button rp-button-secondary"
+                                    id="rpSupplement">
+
+                                <i data-lucide="file-plus"></i>
+
+                                Yêu cầu bổ sung
+
+                            </button>
+
+                            <button type="button"
+                                    class="rp-button rp-button-secondary"
+                                    id="rpDispute">
+
+                                <i data-lucide="flag"></i>
+
+                                Báo cáo tranh chấp
+
+                            </button>
+                            <a class="rp-button rp-button-primary" id="rpHandover" hidden>
+
+                                <i data-lucide="handshake"></i>
+
+                                Thực hiện trao trả
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================
+         8. HỘP THOẠI XỬ LÝ
+    =================================== -->
+
+    <dialog class="rp-dialog"
+            id="rpActionDialog"
+            aria-labelledby="rpDialogTitle">
+
+        <form id="rpActionForm">
+
+            <h2 id="rpDialogTitle">
+
+                Xử lý yêu cầu
+
+            </h2>
+
+            <p class="rp-dialog-description"
+               id="rpDialogDescription">
+
+            </p>
+
+            <label for="rpReason"
+                   id="rpReasonLabel">
+
+                Nội dung xử lý
+
+            </label>
+
+            <textarea id="rpReason"
+                      maxlength="1000"
+                      placeholder="Nhập nội dung tại đây..."></textarea>
+
+            <div class="rp-character-count"
+                 id="rpReasonCount">
+
+                0 / 1000
+
+            </div>
+
+            <div class="rp-dialog-error"
+                 id="rpDialogError"
+                 role="alert"
+                 hidden>
+
+            </div>
+
+            <div class="rp-dialog-actions">
+
+                <button type="button"
+                        class="rp-button rp-button-secondary"
+                        id="rpDialogCancel">
+
+                    Hủy
+
+                </button>
+
+                <button type="submit"
+                        class="rp-button rp-button-primary"
+                        id="rpDialogSubmit">
+
+                    Xác nhận
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</section>

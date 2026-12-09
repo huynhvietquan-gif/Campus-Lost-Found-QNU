@@ -1,0 +1,338 @@
+<section class="rq-page" id="requestsPage">
+
+    <!-- 1. TIÊU ĐỀ -->
+
+    <header class="rq-heading">
+
+        <h1>
+
+            Yêu cầu nhận/trả lại đồ như thế nào rồi...?
+
+        </h1>
+
+        <p>
+
+            Theo dõi và quản lý các yêu cầu nhận lại hoặc hoàn trả đồ vật của bạn.
+
+        </p>
+
+    </header>
+
+
+    <!-- 2. THỐNG KÊ -->
+
+    <div class="rq-statistics">
+
+        <!-- Tổng yêu cầu -->
+
+        <article class="rq-stat-card">
+
+            <div class="rq-stat-icon blue">
+
+                <i data-lucide="clipboard-list"></i>
+
+            </div>
+
+            <div class="rq-stat-information">
+
+                <p>Tổng yêu cầu</p>
+
+                <strong id="rqTotal">0</strong>
+
+            </div>
+
+        </article>
+
+
+        <!-- Chờ xử lý -->
+
+        <article class="rq-stat-card">
+
+            <div class="rq-stat-icon orange">
+
+                <i data-lucide="clock"></i>
+
+            </div>
+
+            <div class="rq-stat-information">
+
+                <p>Chờ xử lý</p>
+
+                <strong id="rqProcessing">0</strong>
+
+            </div>
+
+        </article>
+
+
+        <!-- Đã chấp nhận -->
+
+        <article class="rq-stat-card">
+
+            <div class="rq-stat-icon green">
+
+                <i data-lucide="circle-check"></i>
+
+            </div>
+
+            <div class="rq-stat-information">
+
+                <p>Đã chấp nhận</p>
+
+                <strong id="rqConfirmed">0</strong>
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- 3. THÔNG BÁO -->
+
+    <div class="rq-message"
+         id="rqMessage"
+         role="status"
+         aria-live="polite"
+         hidden>
+
+    </div>
+
+
+    <!-- 4. TÌM KIẾM VÀ BỘ LỌC -->
+
+    <div class="rq-filter-card">
+
+        <!-- 4.1. Phân loại yêu cầu -->
+
+        <div class="rq-type-filters">
+
+            <button type="button"
+                    class="rq-type-button active"
+                    data-request-type="all"
+                    aria-pressed="true">
+
+                Tất cả
+
+            </button>
+
+            <button type="button"
+                    class="rq-type-button"
+                    data-request-type="claim"
+                    aria-pressed="false">
+
+                Nhận lại đồ
+
+            </button>
+
+            <button type="button"
+                    class="rq-type-button"
+                    data-request-type="return"
+                    aria-pressed="false">
+
+                Trả đồ
+
+            </button>
+
+        </div>
+
+
+        <!-- 4.2. Tìm kiếm -->
+
+        <div class="rq-search-wrapper">
+
+            <i data-lucide="search"></i>
+
+            <input type="search"
+                   id="rqSearch"
+                   maxlength="200"
+                   autocomplete="off"
+                   aria-label="Tìm kiếm yêu cầu theo tên đồ vật"
+                   placeholder="Tìm kiếm yêu cầu theo tên đồ vật...">
+
+        </div>
+
+
+        <!-- 4.3. Lọc trạng thái -->
+
+        <div class="rq-status-filters">
+
+            <button type="button"
+                    class="rq-filter-button active"
+                    data-request-status="all"
+                    aria-pressed="true">
+
+                Tất cả
+
+            </button>
+
+            <button type="button"
+                    class="rq-filter-button"
+                    data-request-status="processing"
+                    aria-pressed="false">
+
+                Đang xử lý
+
+            </button>
+
+            <button type="button"
+                    class="rq-filter-button"
+                    data-request-status="confirmed"
+                    aria-pressed="false">
+
+                Đã xác nhận
+
+            </button>
+
+            <button type="button"
+                    class="rq-filter-button"
+                    data-request-status="cancelled"
+                    aria-pressed="false">
+
+                Đã hủy
+
+            </button>
+
+            <button type="button"
+                    class="rq-filter-button"
+                    data-request-status="disputed"
+                    aria-pressed="false">
+
+                Đang tranh chấp
+
+            </button>
+
+            <button type="button"
+                    class="rq-filter-button"
+                    data-request-status="rejected"
+                    aria-pressed="false">
+
+                Bị từ chối
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- 5. TIÊU ĐỀ DANH SÁCH -->
+
+    <div class="rq-list-heading">
+
+        <h2>Danh sách yêu cầu</h2>
+
+        <span id="rqResultCount">
+
+            0 yêu cầu
+
+        </span>
+
+    </div>
+
+
+    <!-- 6. TRẠNG THÁI ĐANG TẢI -->
+
+    <div class="rq-loading"
+         id="rqLoading">
+
+        <div class="rq-spinner"></div>
+
+        <span>Đang tải danh sách yêu cầu...</span>
+
+    </div>
+
+
+    <!-- 7. DANH SÁCH YÊU CẦU -->
+
+    <div class="rq-list"
+         id="rqList"
+         hidden>
+
+        <!-- JavaScript tự động hiển thị dữ liệu -->
+
+    </div>
+
+
+    <!-- 8. DANH SÁCH TRỐNG -->
+
+    <div class="rq-empty"
+         id="rqEmpty"
+         hidden>
+
+        <div class="rq-empty-icon">
+
+            <i data-lucide="clipboard-list"></i>
+
+        </div>
+
+        <h3>Không có yêu cầu</h3>
+
+        <p id="rqEmptyText">
+
+            Bạn chưa gửi yêu cầu nào.
+
+        </p>
+
+        <a href="/timkiemdothatlac/backend/php/home.php?page=search"
+           class="rq-button rq-button-primary"
+           data-page="search">
+
+            <i data-lucide="search"></i>
+
+            Tìm kiếm đồ vật
+
+        </a>
+
+    </div>
+
+
+    <!-- 9. HỘP THOẠI HỦY YÊU CẦU -->
+
+    <dialog class="rq-cancel-dialog"
+            id="rqCancelDialog"
+            aria-labelledby="rqCancelTitle">
+
+        <div class="rq-dialog-icon">
+
+            <i data-lucide="triangle-alert"></i>
+
+        </div>
+
+        <h2 id="rqCancelTitle">
+
+            Xác nhận hủy yêu cầu
+
+        </h2>
+
+        <p id="rqCancelText"></p>
+
+        <p>
+
+            Người đăng sẽ nhận được thông báo sau khi bạn hủy yêu cầu.
+
+        </p>
+
+        <div class="rq-dialog-actions">
+
+            <button type="button"
+                    class="rq-button rq-button-secondary"
+                    id="rqCloseCancel">
+
+                Quay lại
+
+            </button>
+
+            <button type="button"
+                    class="rq-button rq-button-danger"
+                    id="rqConfirmCancel">
+
+                Xác nhận hủy
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+</section>

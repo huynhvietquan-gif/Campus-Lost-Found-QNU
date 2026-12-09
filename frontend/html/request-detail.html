@@ -1,0 +1,468 @@
+<section class="rd-page" id="requestDetailPage">
+
+    <!-- 1. ĐIỀU HƯỚNG -->
+
+    <nav class="rd-breadcrumb"
+         aria-label="Đường dẫn điều hướng">
+
+        <a href="/timkiemdothatlac/backend/php/home.php?page=requests"
+           data-page="requests">
+
+            <i data-lucide="arrow-left"></i>
+
+            Yêu cầu của tôi
+
+        </a>
+
+        <span>/</span>
+
+        <span>Chi tiết yêu cầu</span>
+
+    </nav>
+
+
+    <!-- 2. TIÊU ĐỀ -->
+
+    <header class="rd-heading">
+
+        <h1>Chi tiết yêu cầu của tôi</h1>
+
+        <p>
+
+            Theo dõi kết quả xác minh và quá trình trao trả đồ vật.
+
+        </p>
+
+    </header>
+
+
+    <!-- 3. THÔNG BÁO -->
+
+    <div class="rd-message"
+         id="rdMessage"
+         role="status"
+         aria-live="polite"
+         hidden>
+
+    </div>
+
+
+    <!-- 4. ĐANG TẢI -->
+
+    <div class="rd-loading"
+         id="rdLoading">
+
+        <div class="rd-spinner"></div>
+
+        <span>Đang tải chi tiết yêu cầu...</span>
+
+    </div>
+
+
+    <!-- 5. NỘI DUNG CHÍNH -->
+
+    <div id="rdContent" hidden>
+
+
+        <!-- 5.1. THÔNG TIN ĐỒ VẬT -->
+
+        <article class="rd-card">
+
+            <div class="rd-card-header">
+
+                <h2 id="rdItemHeading">
+
+                    Đồ vật bạn muốn nhận lại
+
+                </h2>
+
+                <span class="rd-status"
+                      id="rdStatus">
+
+                </span>
+
+            </div>
+
+
+            <div class="rd-item-layout">
+
+                <!-- Hình ảnh -->
+
+                <div class="rd-item-image">
+
+                    <div class="rd-image-placeholder"
+                         id="rdImagePlaceholder">
+
+                        <i data-lucide="image"></i>
+
+                        <span>Ảnh đồ vật</span>
+
+                    </div>
+
+                    <img id="rdItemImage"
+                         alt="Hình ảnh đồ vật"
+                         hidden>
+
+                </div>
+
+
+                <!-- Thông tin -->
+
+                <div class="rd-item-information">
+
+                    <h3 id="rdItemTitle"></h3>
+
+                    <div class="rd-meta">
+
+                        <i data-lucide="map-pin"></i>
+
+                        <span id="rdLocation"></span>
+
+                    </div>
+
+                    <div class="rd-meta">
+
+                        <i data-lucide="calendar-days"></i>
+
+                        <span id="rdDate"></span>
+
+                    </div>
+
+                    <div class="rd-meta">
+
+                        <i data-lucide="clipboard-list"></i>
+
+                        <span>
+
+                            Mã yêu cầu:
+
+                            <strong id="rdRequestCode"></strong>
+
+                        </span>
+
+                    </div>
+
+                    <div class="rd-meta">
+
+                        <i data-lucide="clock"></i>
+
+                        <span>
+
+                            Ngày gửi:
+
+                            <span id="rdRequestDate"></span>
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Kết quả xác minh -->
+
+            <div class="rd-verification"
+                 id="rdVerification">
+
+                <i data-lucide="shield-check"></i>
+
+                <div>
+
+                    <h3 id="rdVerificationTitle"></h3>
+
+                    <p id="rdVerificationText"></p>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- 5.2. THÔNG TIN TRAO TRẢ -->
+
+        <article class="rd-card"
+                 id="rdHandoverCard"
+                 hidden>
+
+            <h2>Thông tin trao trả</h2>
+
+
+            <!-- Người đăng -->
+
+            <div class="rd-owner">
+
+                <div class="rd-owner-avatar">
+
+                    <i data-lucide="user-round"></i>
+
+                </div>
+
+                <div>
+
+                    <p id="rdOwnerRole">
+
+                        Người nhặt được
+
+                    </p>
+
+                    <strong id="rdOwnerName"></strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Quyền riêng tư -->
+
+            <div class="rd-privacy-note">
+
+                <i data-lucide="lock-keyhole"></i>
+
+                <span>
+
+                    Thông tin liên hệ được chia sẻ sau khi yêu cầu được chấp thuận, theo sự đồng ý của các bên.
+
+                </span>
+
+            </div>
+
+
+            <!-- Tiến độ xác nhận -->
+
+            <div class="rd-handover-progress">
+
+                <div class="rd-progress-item">
+
+                    <p>Xác nhận của bạn</p>
+
+                    <strong id="rdRequesterHandover">
+
+                        Chưa xác nhận
+
+                    </strong>
+
+                </div>
+
+                <div class="rd-progress-item">
+
+                    <p>Xác nhận của người đăng</p>
+
+                    <strong id="rdOwnerHandover">
+
+                        Chưa xác nhận
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Nút chức năng -->
+
+            <div class="rd-actions">
+
+                <button type="button"
+                        class="rd-button rd-button-primary"
+                        id="rdContactButton">
+
+                    Liên hệ người dùng
+
+                </button>
+
+                <button type="button"
+                        class="rd-button rd-button-success"
+                        id="rdHandoverButton"
+                        disabled>
+
+                    Đã nhận được đồ
+
+                </button>
+                <a id="rdHandoverLink" class="rd-handover-link" hidden>
+
+                <i data-lucide="handshake"></i>
+
+                    Thông tin trao trả
+
+                </a>
+            </div>
+
+            <p class="rd-handover-note"
+               id="rdHandoverNote">
+
+            </p>
+
+        </article>
+
+
+        <!-- 5.3. THÔNG TIN XÁC MINH -->
+
+        <article class="rd-card">
+
+            <h2>Thông tin xác minh đã gửi</h2>
+
+
+            <!-- Đặc điểm nhận dạng -->
+
+            <div class="rd-field">
+
+                <h3>Đặc điểm nhận dạng</h3>
+
+                <div class="rd-field-content"
+                     id="rdIdentification">
+
+                </div>
+
+            </div>
+
+
+            <!-- Bằng chứng -->
+
+            <div class="rd-field">
+
+                <h3>Bằng chứng xác minh</h3>
+
+                <div class="rd-evidence-list"
+                     id="rdEvidenceList">
+
+                </div>
+
+                <p class="rd-no-evidence"
+                   id="rdNoEvidence"
+                   hidden>
+
+                    Không có hình ảnh bằng chứng.
+
+                </p>
+
+            </div>
+
+
+            <!-- Lời nhắn -->
+
+            <div class="rd-field">
+
+                <h3>Lời nhắn</h3>
+
+                <div class="rd-field-content"
+                     id="rdNote">
+
+                </div>
+
+            </div>
+
+
+            <!-- Kết quả xử lý -->
+
+            <div class="rd-field"
+                 id="rdResponse"
+                 hidden>
+
+                <h3>Kết quả xử lý của người đăng</h3>
+
+                <div class="rd-field-content"
+                     id="rdResponseText">
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- 5.4. ĐIỀU HƯỚNG CUỐI TRANG -->
+
+        <div class="rd-actions">
+
+            <a href="/timkiemdothatlac/backend/php/home.php?page=requests"
+               class="rd-button rd-button-secondary"
+               data-page="requests">
+
+                <i data-lucide="arrow-left"></i>
+
+                Quay lại danh sách
+
+            </a>
+
+            <a class="rd-button rd-button-primary"
+               id="rdPostDetail">
+
+                Xem chi tiết đồ vật
+
+                <i data-lucide="arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- 6. HỘP THOẠI LIÊN HỆ -->
+
+    <dialog class="rd-contact-dialog"
+            id="rdContactDialog"
+            aria-labelledby="rdContactTitle">
+
+        <h2 id="rdContactTitle">
+
+            Liên hệ người dùng
+
+        </h2>
+
+        <p id="rdContactText"></p>
+
+
+        <!-- Thông tin liên hệ -->
+
+        <div class="rd-contact-data"
+             id="rdContactData"
+             hidden>
+
+            <div>
+
+                <strong>Email:</strong>
+
+                <span id="rdContactEmail"></span>
+
+            </div>
+
+            <div>
+
+                <strong>Số điện thoại:</strong>
+
+                <span id="rdContactPhone"></span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Nút chức năng -->
+
+        <div class="rd-actions">
+
+            <button type="button"
+                    class="rd-button rd-button-secondary"
+                    id="rdCloseContact">
+
+                Đóng
+
+            </button>
+
+            <button type="button"
+                    class="rd-button rd-button-primary"
+                    id="rdConsentButton">
+
+                Đồng ý chia sẻ
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+</section>

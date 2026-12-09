@@ -1,0 +1,345 @@
+
+/* ========================================
+   1. CẤU HÌNH TRANG THÔNG BÁO
+======================================== */
+
+.nt-page {
+    color: #17243b;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 0 24px;
+}
+
+.nt-page * {
+    box-sizing: border-box;
+}
+
+
+/* ========================================
+   2. TIÊU ĐỀ TRANG
+======================================== */
+
+.nt-heading,
+.nt-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.nt-heading h2 {
+    font-size: 26px;
+    margin: 0 0 6px;
+}
+
+.nt-heading p {
+    color: #64748b;
+    margin: 0;
+}
+
+
+/* ========================================
+   3. BIỂU TƯỢNG THÔNG BÁO
+======================================== */
+
+.nt-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 10px;
+
+    background: #edf3ff;
+    color: #3264df;
+
+    flex-shrink: 0;
+}
+
+.nt-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+
+/* ========================================
+   4. THỐNG KÊ THÔNG BÁO
+======================================== */
+
+.nt-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    background: white;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    padding: 20px;
+    margin: 22px 0;
+}
+
+.nt-stats > div {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    color: #64748b;
+    font-size: 14px;
+}
+
+.nt-stats strong {
+    display: block;
+
+    font-size: 24px;
+    color: #17243b;
+}
+
+
+/* ========================================
+   5. THANH CÔNG CỤ VÀ BỘ LỌC
+======================================== */
+
+.nt-toolbar {
+    margin-bottom: 18px;
+}
+
+.nt-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+
+/* ========================================
+   6. ĐỊNH DẠNG NÚT BẤM
+======================================== */
+
+.nt-page button {
+    font: inherit;
+    cursor: pointer;
+
+    border: 1px solid #dce3ee;
+    background: white;
+    color: #334155;
+
+    border-radius: 7px;
+    padding: 9px 13px;
+}
+
+.nt-page button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+
+/* Bộ lọc đang được chọn */
+
+.nt-filters button[aria-pressed="true"] {
+    background: #eaf1ff;
+    color: #245bd7;
+
+    border-color: #b9cdfa;
+
+    font-weight: 600;
+}
+
+
+/* ========================================
+   7. NÚT ĐÁNH DẤU TẤT CẢ ĐÃ ĐỌC
+======================================== */
+
+.nt-page [data-read-all] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #245bd7;
+
+    border: 0;
+    background: transparent;
+}
+
+.nt-page [data-read-all] svg {
+    width: 18px;
+}
+
+
+/* ========================================
+   8. DANH SÁCH THÔNG BÁO
+======================================== */
+
+.nt-list {
+    display: grid;
+    gap: 12px;
+}
+
+
+/* ========================================
+   9. THẺ THÔNG BÁO
+======================================== */
+
+.nt-page .nt-item {
+    display: flex;
+    text-align: left;
+    align-items: flex-start;
+    gap: 15px;
+
+    width: 100%;
+
+    padding: 18px;
+
+    border-radius: 10px;
+}
+
+
+/* Thông báo chưa đọc */
+
+.nt-page .nt-item.unread {
+    background: #f2f6ff;
+    border-color: #cbdafa;
+}
+
+
+/* ========================================
+   10. NỘI DUNG THÔNG BÁO
+======================================== */
+
+.nt-body {
+    flex: 1;
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.nt-body strong,
+.nt-body span,
+.nt-body small {
+    display: block;
+}
+
+
+/* Tiêu đề thông báo */
+
+.nt-body strong {
+    font-size: 16px;
+    color: #17243b;
+}
+
+
+/* Nội dung thông báo */
+
+.nt-body span {
+    margin: 6px 0;
+
+    color: #64748b;
+
+    white-space: pre-wrap;
+}
+
+
+/* Thời gian thông báo */
+
+.nt-body small {
+    color: #64748b;
+}
+
+
+/* ========================================
+   11. DẤU CHẤM THÔNG BÁO CHƯA ĐỌC
+======================================== */
+
+.nt-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #3264df;
+
+    margin-top: 8px;
+}
+
+
+/* ========================================
+   12. NÚT XEM THÊM
+======================================== */
+
+.nt-page [data-more] {
+    margin: 16px auto;
+    display: block;
+}
+
+
+/* ========================================
+   13. ẨN CÁC THÀNH PHẦN
+======================================== */
+
+.nt-page [hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   14. HỘP THOẠI CHI TIẾT THÔNG BÁO
+======================================== */
+
+.nt-dialog {
+    border: 1px solid #dce3ee;
+    border-radius: 12px;
+
+    padding: 24px;
+
+    max-width: min(520px, 90vw);
+
+    color: #17243b;
+}
+
+
+/* Lớp nền phía sau hộp thoại */
+
+.nt-dialog::backdrop {
+    background: #17243b66;
+}
+
+
+/* Nội dung hộp thoại */
+
+.nt-dialog p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Khu vực nút đóng */
+
+.nt-dialog form {
+    text-align: right;
+    margin-top: 18px;
+}
+
+
+/* ========================================
+   15. RESPONSIVE - ĐIỆN THOẠI
+======================================== */
+
+@media (max-width: 600px) {
+
+    .nt-stats {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .nt-page .nt-item {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .nt-heading h2 {
+        font-size: 22px;
+    }
+
+}

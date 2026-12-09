@@ -1,0 +1,140 @@
+
+<section class="nt-page" id="notificationsPage">
+
+    <!-- Tiêu đề -->
+    <header class="nt-heading">
+
+        <div>
+            <h2>Thông báo</h2>
+
+            <p>
+                Cập nhật hoạt động liên quan
+                đến tài khoản của bạn.
+            </p>
+        </div>
+
+        <span class="nt-icon">
+            <i data-lucide="bell"></i>
+        </span>
+
+    </header>
+
+    <!-- Thống kê -->
+    <div class="nt-stats">
+
+        <div>
+
+            <span class="nt-icon">
+                <i data-lucide="bell"></i>
+            </span>
+
+            <div>
+                Tổng thông báo
+                <strong data-total>0</strong>
+            </div>
+
+        </div>
+
+        <div>
+
+            <span class="nt-icon">
+                <i data-lucide="mail"></i>
+            </span>
+
+            <div>
+                Chưa đọc
+                <strong data-unread>0</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bộ lọc thông báo -->
+    <div class="nt-toolbar">
+
+        <div
+            class="nt-filters"
+            aria-label="Lọc thông báo"
+        >
+
+            <button
+                type="button"
+                data-filter="all"
+                aria-pressed="true"
+            >
+                Tất cả
+            </button>
+
+            <button
+                type="button"
+                data-filter="unread"
+                aria-pressed="false"
+            >
+                Chưa đọc
+            </button>
+
+            <button
+                type="button"
+                data-filter="new"
+                aria-pressed="false"
+            >
+                Yêu cầu mới
+            </button>
+
+            <button
+                type="button"
+                data-filter="request"
+                aria-pressed="false"
+            >
+                Nhận đồ
+            </button>
+
+            <button
+                type="button"
+                data-filter="post"
+                aria-pressed="false"
+            >
+                Bài đăng
+            </button>
+
+        </div>
+
+        <button type="button" data-read-all disabled>
+
+            <i data-lucide="check-check"></i>
+
+            Đánh dấu đã đọc tất cả
+
+        </button>
+
+    </div>
+
+    <!-- Trạng thái tải dữ liệu -->
+    <p data-status role="status">
+        Đang tải thông báo...
+    </p>
+
+    <!-- Danh sách thông báo -->
+    <div class="nt-list" data-list></div>
+
+    <button type="button" data-more hidden>
+        Xem thêm
+    </button>
+
+    <!-- Chi tiết thông báo -->
+    <dialog class="nt-dialog">
+
+        <h3 data-detail-title></h3>
+
+        <p data-detail-message></p>
+
+        <small data-detail-time></small>
+
+        <form method="dialog">
+            <button>Đóng</button>
+        </form>
+
+    </dialog>
+
+</section>

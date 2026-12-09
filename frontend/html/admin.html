@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quản trị - Campus Lost & Found</title>
+
+    <!-- CSS dùng chung của Admin -->
+
+    <link rel="stylesheet"
+          href="/timkiemdothatlac/frontend/css/admin.css?v=1">
+
+    <!-- CSS trang tổng quan -->
+
+    <link rel="stylesheet"
+          href="/timkiemdothatlac/frontend/css/admin-dashboard.css?v=1">
+
+    <link rel="stylesheet"
+      href="/timkiemdothatlac/frontend/css/admin-posts.css?v=1">
+      <link rel="stylesheet"
+      href="/timkiemdothatlac/frontend/css/admin-users.css?v=1">
+      <link rel="stylesheet"
+      href="/timkiemdothatlac/frontend/css/admin-requests.css?v=1">
+      <link rel="stylesheet"
+      href="/timkiemdothatlac/frontend/css/admin-categories.css?v=1">
+      <link rel="stylesheet"
+      href="/timkiemdothatlac/frontend/css/admin-reports.css?v=1">
+
+    <!-- Thư viện icon giống phân hệ User -->
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+            defer></script>
+
+    <!-- JavaScript các chức năng -->
+
+    <script src="/timkiemdothatlac/backend/js/admin-dashboard.js?v=1"
+            defer></script>
+
+    <script src="/timkiemdothatlac/backend/js/admin-posts.js?v=1"
+        defer></script>
+
+    <script src="/timkiemdothatlac/backend/js/admin-users.js?v=1"
+        defer></script>
+
+    <script src="/timkiemdothatlac/backend/js/admin-requests.js?v=1"
+        defer></script>
+
+    <script src="/timkiemdothatlac/backend/js/admin-categories.js?v=1"
+        defer></script>
+
+    <script src="/timkiemdothatlac/backend/js/admin-reports.js?v=1"
+        defer></script>
+
+    <script src="/timkiemdothatlac/backend/js/admin.js?v=6"
+        defer></script>
+
+</head>
+
+<body>
+
+    <!-- ======================================
+         SIDEBAR ADMIN
+    ======================================= -->
+
+    <aside class="admin-sidebar" id="adminSidebar">
+
+        <!-- Logo hệ thống -->
+
+        <a class="admin-brand"
+           href="/timkiemdothatlac/admin/dashboard.php"
+           data-admin-page="dashboard">
+
+            <span class="admin-brand-logo">
+
+                <i data-lucide="scan-search"></i>
+
+            </span>
+
+            <div>
+
+                <div class="admin-brand-name">
+                    Campus Lost & Found
+                </div>
+
+                <div class="admin-brand-school">
+                    Trường Đại học Quy Nhơn
+                </div>
+
+            </div>
+
+        </a>
+
+        <div class="admin-nav-label">
+            KHÔNG GIAN QUẢN TRỊ
+        </div>
+
+        <!-- Menu điều hướng -->
+
+        <nav class="admin-navigation">
+
+            <a class="admin-nav-item active"
+               href="/timkiemdothatlac/admin/dashboard.php?page=dashboard"
+               data-page="dashboard"
+               data-admin-page="dashboard">
+
+                <span class="admin-nav-icon">
+                    <i data-lucide="layout-dashboard"></i>
+                </span>
+
+                <span>Tổng quan</span>
+
+            </a>
+
+            <a class="admin-nav-item"
+               href="/timkiemdothatlac/admin/dashboard.php?page=users"
+               data-page="users"
+               data-admin-page="users">
+
+                <span class="admin-nav-icon">
+                    <i data-lucide="circle-user-round"></i>
+                </span>
+
+                <span>Quản lý người dùng</span>
+
+            </a>
+
+            <a class="admin-nav-item"
+               href="/timkiemdothatlac/admin/dashboard.php?page=posts"
+               data-page="posts"
+               data-admin-page="posts">
+
+                <span class="admin-nav-icon">
+                    <i data-lucide="file-text"></i>
+                </span>
+
+                <span>Quản lý & Kiểm duyệt tin đăng</span>
+
+            </a>
+
+            <a class="admin-nav-item"
+               href="/timkiemdothatlac/admin/dashboard.php?page=requests"
+               data-page="requests"
+               data-admin-page="requests">
+
+                <span class="admin-nav-icon">
+                    <i data-lucide="clipboard-list"></i>
+                </span>
+
+                <span>Giám sát yêu cầu nhận đồ</span>
+
+            </a>
+
+            <a class="admin-nav-item"
+               href="/timkiemdothatlac/admin/dashboard.php?page=categories"
+               data-page="categories"
+               data-admin-page="categories">
+
+                <span class="admin-nav-icon">
+                    <i data-lucide="grid-2x2"></i>
+                </span>
+
+                <span>Quản lý danh mục & Cài đặt</span>
+
+            </a>
+
+            <a class="admin-nav-item"
+               href="/timkiemdothatlac/admin/dashboard.php?page=reports"
+               data-page="reports"
+               data-admin-page="reports">
+
+                <span class="admin-nav-icon">
+                    <i data-lucide="chart-no-axes-column"></i>
+                </span>
+
+                <span>Báo cáo & Thống kê</span>
+
+            </a>
+
+        </nav>
+
+        <!-- Nhắc nhở quản trị -->
+
+        <div class="admin-security">
+
+            <i data-lucide="shield-check"></i>
+
+            <h3>An toàn từ mỗi quyết định</h3>
+
+            <p>
+                Đối chiếu bằng chứng. Ghi rõ lý do.
+                Lưu vết mọi thay đổi.
+            </p>
+
+        </div>
+
+        <footer class="admin-sidebar-footer">
+
+            <div>● Phiên quản trị được bảo vệ</div>
+
+            <div>QNU · Không gian nội bộ</div>
+
+        </footer>
+
+    </aside>
+
+
+    <!-- Lớp phủ sidebar trên điện thoại -->
+
+    <div class="admin-overlay"
+         id="adminOverlay"
+         hidden></div>
+
+
+    <!-- ======================================
+         KHU VỰC CHÍNH
+    ======================================= -->
+
+    <div class="admin-main">
+
+        <!-- TOPBAR -->
+
+        <header class="admin-topbar">
+
+            <button type="button"
+                    class="admin-icon-button admin-menu-button"
+                    id="adminMenuButton"
+                    aria-label="Mở menu"
+                    aria-expanded="false">
+
+                <i data-lucide="menu"></i>
+
+            </button>
+
+            <!-- Tìm kiếm -->
+
+            <form class="admin-search" id="adminSearchForm">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="adminSearchInput"
+                       aria-label="Tìm kiếm toàn hệ thống"
+                       placeholder="Tìm kiếm toàn hệ thống...">
+
+            </form>
+
+            <!-- Thông tin tài khoản -->
+
+            <div class="admin-topbar-right">
+
+                <button type="button"
+                        class="admin-icon-button"
+                        id="adminNotificationButton"
+                        aria-label="Thông báo quản trị">
+
+                    <i data-lucide="bell"></i>
+
+                    <span class="admin-notification-count"
+                          id="adminNotificationCount"
+                          hidden>0</span>
+
+                </button>
+
+                <div class="admin-avatar" id="adminAvatar">
+                    AD
+                </div>
+
+                <div class="admin-account-info">
+
+                    <div class="admin-account-name"
+                         id="adminFullName">
+                        Quản trị viên
+                    </div>
+
+                    <div class="admin-account-role">
+                        Quản trị hệ thống
+                    </div>
+
+                </div>
+
+                <span class="admin-role-badge">
+                    ● Admin
+                </span>
+
+                <button type="button"
+                        class="admin-logout"
+                        id="adminLogout">
+
+                    <i data-lucide="log-out"></i>
+
+                    <span>Đăng xuất</span>
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- Thông báo hệ thống -->
+
+        <div class="admin-notice"
+             id="adminNotice"
+             role="alert"
+             hidden></div>
+
+
+        <!-- Nội dung các trang được tải động -->
+
+        <main class="admin-content" id="adminContent">
+
+            <div class="admin-loading">
+
+                <span class="admin-spinner"></span>
+
+                Đang tải dữ liệu...
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

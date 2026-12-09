@@ -1,0 +1,842 @@
+<section class="ac-page" id="adminCategoriesPage">
+
+    <!-- ======================================
+         1. TIÊU ĐỀ TRANG
+    ======================================= -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <h1>Quản lý danh mục &amp; Cài đặt</h1>
+
+            <p>
+
+                Quản lý loại đồ vật và cấu hình
+                hoạt động của hệ thống.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div id="acMessage"
+         class="ac-message"
+         role="alert"
+         hidden></div>
+
+    <!-- ======================================
+         2. THANH CHUYỂN TAB
+    ======================================= -->
+
+    <div class="ac-tabs" role="tablist">
+
+        <button type="button"
+                class="ac-tab active"
+                data-ac-tab="categories"
+                role="tab"
+                aria-selected="true">
+
+            <i data-lucide="layers"></i>
+
+            Danh mục
+
+        </button>
+
+        <button type="button"
+                class="ac-tab"
+                data-ac-tab="settings"
+                role="tab"
+                aria-selected="false">
+
+            <i data-lucide="settings"></i>
+
+            Cài đặt
+
+        </button>
+
+    </div>
+
+    <div class="admin-loading" id="acLoading">
+
+        <span class="admin-spinner"></span>
+
+        Đang tải dữ liệu...
+
+    </div>
+
+    <!-- ======================================
+         3. TAB DANH MỤC
+    ======================================= -->
+
+    <div id="acCategoriesPanel" role="tabpanel">
+
+        <div class="ac-section-heading">
+
+            <div>
+
+                <h2>Danh mục đồ vật</h2>
+
+                <p>
+
+                    Phân loại đồ vật để hỗ trợ đăng tin
+                    và tìm kiếm chính xác hơn.
+
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="admin-button admin-button-primary"
+                    id="acAdd">
+
+                <i data-lucide="plus"></i>
+
+                Thêm danh mục
+
+            </button>
+
+        </div>
+
+        <!-- Thống kê danh mục -->
+
+        <div class="ac-statistics">
+
+            <div class="ac-stat-card">
+
+                <div class="ac-stat-icon ac-icon-blue">
+
+                    <i data-lucide="layers"></i>
+
+                </div>
+
+                <div>
+
+                    <span class="ac-stat-label">
+
+                        Tổng danh mục
+
+                    </span>
+
+                    <strong class="ac-stat-value"
+                            id="acTotal">0</strong>
+
+                </div>
+
+            </div>
+
+            <div class="ac-stat-card">
+
+                <div class="ac-stat-icon ac-icon-green">
+
+                    <i data-lucide="circle-check"></i>
+
+                </div>
+
+                <div>
+
+                    <span class="ac-stat-label">
+
+                        Đang sử dụng
+
+                    </span>
+
+                    <strong class="ac-stat-value"
+                            id="acActive">0</strong>
+
+                </div>
+
+            </div>
+
+            <div class="ac-stat-card">
+
+                <div class="ac-stat-icon ac-icon-gray">
+
+                    <i data-lucide="circle-minus"></i>
+
+                </div>
+
+                <div>
+
+                    <span class="ac-stat-label">
+
+                        Ngừng sử dụng
+
+                    </span>
+
+                    <strong class="ac-stat-value"
+                            id="acInactive">0</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Danh sách danh mục -->
+
+        <div class="ac-card">
+
+            <div class="ac-card-header">
+
+                <h3>Danh sách danh mục</h3>
+
+                <div class="ac-search">
+
+                    <i data-lucide="search"></i>
+
+                    <input type="search"
+                           id="acKeyword"
+                           aria-label="Tìm kiếm danh mục"
+                           placeholder="Tìm kiếm danh mục...">
+
+                </div>
+
+            </div>
+
+            <!-- Bộ lọc -->
+
+            <div class="ac-filters">
+
+                <button type="button"
+                        class="ac-filter active"
+                        data-ac-filter="all">
+
+                    Tất cả
+
+                </button>
+
+                <button type="button"
+                        class="ac-filter"
+                        data-ac-filter="active">
+
+                    Đang sử dụng
+
+                </button>
+
+                <button type="button"
+                        class="ac-filter"
+                        data-ac-filter="inactive">
+
+                    Ngừng sử dụng
+
+                </button>
+
+            </div>
+
+            <!-- Bảng dữ liệu -->
+
+            <div class="ac-table-wrapper">
+
+                <table class="ac-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Mã danh mục</th>
+
+                            <th>Tên danh mục</th>
+
+                            <th>Số tin đăng</th>
+
+                            <th>Trạng thái</th>
+
+                            <th>Thao tác</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="acTableBody"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="ac-empty"
+                 id="acEmpty"
+                 hidden>
+
+                Không tìm thấy danh mục phù hợp.
+
+            </div>
+
+            <!-- Phân trang -->
+
+            <div class="ac-table-footer">
+
+                <span id="acResultCount">
+
+                    Hiển thị 0 / 0 danh mục
+
+                </span>
+
+                <div class="ac-pagination"
+                     id="acPagination"></div>
+
+            </div>
+
+        </div>
+
+        <!-- Ghi chú quản lý danh mục -->
+
+        <div class="ac-info">
+
+            <i data-lucide="info"></i>
+
+            <span>
+
+                Danh mục ngừng sử dụng sẽ không xuất hiện
+                trong biểu mẫu đăng tin mới.
+                Các bài đăng đã tồn tại vẫn được giữ nguyên
+                để đảm bảo tính toàn vẹn dữ liệu.
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================
+         4. TAB CÀI ĐẶT
+    ======================================= -->
+
+    <div id="acSettingsPanel"
+         role="tabpanel"
+         hidden>
+
+        <div class="ac-section-heading">
+
+            <div>
+
+                <h2>Cài đặt hệ thống</h2>
+
+                <p>
+
+                    Cấu hình thông tin website,
+                    quy định và thông báo hệ thống.
+
+                </p>
+
+            </div>
+
+            <span class="ac-unsaved"
+                  id="acUnsaved"
+                  hidden>
+
+                Có thay đổi chưa được lưu
+
+            </span>
+
+        </div>
+
+        <form id="acSettingsForm">
+
+            <div class="ac-settings-grid">
+
+                <!-- CỘT BÊN TRÁI -->
+
+                <div class="ac-settings-column">
+
+                    <!-- Thông tin website -->
+
+                    <div class="ac-settings-card">
+
+                        <div class="ac-settings-title">
+
+                            <i data-lucide="globe"></i>
+
+                            <h3>Thông tin website</h3>
+
+                        </div>
+
+                        <div class="ac-field">
+
+                            <label for="acSiteName">
+
+                                Tên website *
+
+                            </label>
+
+                            <input type="text"
+                                   id="acSiteName"
+                                   maxlength="100"
+                                   required>
+
+                        </div>
+
+                        <div class="ac-field">
+
+                            <label for="acUniversityName">
+
+                                Đơn vị quản lý *
+
+                            </label>
+
+                            <input type="text"
+                                   id="acUniversityName"
+                                   maxlength="150"
+                                   required>
+
+                        </div>
+
+                        <div class="ac-field">
+
+                            <label for="acSupportEmail">
+
+                                Email hỗ trợ
+
+                            </label>
+
+                            <input type="email"
+                                   id="acSupportEmail"
+                                   maxlength="150"
+                                   placeholder="Nhập email hỗ trợ">
+
+                            <small>
+
+                                Địa chỉ liên hệ hỗ trợ
+                                người dùng hệ thống.
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Quy định nội dung -->
+
+                    <div class="ac-settings-card">
+
+                        <div class="ac-settings-title">
+
+                            <i data-lucide="shield-check"></i>
+
+                            <h3>Quy định nội dung</h3>
+
+                        </div>
+
+                        <div class="ac-field">
+
+                            <label for="acContentRules">
+
+                                Quy định đăng tin *
+
+                            </label>
+
+                            <textarea id="acContentRules"
+                                      maxlength="5000"
+                                      required></textarea>
+
+                            <small>
+
+                                Nội dung quy định dành cho
+                                người dùng khi đăng tin.
+
+                            </small>
+
+                        </div>
+
+                        <div class="ac-toggle-row">
+
+                            <div>
+
+                                <strong>
+
+                                    Duyệt trước khi hiển thị
+
+                                </strong>
+
+                                <p>
+
+                                    Mọi bài đăng mới phải được
+                                    Admin kiểm duyệt.
+
+                                </p>
+
+                            </div>
+
+                            <label class="ac-switch">
+
+                                <input type="checkbox"
+                                       id="acRequireApproval"
+                                       aria-label="Duyệt trước khi hiển thị"
+                                       checked
+                                       disabled>
+
+                                <span class="ac-switch-track"></span>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- CỘT BÊN PHẢI -->
+
+                <div class="ac-settings-column">
+
+                    <!-- Giới hạn hình ảnh -->
+
+                    <div class="ac-settings-card">
+
+                        <div class="ac-settings-title">
+
+                            <i data-lucide="image"></i>
+
+                            <h3>Giới hạn hình ảnh</h3>
+
+                        </div>
+
+                        <div class="ac-fields-grid">
+
+                            <div class="ac-field">
+
+                                <label for="acMaxSize">
+
+                                    Dung lượng tối đa (MB)
+
+                                </label>
+
+                                <input type="number"
+                                       id="acMaxSize"
+                                       min="1"
+                                       max="5"
+                                       step="1"
+                                       required>
+
+                                <small>
+
+                                    Tối đa 5 MB mỗi ảnh.
+
+                                </small>
+
+                            </div>
+
+                            <div class="ac-field">
+
+                                <label for="acMaxImages">
+
+                                    Số ảnh mỗi bài đăng
+
+                                </label>
+
+                                <input type="number"
+                                       id="acMaxImages"
+                                       min="1"
+                                       max="5"
+                                       step="1"
+                                       required>
+
+                                <small>
+
+                                    Không vượt quá 5 ảnh.
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="ac-info">
+
+                            <i data-lucide="image"></i>
+
+                            <span>
+
+                                Định dạng hình ảnh được hỗ trợ:
+                                JPG, JPEG, PNG và WebP.
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Cấu hình thông báo -->
+
+                    <div class="ac-settings-card">
+
+                        <div class="ac-settings-title">
+
+                            <i data-lucide="bell"></i>
+
+                            <h3>Cấu hình thông báo</h3>
+
+                        </div>
+
+                        <div class="ac-toggle-row">
+
+                            <div>
+
+                                <strong>
+
+                                    Thông báo tùy chọn
+
+                                </strong>
+
+                                <p>
+
+                                    Bật các thông báo bổ sung
+                                    của hệ thống.
+
+                                </p>
+
+                            </div>
+
+                            <label class="ac-switch">
+
+                                <input type="checkbox"
+                                       id="acNotificationEnabled"
+                                       aria-label="Thông báo tùy chọn">
+
+                                <span class="ac-switch-track"></span>
+
+                            </label>
+
+                        </div>
+
+                        <div class="ac-toggle-row">
+
+                            <div>
+
+                                <strong>Tin đăng chờ duyệt</strong>
+
+                                <p>
+
+                                    Thông báo Admin khi có
+                                    bài đăng mới.
+
+                                </p>
+
+                            </div>
+
+                            <label class="ac-switch">
+
+                                <input type="checkbox"
+                                       id="acNotifyPending"
+                                       aria-label="Tin đăng chờ duyệt">
+
+                                <span class="ac-switch-track"></span>
+
+                            </label>
+
+                        </div>
+
+                        <div class="ac-toggle-row">
+
+                            <div>
+
+                                <strong>Cảnh báo tranh chấp</strong>
+
+                                <p>
+
+                                    Thông báo bổ sung cho Admin
+                                    khi phát sinh tranh chấp.
+
+                                </p>
+
+                            </div>
+
+                            <label class="ac-switch">
+
+                                <input type="checkbox"
+                                       id="acNotifyDispute"
+                                       aria-label="Cảnh báo tranh chấp">
+
+                                <span class="ac-switch-track"></span>
+
+                            </label>
+
+                        </div>
+
+                        <div class="ac-toggle-row">
+
+                            <div>
+
+                                <strong>
+
+                                    Thông báo bổ sung kiểm duyệt
+
+                                </strong>
+
+                                <p>
+
+                                    Cấu hình các thông báo
+                                    bổ sung về kiểm duyệt.
+
+                                </p>
+
+                            </div>
+
+                            <label class="ac-switch">
+
+                                <input type="checkbox"
+                                       id="acNotifyModeration"
+                                       aria-label="Thông báo bổ sung kiểm duyệt">
+
+                                <span class="ac-switch-track"></span>
+
+                            </label>
+
+                        </div>
+
+                        <div class="ac-info">
+
+                            <i data-lucide="info"></i>
+
+                            <span>
+
+                                Các thông báo bắt buộc về kết quả
+                                kiểm duyệt và xử lý yêu cầu
+                                luôn được duy trì theo đặc tả.
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Thanh lưu cấu hình -->
+
+            <div class="ac-settings-footer">
+
+                <span class="ac-updated"
+                      id="acUpdatedAt">
+
+                    Chưa có thay đổi
+
+                </span>
+
+                <div class="ac-footer-actions">
+
+                    <button type="button"
+                            class="admin-button"
+                            id="acCancelSettings"
+                            disabled>
+
+                        Hủy thay đổi
+
+                    </button>
+
+                    <button type="submit"
+                            class="admin-button admin-button-primary"
+                            id="acSaveSettings"
+                            disabled>
+
+                        <i data-lucide="save"></i>
+
+                        Lưu cài đặt
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- ======================================
+         5. HỘP THOẠI THÊM / SỬA DANH MỤC
+    ======================================= -->
+
+    <dialog class="ac-dialog"
+            id="acCategoryDialog">
+
+        <header class="ac-dialog-header">
+
+            <h2 id="acDialogTitle">
+
+                Thêm danh mục
+
+            </h2>
+
+            <button type="button"
+                    class="admin-icon-button"
+                    id="acCloseDialog"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </header>
+
+        <form id="acCategoryForm">
+
+            <div class="ac-dialog-body">
+
+                <div class="ac-message ac-error"
+                     id="acDialogError"
+                     role="alert"
+                     hidden></div>
+
+                <div class="ac-field">
+
+                    <label for="acCategoryName">
+
+                        Tên danh mục *
+
+                    </label>
+
+                    <input type="text"
+                           id="acCategoryName"
+                           maxlength="100"
+                           placeholder="Ví dụ: Đồng hồ"
+                           required>
+
+                </div>
+
+                <div class="ac-field">
+
+                    <label for="acCategoryDescription">
+
+                        Mô tả danh mục
+
+                    </label>
+
+                    <textarea id="acCategoryDescription"
+                              maxlength="500"
+                              placeholder="Nhập mô tả ngắn về loại đồ vật..."></textarea>
+
+                </div>
+
+            </div>
+
+            <footer class="ac-dialog-footer">
+
+                <button type="button"
+                        class="admin-button"
+                        id="acCancelCategory">
+
+                    Hủy bỏ
+
+                </button>
+
+                <button type="submit"
+                        class="admin-button admin-button-primary"
+                        id="acSaveCategory">
+
+                    <i data-lucide="save"></i>
+
+                    Lưu danh mục
+
+                </button>
+
+            </footer>
+
+        </form>
+
+    </dialog>
+
+</section>

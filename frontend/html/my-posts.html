@@ -1,0 +1,390 @@
+<section class="mp-page" id="myPostsPage">
+
+
+    <!-- ==================================
+         1. TIÊU ĐỀ
+    =================================== -->
+
+    <header class="mp-heading">
+
+        <div>
+
+            <h1>
+
+                Quản lý các bài đăng đồ thất lạc và nhặt được!
+
+            </h1>
+
+            <p>
+
+                Theo dõi bài đăng và xử lý các yêu cầu nhận lại đồ vật của bạn.
+
+            </p>
+
+        </div>
+
+        <a href="/timkiemdothatlac/backend/php/home.php?page=post"
+           class="mp-button mp-button-primary"
+           data-page="post">
+
+            <i data-lucide="plus"></i>
+
+            Đăng tin ngay
+
+        </a>
+
+    </header>
+
+
+    <!-- ==================================
+         2. THỐNG KÊ
+    =================================== -->
+
+    <section class="mp-statistics"
+             aria-label="Thống kê tin đăng">
+
+
+        <!-- 2.1. Tin đã đăng -->
+
+        <article class="mp-stat-card">
+
+            <div class="mp-stat-icon blue">
+
+                <i data-lucide="file-text"></i>
+
+            </div>
+
+            <div class="mp-stat-content">
+
+                <p>Tin đã đăng</p>
+
+                <strong id="mpTotalPosts">
+
+                    —
+
+                </strong>
+
+            </div>
+
+        </article>
+
+
+        <!-- 2.2. Tin đang chờ duyệt -->
+
+        <article class="mp-stat-card">
+
+            <div class="mp-stat-icon orange">
+
+                <i data-lucide="clock"></i>
+
+            </div>
+
+            <div class="mp-stat-content">
+
+                <p>Tin đang chờ duyệt</p>
+
+                <strong id="mpPendingPosts">
+
+                    —
+
+                </strong>
+
+            </div>
+
+        </article>
+
+
+        <!-- 2.3. Đang hoạt động -->
+
+        <article class="mp-stat-card">
+
+            <div class="mp-stat-icon green">
+
+                <i data-lucide="activity"></i>
+
+            </div>
+
+            <div class="mp-stat-content">
+
+                <p>Đang hoạt động</p>
+
+                <strong id="mpActivePosts">
+
+                    —
+
+                </strong>
+
+            </div>
+
+        </article>
+
+
+        <!-- 2.4. Số yêu cầu nhận lại -->
+
+        <article class="mp-stat-card">
+
+            <div class="mp-stat-icon purple">
+
+                <i data-lucide="clipboard-list"></i>
+
+            </div>
+
+            <div class="mp-stat-content">
+
+                <p>Số yêu cầu nhận lại</p>
+
+                <strong id="mpTotalRequests">
+
+                    —
+
+                </strong>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- ==================================
+         3. DANH SÁCH TAB
+    =================================== -->
+
+    <div class="mp-tabs"
+         role="tablist"
+         aria-label="Quản lý tin đăng">
+
+
+        <!-- Danh sách tin đăng -->
+
+        <button type="button"
+                class="mp-tab-button active"
+                data-mp-tab="posts"
+                role="tab"
+                aria-selected="true"
+                aria-controls="mpTabPanel">
+
+            <i data-lucide="list"></i>
+
+            Danh sách tin đăng
+
+        </button>
+
+
+        <!-- Danh sách yêu cầu -->
+
+        <button type="button"
+                class="mp-tab-button"
+                data-mp-tab="requests"
+                role="tab"
+                aria-selected="false"
+                aria-controls="mpTabPanel">
+
+            <i data-lucide="clipboard-check"></i>
+
+            Danh sách yêu cầu
+
+        </button>
+
+    </div>
+
+
+    <!-- ==================================
+         4. NỘI DUNG TAB
+    =================================== -->
+
+    <div id="mpTabPanel" role="tabpanel">
+
+
+        <!-- 4.1. Tìm kiếm -->
+
+        <form class="mp-search-form"
+              id="mpSearchForm">
+
+            <div class="mp-search-wrapper">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="mpSearch"
+                       placeholder="Tìm bài đăng của bạn..."
+                       aria-label="Tìm kiếm tin đăng hoặc yêu cầu"
+                       maxlength="200"
+                       autocomplete="off">
+
+            </div>
+
+        </form>
+
+
+        <!-- 4.2. Bộ lọc -->
+
+        <div class="mp-filters"
+             id="mpFilters"
+             aria-label="Bộ lọc">
+
+        </div>
+
+
+        <!-- 4.3. Thông báo -->
+
+        <div class="mp-message"
+             id="mpMessage"
+             role="status"
+             aria-live="polite"
+             hidden>
+
+        </div>
+
+
+        <!-- 4.4. Số lượng kết quả -->
+
+        <p class="mp-result-count"
+           id="mpResultCount"
+           aria-live="polite">
+
+        </p>
+
+
+        <!-- 4.5. Đang tải -->
+
+        <div class="mp-loading"
+             id="mpLoading">
+
+            <div class="mp-spinner"></div>
+
+            <span>Đang tải dữ liệu...</span>
+
+        </div>
+
+
+        <!-- 4.6. Danh sách kết quả -->
+
+        <div class="mp-results"
+             id="mpResults"
+             hidden>
+
+        </div>
+
+
+        <!-- 4.7. Không có kết quả -->
+
+        <div class="mp-empty"
+             id="mpEmpty"
+             hidden>
+
+            <div class="mp-empty-icon">
+
+                <i data-lucide="inbox"></i>
+
+            </div>
+
+            <h3 id="mpEmptyTitle">
+
+                Không tìm thấy bài đăng phù hợp
+
+            </h3>
+
+            <p>
+
+                Hãy thử thay đổi từ khóa hoặc bộ lọc.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================
+         5. HỘP THOẠI XÁC NHẬN XÓA
+    =================================== -->
+
+    <dialog class="mp-dialog"
+            id="mpDeleteDialog"
+            aria-labelledby="mpDeleteTitle">
+
+        <div class="mp-delete-icon">
+
+            <i data-lucide="trash-2"></i>
+
+        </div>
+
+        <h2 id="mpDeleteTitle">
+
+            Xác nhận xóa bài đăng
+
+        </h2>
+
+        <p>
+
+            Bạn có chắc chắn muốn xóa bài đăng
+
+            <strong id="mpDeleteName"></strong>
+
+            không?
+
+        </p>
+
+        <p>
+
+            Sau khi xóa, bài đăng sẽ không còn hiển thị trong danh sách tin của bạn và trên trang tìm kiếm.
+
+        </p>
+
+        <div class="mp-dialog-actions">
+
+            <button type="button"
+                    class="mp-button mp-button-secondary"
+                    id="mpCancelDelete">
+
+                Hủy
+
+            </button>
+
+            <button type="button"
+                    class="mp-button mp-button-danger-solid"
+                    id="mpConfirmDelete">
+
+                Xóa bài đăng
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+
+    <!-- ==================================
+         6. HỘP THOẠI CHI TIẾT TIN
+    =================================== -->
+
+    <dialog class="mp-dialog mp-detail-dialog"
+            id="mpDetailDialog"
+            aria-labelledby="mpDetailHeading">
+
+        <h2 id="mpDetailHeading">
+
+            Chi tiết bài đăng
+
+        </h2>
+
+        <div id="mpDetailContent">
+
+        </div>
+
+        <div class="mp-dialog-actions">
+
+            <button type="button"
+                    class="mp-button mp-button-secondary"
+                    id="mpCloseDetail">
+
+                Đóng
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+</section>

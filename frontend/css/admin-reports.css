@@ -1,0 +1,692 @@
+/* ==========================================
+   1. CẤU HÌNH CHUNG
+========================================== */
+
+.ar-page {
+    color: #172033;
+}
+
+.ar-page [hidden] {
+    display: none !important;
+}
+
+.ar-page button,
+.ar-page input,
+.ar-page select {
+    font-family: inherit;
+}
+
+/* ==========================================
+   2. BỘ LỌC BÁO CÁO
+========================================== */
+
+.ar-page .ar-filter-card {
+    padding: 20px;
+    margin-bottom: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.ar-page .ar-filter-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: #203780;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ar-page .ar-filter-title svg {
+    width: 18px;
+    height: 18px;
+}
+
+.ar-page .ar-filter-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(130px, 1fr)
+        minmax(130px, 1fr)
+        minmax(170px, 1.4fr)
+        auto;
+    align-items: end;
+    gap: 14px;
+}
+
+.ar-page .ar-field {
+    min-width: 0;
+}
+
+.ar-page .ar-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.ar-page .ar-field input,
+.ar-page .ar-field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #172033;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.ar-page .ar-field input:focus,
+.ar-page .ar-field select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #eff6ff;
+}
+
+.ar-page .ar-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ==========================================
+   3. PHẠM VI BÁO CÁO
+========================================== */
+
+.ar-page .ar-report-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ar-page .ar-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ar-page .ar-meta-item svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ==========================================
+   4. THẺ THỐNG KÊ
+========================================== */
+
+.ar-page .ar-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.ar-page .ar-stat-card {
+    padding: 19px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.ar-page .ar-stat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.ar-page .ar-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.ar-page .ar-stat-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.ar-page .ar-blue {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.ar-page .ar-green {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.ar-page .ar-orange {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.ar-page .ar-red {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.ar-page .ar-stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.ar-page .ar-stat-value {
+    display: block;
+    font-size: 30px;
+    font-weight: 700;
+    color: #203780;
+}
+
+.ar-page .ar-stat-note {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   5. TỶ LỆ TÌM LẠI
+========================================== */
+
+.ar-page .ar-rate-card {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 20px;
+    margin-bottom: 22px;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.ar-page .ar-rate-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    color: #059669;
+    background: #ecfdf5;
+    flex-shrink: 0;
+}
+
+.ar-page .ar-rate-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.ar-page .ar-rate-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.ar-page .ar-rate-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.ar-page .ar-rate-heading h2 {
+    margin: 0;
+    color: #203780;
+    font-size: 15px;
+}
+
+.ar-page .ar-rate-value {
+    font-size: 25px;
+    font-weight: 700;
+    color: #059669;
+}
+
+.ar-page .ar-progress {
+    height: 9px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #e2e8f0;
+}
+
+.ar-page .ar-progress-value {
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: #10b981;
+    transition: width 0.3s ease;
+}
+
+.ar-page .ar-rate-description {
+    margin: 9px 0 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* ==========================================
+   6. KHUNG BIỂU ĐỒ
+========================================== */
+
+.ar-page .ar-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.ar-page .ar-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.ar-page .ar-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px;
+}
+
+.ar-page .ar-card-header h2 {
+    margin: 0 0 7px;
+    color: #203780;
+    font-size: 16px;
+}
+
+.ar-page .ar-card-header p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+.ar-page .ar-card-header > svg {
+    width: 21px;
+    height: 21px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.ar-page .ar-card-body {
+    padding: 15px 20px 20px;
+}
+
+/* ==========================================
+   7. BIỂU ĐỒ CỘT
+========================================== */
+
+.ar-page .ar-chart-layout {
+    display: flex;
+    gap: 10px;
+    padding-top: 12px;
+}
+
+.ar-page .ar-chart-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 200px;
+    width: 35px;
+    flex-shrink: 0;
+}
+
+.ar-page .ar-axis-label {
+    font-size: 11px;
+    line-height: 1;
+    color: #94a3b8;
+}
+
+.ar-page .ar-chart-columns {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.ar-page .ar-chart-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
+.ar-page .ar-bar-track {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: 200px;
+    border-bottom: 1px solid #e2e8f0;
+    background-image: repeating-linear-gradient(
+        to top,
+        transparent 0,
+        transparent calc(25% - 1px),
+        #edf2f7 calc(25% - 1px),
+        #edf2f7 25%
+    );
+}
+
+.ar-page .ar-bar {
+    position: relative;
+    width: 65%;
+    max-width: 42px;
+    height: 0;
+    border-radius: 5px 5px 0 0;
+    background: #3b82f6;
+    transition: height 0.3s ease;
+}
+
+.ar-page .ar-bar:hover {
+    background: #2563eb;
+}
+
+.ar-page .ar-bar-value {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #203780;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ar-page .ar-bar-label {
+    margin-top: 12px;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+.ar-page .ar-chart-empty {
+    margin: 18px 0 0;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* ==========================================
+   8. BIỂU ĐỒ TRÒN
+========================================== */
+
+.ar-page .ar-donut-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    min-height: 235px;
+}
+
+.ar-page .ar-donut {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 176px;
+    height: 176px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    flex-shrink: 0;
+}
+
+.ar-page .ar-donut-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.ar-page .ar-donut-center strong {
+    font-size: 28px;
+    color: #203780;
+}
+
+.ar-page .ar-donut-center span {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* ==========================================
+   9. CHÚ THÍCH BIỂU ĐỒ
+========================================== */
+
+.ar-page .ar-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    min-width: 185px;
+}
+
+.ar-page .ar-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.ar-page .ar-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ar-page .ar-legend-label {
+    flex: 1;
+    color: #475569;
+}
+
+.ar-page .ar-legend-value {
+    color: #172033;
+}
+
+.ar-page .ar-legend-percent {
+    min-width: 43px;
+    text-align: right;
+    color: #64748b;
+}
+
+/* ==========================================
+   10. GHI CHÚ
+========================================== */
+
+.ar-page .ar-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px;
+    margin-top: 18px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #475569;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.ar-page .ar-info svg {
+    width: 16px;
+    height: 16px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   11. BẢNG THỐNG KÊ
+========================================== */
+
+.ar-page .ar-table-wrapper {
+    overflow-x: auto;
+}
+
+.ar-page .ar-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.ar-page .ar-table th {
+    padding: 14px 18px;
+    background: #f5f7fa;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ar-page .ar-table td {
+    padding: 16px 18px;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.ar-page .ar-table tr:hover td {
+    background: #f8fafc;
+}
+
+.ar-page .ar-table .ar-category-name {
+    color: #203780;
+    font-weight: 600;
+}
+
+.ar-page .ar-table td:last-child {
+    color: #059669;
+    font-weight: 600;
+}
+
+.ar-page .ar-table-note {
+    padding: 16px 20px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #64748b;
+}
+
+/* ==========================================
+   12. THÔNG BÁO
+========================================== */
+
+.ar-page .ar-message {
+    padding: 13px 16px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ar-page .ar-error {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.ar-page .ar-success {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.ar-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   13. RESPONSIVE
+========================================== */
+
+@media (max-width: 1250px) {
+
+    .ar-page .ar-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ar-page .ar-filter-actions {
+        justify-content: flex-start;
+    }
+
+}
+
+@media (max-width: 1050px) {
+
+    .ar-page .ar-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ar-page .ar-charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .ar-page .ar-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .ar-page .ar-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ar-page .ar-filter-actions button {
+        flex: 1;
+    }
+
+    .ar-page .ar-rate-card {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .ar-page .ar-rate-icon {
+        display: none;
+    }
+
+    .ar-page .ar-card-header,
+    .ar-page .ar-card-body {
+        padding: 15px;
+    }
+
+    .ar-page .ar-chart-columns {
+        gap: 5px;
+    }
+
+    .ar-page .ar-bar-label {
+        font-size: 10px;
+    }
+
+    .ar-page .ar-donut-layout {
+        flex-direction: column;
+    }
+
+    .ar-page .ar-legend {
+        width: 100%;
+    }
+
+}

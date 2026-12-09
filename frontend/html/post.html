@@ -1,0 +1,489 @@
+<!-- ==========================================
+     CAMPUS LOST & FOUND - QNU
+     NỘI DUNG CHỨC NĂNG ĐĂNG TIN
+=========================================== -->
+
+<div id="postPage" class="post-content">
+
+                <!-- Tiêu đề trang -->
+
+                <section class="post-heading">
+
+                    <h1>
+                        Đăng tin đồ thất lạc / nhặt được
+                    </h1>
+
+                    <p>
+                        Điền thông tin đồ vật để kết nối
+                        với cộng đồng sinh viên QNU.
+                    </p>
+
+                </section>
+
+
+                <!-- Thông báo lỗi hệ thống -->
+
+                <div id="postSystemMessage"
+                     class="system-message"
+                     role="alert"
+                     hidden>
+                </div>
+
+
+                <!-- Trạng thái tải dữ liệu -->
+
+                <div id="postLoadingState"
+                     class="loading-state">
+
+                    <div class="spinner"></div>
+
+                    <p>Đang tải dữ liệu...</p>
+
+                </div>
+
+
+                <!-- ==================================
+                     5. BIỂU MẪU ĐĂNG TIN
+                =================================== -->
+
+                <form id="postForm"
+                      class="post-form"
+                      action="/timkiemdothatlac/backend/php/post.php"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      hidden>
+
+                    <!-- Token bảo mật -->
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           id="csrfToken">
+
+                    <input type="hidden"
+                           name="action"
+                           value="create">
+
+                    <input type="hidden"
+                           name="post_type"
+                           id="postType"
+                           value="lost">
+
+
+                    <!-- ==================================
+                         5.1. CHỌN LOẠI BÀI ĐĂNG
+                    =================================== -->
+
+                    <div class="post-type-selector"
+                         role="group"
+                         aria-label="Loại bài đăng">
+
+                        <button type="button"
+                                class="type-button active"
+                                id="lostButton"
+                                data-type="lost"
+                                aria-pressed="true">
+
+                            <i data-lucide="search"></i>
+
+                            Đã bị mất
+
+                        </button>
+
+                        <button type="button"
+                                class="type-button"
+                                id="foundButton"
+                                data-type="found"
+                                aria-pressed="false">
+
+                            <i data-lucide="package-check"></i>
+
+                            Nhặt được
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         5.2. TÊN ĐỒ VẬT
+                    =================================== -->
+
+                    <div class="form-group">
+
+                        <label for="title">
+
+                            Tên đồ vật
+
+                            <span class="required-mark">*</span>
+
+                        </label>
+
+                        <input type="text"
+                               id="title"
+                               name="title"
+                               placeholder="VD: Ví da màu đen"
+                               maxlength="200"
+                               aria-describedby="titleError"
+                               required>
+
+                        <small class="field-error"
+                               id="titleError"
+                               aria-live="polite">
+                        </small>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         5.3. DANH MỤC ĐỒ VẬT
+                    =================================== -->
+
+                    <div class="form-group">
+
+                        <label for="categoryId">
+
+                            Loại đồ
+
+                            <span class="required-mark">*</span>
+
+                        </label>
+
+                        <select id="categoryId"
+                                name="category_id"
+                                aria-describedby="categoryIdError"
+                                required>
+
+                            <option value="">
+                                Chọn loại đồ
+                            </option>
+
+                        </select>
+
+                        <small class="field-error"
+                               id="categoryIdError"
+                               aria-live="polite">
+                        </small>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         5.4. ĐỊA ĐIỂM
+                    =================================== -->
+
+                    <div class="form-group">
+
+                        <label for="location">
+
+                            <span id="locationLabel">
+                                Địa điểm mất
+                            </span>
+
+                            <span class="required-mark">*</span>
+
+                        </label>
+
+                        <input type="text"
+                               id="location"
+                               name="location"
+                               placeholder="VD: Giảng đường A1"
+                               maxlength="255"
+                               aria-describedby="locationError"
+                               required>
+
+                        <small class="field-error"
+                               id="locationError"
+                               aria-live="polite">
+                        </small>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         5.5. THỜI GIAN
+                    =================================== -->
+
+                    <div class="form-group">
+
+                        <label id="eventTimeLabel">
+
+                            Thời gian mất
+
+                            <span class="required-mark">*</span>
+
+                        </label>
+
+                        <div class="datetime-row">
+
+                            <div class="datetime-field">
+
+                                <input type="date"
+                                       id="eventDate"
+                                       name="event_date"
+                                       aria-label="Ngày xảy ra sự việc"
+                                       aria-describedby="eventDateError"
+                                       required>
+
+                                <small class="field-error"
+                                       id="eventDateError"
+                                       aria-live="polite">
+                                </small>
+
+                            </div>
+
+                            <div class="datetime-field">
+
+                                <input type="time"
+                                       id="eventTime"
+                                       name="event_time"
+                                       aria-label="Giờ xảy ra sự việc"
+                                       aria-describedby="eventTimeError"
+                                       required>
+
+                                <small class="field-error"
+                                       id="eventTimeError"
+                                       aria-live="polite">
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         5.6. MÔ TẢ CHI TIẾT
+                    =================================== -->
+
+                    <div class="form-group">
+
+                        <label for="description">
+
+                            Mô tả chi tiết
+
+                            <span class="required-mark">*</span>
+
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows="5"
+                            maxlength="3000"
+                            placeholder="Mô tả màu sắc, hình dáng và đặc điểm của đồ vật..."
+                            aria-describedby="descriptionError"
+                            required></textarea>
+
+                        <div class="description-footer">
+
+                            <small class="field-error"
+                                   id="descriptionError"
+                                   aria-live="polite">
+                            </small>
+
+                            <span id="descriptionCount"
+                                  class="character-count">
+
+                                0 / 3000
+
+                            </span>
+
+                        </div>
+
+                        <!-- Lưu ý riêng cho đồ nhặt được -->
+
+                        <div id="foundNotice"
+                             class="found-notice"
+                             hidden>
+
+                            <i data-lucide="info"></i>
+
+                            <p>
+                                Không nên công khai toàn bộ
+                                đặc điểm nhận dạng riêng của
+                                đồ vật. Hãy giữ lại một số
+                                thông tin để xác minh chủ sở hữu.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="form-group">
+
+                        <label for="imageInput">
+
+                            Hình ảnh đồ vật
+
+                            <span class="optional-label">
+                                (Không bắt buộc)
+                            </span>
+
+                        </label>
+                        
+
+                        <input type="file"
+                               id="imageInput"
+                               name="images[]"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                               multiple
+                               hidden>
+
+                        <!-- Khu vực kéo thả ảnh -->
+
+                        <button type="button"
+                                id="uploadZone"
+                                class="upload-zone">
+
+                            <i data-lucide="cloud-upload"></i>
+
+                            <strong>
+
+                                Nhấn để chọn hoặc kéo thả ảnh
+
+                            </strong>
+
+                            <span>
+
+                                JPG, JPEG, PNG, WEBP
+
+                            </span>
+
+                            <span>
+
+                                Tối đa 5 ảnh, 5 MB mỗi ảnh
+
+                            </span>
+
+                        </button>
+
+
+                        <!-- Hiển thị ảnh đã chọn -->
+
+                        <div id="imagePreview"
+                             class="image-preview"
+                             aria-live="polite">
+                        </div>
+
+                        <!-- Đếm số lượng ảnh -->
+
+                        <div class="upload-footer">
+
+                            <small id="imageError"
+                                   class="field-error"
+                                   aria-live="polite">
+                            </small>
+
+                            <span id="imageCount"
+                                  class="character-count">
+
+                                0 / 5 ảnh
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         5.8. LƯU Ý KIỂM DUYỆT
+                    =================================== -->
+
+                    <div class="moderation-notice">
+
+                        <i data-lucide="shield-check"></i>
+
+                        <div>
+
+                            <strong>
+                                Lưu ý khi đăng tin
+                            </strong>
+
+                            <p>
+                                Bài đăng sẽ được quản trị viên
+                                kiểm duyệt trước khi hiển thị
+                                công khai trên hệ thống.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ==================================
+                         5.9. NÚT ĐĂNG TIN
+                    =================================== -->
+
+                    <div class="post-actions">
+
+                        <a href="/timkiemdothatlac/backend/php/home.php"
+                           class="cancel-post-button">
+
+                            Hủy
+
+                        </a>
+
+                        <button type="submit"
+                                id="submitButton"
+                                class="submit-post-button">
+
+                            <i data-lucide="send"></i>
+
+                            <span id="submitButtonText">
+                                Đăng tin
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <!-- ==================================
+                     6. THÔNG BÁO ĐĂNG TIN THÀNH CÔNG
+                =================================== -->
+
+                <dialog id="successDialog"
+                        class="success-dialog">
+
+                    <div class="success-icon">
+
+                        <i data-lucide="circle-check"></i>
+
+                    </div>
+
+                    <h2>Đăng tin thành công!</h2>
+
+                    <p>
+                        Bài đăng của bạn đã được gửi
+                        và đang chờ quản trị viên kiểm duyệt.
+                    </p>
+
+                    <div class="success-actions">
+
+                        <a href="/timkiemdothatlac/backend/php/home.php"
+                           class="cancel-post-button">
+
+                            Về trang chủ
+
+                        </a>
+
+                        <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts" class="submit-post-button">
+
+                            Xem tin của tôi
+
+                        </a>
+
+                    </div>
+
+                </dialog>
+            </div>
+
+<!-- Kết thúc nội dung chức năng đăng tin -->
+
+            

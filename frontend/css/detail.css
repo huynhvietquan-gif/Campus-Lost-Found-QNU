@@ -1,0 +1,528 @@
+/* =========================================
+   1. VÙNG NỘI DUNG CHI TIẾT
+========================================= */
+
+.detail-page {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 24px;
+    color: #17243b;
+}
+
+.detail-page * {
+    box-sizing: border-box;
+}
+
+.detail-page [hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   2. ĐƯỜNG DẪN ĐIỀU HƯỚNG
+========================================= */
+
+.detail-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.detail-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    text-decoration: none;
+}
+
+.detail-breadcrumb a:hover {
+    color: #2563eb;
+}
+
+.detail-breadcrumb svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* =========================================
+   3. TIÊU ĐỀ
+========================================= */
+
+.detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.detail-heading h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.detail-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   4. TRẠNG THÁI BÀI ĐĂNG
+========================================= */
+
+.detail-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.detail-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.detail-status.status-searching {
+    color: #c2410c;
+    background: #fff7ed;
+}
+
+.detail-status.status-finding_owner {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.detail-status.status-returned {
+    color: #15803d;
+    background: #ecfdf5;
+}
+
+/* =========================================
+   5. KHUNG THÔNG TIN
+========================================= */
+
+.detail-information-card {
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.detail-information-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1.1fr);
+    align-items: start;
+    gap: 32px;
+}
+
+/* =========================================
+   6. KHU VỰC HÌNH ẢNH
+========================================= */
+
+.detail-gallery {
+    min-width: 0;
+}
+
+.detail-main-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f1f5f9;
+}
+
+.detail-main-image > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.detail-image-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.detail-image-placeholder svg {
+    width: 44px;
+    height: 44px;
+}
+
+/* =========================================
+   7. NÚT CHUYỂN ẢNH
+========================================= */
+
+.detail-image-button {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: #334155;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+}
+
+.detail-image-button:hover {
+    color: #2563eb;
+}
+
+.detail-image-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+.detail-previous {
+    left: 12px;
+}
+
+.detail-next {
+    right: 12px;
+}
+
+.detail-image-counter {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.7);
+    color: #ffffff;
+    font-size: 12px;
+}
+
+/* =========================================
+   8. ẢNH THU NHỎ
+========================================= */
+
+.detail-thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.detail-thumbnail {
+    width: 64px;
+    height: 58px;
+    padding: 2px;
+    overflow: hidden;
+    border: 2px solid #e2e8f0;
+    border-radius: 7px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.detail-thumbnail.active {
+    border-color: #2563eb;
+}
+
+.detail-thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+/* =========================================
+   9. BẢNG THÔNG TIN CHI TIẾT
+========================================= */
+
+.detail-information {
+    min-width: 0;
+}
+
+.detail-information h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.detail-information-list {
+    margin: 0;
+}
+
+.detail-information-row {
+    display: grid;
+    grid-template-columns: 125px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.detail-information-row dt {
+    color: #64748b;
+}
+
+.detail-information-row dd {
+    margin: 0;
+    color: #17243b;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   10. MÔ TẢ ĐỒ VẬT
+========================================= */
+
+.detail-description {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.detail-description h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.detail-description p {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   11. KHUNG GỬI YÊU CẦU
+========================================= */
+
+.detail-action-card {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.detail-action-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.detail-action-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.detail-action-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.detail-action-heading h3 {
+    margin: 0 0 7px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.detail-action-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   12. CÁC NÚT CHỨC NĂNG
+========================================= */
+
+.detail-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.detail-primary-button,
+.detail-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.detail-primary-button {
+    flex: 3;
+    border: 1px solid transparent;
+    background: var(--primary, #2563eb);
+    color: #ffffff;
+}
+
+.detail-primary-button:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.detail-secondary-button {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+.detail-secondary-button:hover {
+    background: #f8fafc;
+    color: #2563eb;
+}
+
+.detail-primary-button svg,
+.detail-secondary-button svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+/* =========================================
+   13. TRẠNG THÁI ĐANG TẢI
+========================================= */
+
+.detail-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 50px 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.detail-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #dbeafe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: detailSpin 0.8s linear infinite;
+}
+
+@keyframes detailSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================
+   14. THÔNG BÁO LỖI
+========================================= */
+
+.detail-message {
+    margin-bottom: 20px;
+    padding: 16px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   15. RESPONSIVE
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .detail-information-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .detail-main-image {
+        aspect-ratio: 16 / 9;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .detail-heading h1 {
+        font-size: 24px;
+    }
+
+    .detail-information-card,
+    .detail-action-card {
+        padding: 16px;
+    }
+
+    .detail-information-row {
+        grid-template-columns:
+            100px minmax(0, 1fr);
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    .detail-actions {
+        flex-direction: column;
+    }
+
+    .detail-primary-button,
+    .detail-secondary-button {
+        width: 100%;
+    }
+
+    .detail-action-heading {
+        gap: 10px;
+    }
+
+}

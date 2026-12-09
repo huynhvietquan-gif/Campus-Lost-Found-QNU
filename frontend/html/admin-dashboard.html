@@ -1,0 +1,230 @@
+<section class="ad-page" id="adminDashboardPage">
+
+    <!-- ======================================
+         1. TIÊU ĐỀ TRANG
+    ======================================= -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <h1>Tổng quan</h1>
+
+            <p>
+                Theo dõi tin đăng và các tác vụ
+                cần xử lý trong trường.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="admin-button"
+                id="adRefresh">
+
+            <i data-lucide="refresh-cw"></i>
+
+            Làm mới
+
+        </button>
+
+    </div>
+
+    <div class="ad-update-row">
+
+        <span id="adUpdated">
+            Đang cập nhật dữ liệu...
+        </span>
+
+        <span>
+            Phạm vi: Toàn bộ thời gian
+        </span>
+
+    </div>
+
+    <div class="admin-error"
+         id="adError"
+         role="alert"
+         hidden></div>
+
+
+    <div id="adContent" hidden>
+
+        <!-- ==================================
+             2. THỐNG KÊ TỔNG QUAN
+             SR-7.1
+        =================================== -->
+
+        <div class="ad-stat-grid">
+
+            <article class="admin-card ad-stat-card">
+
+                <p class="ad-stat-label">
+                    Tổng số tin đăng
+                </p>
+
+                <div class="ad-stat-number ad-blue"
+                     id="adTotal">0</div>
+
+                <p class="ad-stat-note">
+                    Toàn bộ tin đăng trong hệ thống
+                </p>
+
+            </article>
+
+            <article class="admin-card ad-stat-card">
+
+                <p class="ad-stat-label">
+                    Số tin đã tìm lại
+                </p>
+
+                <div class="ad-stat-number ad-green"
+                     id="adReturned">0</div>
+
+                <p class="ad-stat-note"
+                   id="adReturnedNote">
+                    0% tổng số tin đăng
+                </p>
+
+            </article>
+
+            <article class="admin-card ad-stat-card">
+
+                <p class="ad-stat-label">
+                    Số tin đang xử lý
+                </p>
+
+                <div class="ad-stat-number ad-orange"
+                     id="adProcessing">0</div>
+
+                <p class="ad-stat-note"
+                   id="adProcessingNote">
+                    Chờ duyệt và đang tìm kiếm
+                </p>
+
+            </article>
+
+            <article class="admin-card ad-stat-card">
+
+                <p class="ad-stat-label">
+                    Số tin bị từ chối
+                </p>
+
+                <div class="ad-stat-number ad-red"
+                     id="adRejected">0</div>
+
+                <p class="ad-stat-note"
+                   id="adRejectedNote">
+                    0% tổng số tin đăng
+                </p>
+
+            </article>
+
+        </div>
+
+
+        <!-- ==================================
+             3. BIỂU ĐỒ THỐNG KÊ
+        =================================== -->
+
+        <div class="ad-chart-grid">
+
+            <!-- Biểu đồ cột SR-7.2 -->
+
+            <article class="admin-card ad-chart-card">
+
+                <div class="ad-card-heading">
+
+                    <h2>Tin đăng theo loại đồ vật</h2>
+
+                    <span>Đơn vị: tin</span>
+
+                </div>
+
+                <div class="ad-category-chart"
+                     id="adCategoryChart"
+                     aria-label="Biểu đồ cột theo loại đồ vật">
+                </div>
+
+                <p class="ad-chart-caption">
+
+                    Nhóm Khác bao gồm chìa khóa
+                    và các loại đồ vật còn lại.
+
+                </p>
+
+            </article>
+
+
+            <!-- Biểu đồ tròn SR-7.3 -->
+
+            <article class="admin-card ad-chart-card">
+
+                <div class="ad-card-heading">
+
+                    <h2>Trạng thái tin đăng</h2>
+
+                    <span>Không gồm chờ duyệt</span>
+
+                </div>
+
+                <div class="ad-status-chart">
+
+                    <div class="ad-donut" id="adDonut">
+
+                        <div class="ad-donut-center">
+
+                            <strong id="adDonutTotal">
+                                0
+                            </strong>
+
+                            <span>tin đã xử lý duyệt</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="ad-legend" id="adLegend">
+                    </div>
+
+                </div>
+
+                <div class="ad-chart-warning">
+
+                    <i data-lucide="triangle-alert"></i>
+
+                    <span id="adChartNote">
+                        Tin chờ duyệt chưa tính vào vòng tròn.
+                    </span>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- ==================================
+             4. CÔNG VIỆC CẦN ƯU TIÊN
+        =================================== -->
+
+        <article class="admin-card" id="adminPriority">
+
+            <div class="ad-card-heading">
+
+                <h2>Cần ưu tiên hôm nay</h2>
+
+                <span id="adPendingCount">
+                    0 tin chờ duyệt
+                </span>
+
+            </div>
+
+            <div class="ad-priority-grid"
+                 id="adPriorityList">
+            </div>
+
+        </article>
+
+    </div>
+
+</section>

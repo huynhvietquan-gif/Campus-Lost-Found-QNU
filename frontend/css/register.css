@@ -1,0 +1,894 @@
+
+/* =========================================
+   1. KHAI BÁO MÀU SẮC
+========================================= */
+
+:root {
+
+    --primary-color: #345bd5;
+    --primary-hover: #254ac0;
+    --white-color: #ffffff;
+    --background-right: #eef3ff;
+    --text-primary: #172033;
+    --text-secondary: #84909f;
+    --border-color: #dce2ea;
+    --error-color: #dc2626;
+    --success-color: #15803d;
+
+}
+
+
+/* =========================================
+   2. THIẾT LẬP CHUNG
+========================================= */
+
+* {
+
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+}
+
+body {
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    color: var(--text-primary);
+
+    background-color: var(--white-color);
+
+}
+
+input,
+button {
+
+    font-family: inherit;
+
+}
+
+button {
+
+    cursor: pointer;
+
+}
+
+a {
+
+    text-decoration: none;
+
+}
+
+[hidden] {
+
+    display: none !important;
+
+}
+
+
+/* =========================================
+   3. BỐ CỤC HAI CỘT
+========================================= */
+
+.register-container {
+
+    display: grid;
+
+    grid-template-columns: 62% 38%;
+
+    min-height: 100vh;
+
+}
+
+
+/* =========================================
+   4. KHU VỰC BÊN TRÁI
+========================================= */
+
+.register-left {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 48px 60px;
+
+    background-color: var(--white-color);
+
+}
+
+.register-content {
+
+    width: 100%;
+
+    max-width: 490px;
+
+}
+
+
+/* =========================================
+   5. TÊN HỆ THỐNG
+========================================= */
+
+.brand {
+
+    font-size: 18px;
+
+    font-weight: 700;
+
+    color: var(--primary-color);
+
+    margin-bottom: 24px;
+
+}
+
+
+/* =========================================
+   6. TIÊU ĐỀ TRANG
+========================================= */
+
+.register-header {
+
+    margin-bottom: 26px;
+
+}
+
+.register-header h1 {
+
+    font-size: 32px;
+
+    font-weight: 700;
+
+    line-height: 1.3;
+
+    letter-spacing: -0.5px;
+
+    margin-bottom: 8px;
+
+}
+
+.register-header p {
+
+    font-size: 14px;
+
+    color: var(--text-secondary);
+
+    line-height: 1.7;
+
+}
+
+
+/* =========================================
+   7. NHÓM Ô NHẬP LIỆU
+========================================= */
+
+#registerForm {
+
+    width: 100%;
+
+}
+
+.form-group {
+
+    margin-bottom: 18px;
+
+}
+
+.form-group label {
+
+    display: block;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    margin-bottom: 7px;
+
+    color: var(--text-primary);
+
+}
+
+
+/* =========================================
+   8. THIẾT KẾ INPUT
+========================================= */
+
+.form-group input {
+
+    display: block;
+
+    width: 100%;
+
+    height: 48px;
+
+    padding: 0 14px;
+
+    font-size: 14px;
+
+    color: var(--text-primary);
+
+    background-color: #ffffff;
+
+    border: 1px solid var(--border-color);
+
+    border-radius: 7px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+.form-group input::placeholder {
+
+    font-size: 13px;
+
+    color: #a3aab5;
+
+}
+
+.form-group input:hover {
+
+    border-color: #aebbd0;
+
+}
+
+.form-group input:focus {
+
+    border-color: var(--primary-color);
+
+    box-shadow:
+        0 0 0 3px rgba(52, 91, 213, 0.1);
+
+}
+
+.input-hint {
+
+    display: block;
+
+    font-size: 12px;
+
+    color: var(--text-secondary);
+
+    margin-top: 5px;
+
+}
+
+
+/* =========================================
+   9. Ô NHẬP MẬT KHẨU
+========================================= */
+
+.password-wrapper {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+}
+
+.password-wrapper input {
+
+    padding-right: 48px;
+
+}
+
+
+/* =========================================
+   10. NÚT HIỆN / ẨN MẬT KHẨU
+========================================= */
+
+.toggle-password {
+
+    position: absolute;
+
+    right: 9px;
+
+    width: 32px;
+
+    height: 32px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border: none;
+
+    border-radius: 5px;
+
+    background-color: transparent;
+
+    color: #84909f;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
+
+}
+
+.toggle-password:hover {
+
+    color: var(--primary-color);
+
+    background-color: #eef3ff;
+
+}
+
+.toggle-password.is-visible {
+
+    color: var(--primary-color);
+
+}
+
+.toggle-password:focus-visible {
+
+    outline: 2px solid var(--primary-color);
+
+}
+
+
+/* =========================================
+   11. ĐIỀU KHOẢN SỬ DỤNG
+========================================= */
+
+.terms-group {
+
+    margin-top: 4px;
+
+    margin-bottom: 22px;
+
+}
+
+.terms-row {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 4px;
+
+    font-size: 12px;
+
+    color: #64748b;
+
+}
+
+.terms-row input[type="checkbox"] {
+
+    width: 16px;
+
+    height: 16px;
+
+    margin-right: 4px;
+
+    accent-color: var(--primary-color);
+
+    cursor: pointer;
+
+}
+
+.terms-row label {
+
+    cursor: pointer;
+
+}
+
+.text-link {
+
+    border: none;
+
+    background-color: transparent;
+
+    padding: 0;
+
+    color: var(--primary-color);
+
+    font-size: inherit;
+
+}
+
+.text-link:hover {
+
+    text-decoration: underline;
+
+}
+
+
+/* =========================================
+   12. NÚT ĐĂNG KÝ
+========================================= */
+
+.register-button {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    width: 100%;
+
+    min-height: 50px;
+
+    padding: 12px 20px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background-color: var(--primary-color);
+
+    color: var(--white-color);
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+.register-button:hover {
+
+    background-color: var(--primary-hover);
+
+    box-shadow:
+        0 4px 12px rgba(52, 91, 213, 0.18);
+
+}
+
+.register-button:disabled {
+
+    opacity: 0.65;
+
+    cursor: not-allowed;
+
+}
+
+.register-button:focus-visible {
+
+    outline: 3px solid #a5b9ff;
+
+    outline-offset: 3px;
+
+}
+
+
+/* =========================================
+   13. LIÊN KẾT ĐĂNG NHẬP
+========================================= */
+
+.login-link {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    margin-top: 22px;
+
+    font-size: 13px;
+
+    color: var(--text-secondary);
+
+}
+
+.login-link a {
+
+    color: var(--primary-color);
+
+    font-weight: 600;
+
+}
+
+.login-link a:hover {
+
+    text-decoration: underline;
+
+}
+
+
+/* =========================================
+   14. KHU VỰC MINH HỌA BÊN PHẢI
+========================================= */
+
+.register-right {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 48px 30px;
+
+    background-color: var(--background-right);
+
+    overflow: hidden;
+
+}
+
+.illustration-content {
+
+    width: 100%;
+
+    max-width: 400px;
+
+    text-align: center;
+
+}
+
+.illustration-content h2 {
+
+    font-size: 32px;
+
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    color: #243e78;
+
+    margin-bottom: 30px;
+
+}
+
+
+/* =========================================
+   15. HÌNH ẢNH MINH HỌA
+========================================= */
+
+.student-image {
+
+    display: block;
+
+    width: 100%;
+
+    max-width: 340px;
+
+    height: auto;
+
+    margin: 0 auto 30px;
+
+    object-fit: contain;
+
+}
+
+.illustration-content h3 {
+
+    font-size: 18px;
+
+    color: #243e78;
+
+    margin-bottom: 8px;
+
+}
+
+.illustration-content p {
+
+    font-size: 14px;
+
+    color: #8492aa;
+
+    line-height: 1.7;
+
+}
+
+
+/* =========================================
+   16. HIỂN THỊ LỖI NHẬP LIỆU
+========================================= */
+
+.error-message {
+
+    display: block;
+
+    font-size: 12px;
+
+    color: var(--error-color);
+
+    margin-top: 5px;
+
+}
+
+.error-message:empty {
+
+    display: none;
+
+}
+
+.form-group input.is-invalid {
+
+    border-color: var(--error-color);
+
+}
+
+.form-group input.is-invalid:focus {
+
+    box-shadow:
+        0 0 0 3px rgba(220, 38, 38, 0.08);
+
+}
+
+
+/* =========================================
+   17. THÔNG BÁO HỆ THỐNG
+========================================= */
+
+.alert-message {
+
+    padding: 12px 15px;
+
+    margin-bottom: 20px;
+
+    border-radius: 7px;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+}
+
+.alert-message.error {
+
+    color: #b91c1c;
+
+    background-color: #fef2f2;
+
+    border: 1px solid #fecaca;
+
+}
+
+.alert-message.success {
+
+    color: var(--success-color);
+
+    background-color: #f0fdf4;
+
+    border: 1px solid #bbf7d0;
+
+}
+
+
+/* =========================================
+   18. HIỆU ỨNG ĐANG XỬ LÝ
+========================================= */
+
+.loading-spinner {
+
+    width: 18px;
+
+    height: 18px;
+
+    border: 2px solid rgba(255, 255, 255, 0.4);
+
+    border-top-color: #ffffff;
+
+    border-radius: 50%;
+
+    animation: spin 0.7s linear infinite;
+
+}
+
+@keyframes spin {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+/* =========================================
+   19. HỘP THOẠI ĐIỀU KHOẢN
+========================================= */
+
+.policy-dialog {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: calc(100% - 40px);
+
+    max-width: 500px;
+
+    max-height: 85vh;
+
+    margin: auto;
+
+    padding: 30px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background-color: #ffffff;
+
+    color: var(--text-primary);
+
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, 0.15);
+
+}
+
+.policy-dialog::backdrop {
+
+    background-color: rgba(15, 23, 42, 0.5);
+
+}
+
+.policy-dialog h2 {
+
+    font-size: 22px;
+
+    margin-bottom: 18px;
+
+}
+
+.policy-dialog p {
+
+    font-size: 14px;
+
+    color: #64748b;
+
+    margin-bottom: 14px;
+
+}
+
+.close-dialog {
+
+    display: block;
+
+    margin-left: auto;
+
+    margin-top: 20px;
+
+    padding: 10px 25px;
+
+    border: none;
+
+    border-radius: 6px;
+
+    background-color: var(--primary-color);
+
+    color: #ffffff;
+
+}
+
+
+/* =========================================
+   20. RESPONSIVE CHO TABLET
+========================================= */
+
+@media screen and (max-width: 1024px) {
+
+    .register-container {
+
+        grid-template-columns: 60% 40%;
+
+    }
+
+    .register-left {
+
+        padding: 36px;
+
+    }
+
+    .register-right {
+
+        padding: 30px 20px;
+
+    }
+
+    .illustration-content h2 {
+
+        font-size: 27px;
+
+    }
+
+}
+
+
+/* =========================================
+   21. RESPONSIVE CHO ĐIỆN THOẠI
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+    .register-container {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .register-right {
+
+        display: none;
+
+    }
+
+    .register-left {
+
+        min-height: 100vh;
+
+        padding: 36px 24px;
+
+    }
+
+    .register-header h1 {
+
+        font-size: 28px;
+
+    }
+
+}
+
+
+/* =========================================
+   22. MÀN HÌNH ĐIỆN THOẠI NHỎ
+========================================= */
+
+@media screen and (max-width: 400px) {
+
+    .register-left {
+
+        padding: 26px 18px;
+
+    }
+
+    .register-header h1 {
+
+        font-size: 25px;
+
+    }
+
+    .form-group input {
+
+        height: 46px;
+
+    }
+
+    .terms-row {
+
+        font-size: 11px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+
+        animation-duration: 0.01ms !important;
+
+        transition-duration: 0.01ms !important;
+
+    }
+
+}

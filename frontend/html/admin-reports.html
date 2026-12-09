@@ -1,0 +1,593 @@
+<section class="ar-page" id="adminReportsPage">
+
+    <!-- ======================================
+         1. TIÊU ĐỀ TRANG
+    ======================================= -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <h1>Báo cáo &amp; Thống kê</h1>
+
+            <p>
+
+                Phân tích kết quả tìm lại đồ và hiệu quả
+                xử lý trong kỳ.
+
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="admin-button admin-button-primary"
+                id="arExport"
+                disabled>
+
+            <i data-lucide="download"></i>
+
+            Xuất báo cáo CSV
+
+        </button>
+
+    </div>
+
+    <!-- Thông báo hệ thống -->
+
+    <div class="ar-message"
+         id="arMessage"
+         role="alert"
+         hidden></div>
+
+    <!-- ======================================
+         2. BỘ LỌC BÁO CÁO
+    ======================================= -->
+
+    <div class="ar-filter-card">
+
+        <div class="ar-filter-title">
+
+            <i data-lucide="filter"></i>
+
+            Bộ lọc báo cáo
+
+        </div>
+
+        <form id="arFilterForm">
+
+            <div class="ar-filter-grid">
+
+                <!-- Ngày bắt đầu -->
+
+                <div class="ar-field">
+
+                    <label for="arFrom">
+
+                        Khoảng thời gian – Từ ngày
+
+                    </label>
+
+                    <input type="date"
+                           id="arFrom">
+
+                </div>
+
+                <!-- Ngày kết thúc -->
+
+                <div class="ar-field">
+
+                    <label for="arTo">
+
+                        Đến ngày
+
+                    </label>
+
+                    <input type="date"
+                           id="arTo">
+
+                </div>
+
+                <!-- Loại đồ vật -->
+
+                <div class="ar-field">
+
+                    <label for="arCategory">
+
+                        Loại đồ vật
+
+                    </label>
+
+                    <select id="arCategory">
+
+                        <option value="">
+
+                            Tất cả loại đồ vật
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- Nút thao tác -->
+
+                <div class="ar-filter-actions">
+
+                    <button type="submit"
+                            class="admin-button admin-button-primary"
+                            id="arApply">
+
+                        <i data-lucide="filter"></i>
+
+                        Áp dụng
+
+                    </button>
+
+                    <button type="button"
+                            class="admin-button"
+                            id="arReset">
+
+                        <i data-lucide="rotate-ccw"></i>
+
+                        Đặt lại
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Trạng thái tải dữ liệu -->
+
+    <div class="admin-loading"
+         id="arLoading">
+
+        <span class="admin-spinner"></span>
+
+        Đang tải báo cáo...
+
+    </div>
+
+    <!-- ======================================
+         3. NỘI DUNG BÁO CÁO
+    ======================================= -->
+
+    <div id="arContent" hidden>
+
+        <!-- Phạm vi và thời gian cập nhật -->
+
+        <div class="ar-report-meta">
+
+            <div class="ar-meta-item">
+
+                <i data-lucide="calendar-days"></i>
+
+                <span id="arReportPeriod">
+
+                    Toàn bộ thời gian
+
+                </span>
+
+            </div>
+
+            <div class="ar-meta-item">
+
+                <i data-lucide="clock"></i>
+
+                <span id="arUpdatedAt">
+
+                    Đang cập nhật...
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             4. THỐNG KÊ TỔNG QUAN
+        =================================== -->
+
+        <div class="ar-statistics">
+
+            <!-- Tổng số tin đăng -->
+
+            <div class="ar-stat-card">
+
+                <div class="ar-stat-header">
+
+                    <div class="ar-stat-icon ar-blue">
+
+                        <i data-lucide="file-text"></i>
+
+                    </div>
+
+                    <span class="ar-stat-label">
+
+                        Tổng số tin đăng
+
+                    </span>
+
+                </div>
+
+                <strong class="ar-stat-value"
+                        id="arTotal">0</strong>
+
+                <p class="ar-stat-note">
+
+                    Tổng số tin trong phạm vi báo cáo
+
+                </p>
+
+            </div>
+
+            <!-- Số tin đã tìm lại -->
+
+            <div class="ar-stat-card">
+
+                <div class="ar-stat-header">
+
+                    <div class="ar-stat-icon ar-green">
+
+                        <i data-lucide="circle-check"></i>
+
+                    </div>
+
+                    <span class="ar-stat-label">
+
+                        Số tin đã tìm lại
+
+                    </span>
+
+                </div>
+
+                <strong class="ar-stat-value"
+                        id="arReturned">0</strong>
+
+                <p class="ar-stat-note">
+
+                    Đồ vật đã được trao trả thành công
+
+                </p>
+
+            </div>
+
+            <!-- Số tin đang xử lý -->
+
+            <div class="ar-stat-card">
+
+                <div class="ar-stat-header">
+
+                    <div class="ar-stat-icon ar-orange">
+
+                        <i data-lucide="clock"></i>
+
+                    </div>
+
+                    <span class="ar-stat-label">
+
+                        Số tin đang xử lý
+
+                    </span>
+
+                </div>
+
+                <strong class="ar-stat-value"
+                        id="arProcessing">0</strong>
+
+                <p class="ar-stat-note">
+
+                    Chờ duyệt, tìm kiếm và tìm chủ
+
+                </p>
+
+            </div>
+
+            <!-- Số tin bị từ chối -->
+
+            <div class="ar-stat-card">
+
+                <div class="ar-stat-header">
+
+                    <div class="ar-stat-icon ar-red">
+
+                        <i data-lucide="circle-x"></i>
+
+                    </div>
+
+                    <span class="ar-stat-label">
+
+                        Số tin bị từ chối
+
+                    </span>
+
+                </div>
+
+                <strong class="ar-stat-value"
+                        id="arRejected">0</strong>
+
+                <p class="ar-stat-note">
+
+                    Tin đăng không được phê duyệt
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             5. TỶ LỆ TÌM LẠI
+        =================================== -->
+
+        <div class="ar-rate-card">
+
+            <div class="ar-rate-icon">
+
+                <i data-lucide="target"></i>
+
+            </div>
+
+            <div class="ar-rate-content">
+
+                <div class="ar-rate-heading">
+
+                    <h2>Tỷ lệ tìm lại đồ vật</h2>
+
+                    <strong class="ar-rate-value"
+                            id="arReturnRate">
+
+                        0%
+
+                    </strong>
+
+                </div>
+
+                <div class="ar-progress">
+
+                    <div class="ar-progress-value"
+                         id="arRateProgress"></div>
+
+                </div>
+
+                <p class="ar-rate-description"
+                   id="arRateDescription">
+
+                    0 / 0 tin đăng đã được trao trả thành công.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             6. BIỂU ĐỒ THỐNG KÊ
+        =================================== -->
+
+        <div class="ar-charts-grid">
+
+            <!-- 6.1. Biểu đồ theo loại đồ vật -->
+
+            <div class="ar-card">
+
+                <div class="ar-card-header">
+
+                    <div>
+
+                        <h2>Thống kê theo loại đồ vật</h2>
+
+                        <p>
+
+                            Số lượng tin đăng theo từng
+                            nhóm đồ vật.
+
+                        </p>
+
+                    </div>
+
+                    <i data-lucide="chart-column"></i>
+
+                </div>
+
+                <div class="ar-card-body">
+
+                    <div class="ar-chart-layout">
+
+                        <!-- Trục tung -->
+
+                        <div class="ar-chart-axis"
+                             id="arChartAxis">
+
+                        </div>
+
+                        <!-- Các cột thống kê -->
+
+                        <div class="ar-chart-columns"
+                             id="arCategoryChart">
+
+                        </div>
+
+                    </div>
+
+                    <p class="ar-chart-empty"
+                       id="arCategoryEmpty"
+                       hidden>
+
+                        Chưa có dữ liệu trong phạm vi báo cáo.
+
+                    </p>
+
+                    <div class="ar-info">
+
+                        <i data-lucide="info"></i>
+
+                        <span>
+
+                            Nhóm Khác bao gồm chìa khóa,
+                            thẻ sinh viên, tai nghe và
+                            những loại đồ vật còn lại.
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- 6.2. Biểu đồ theo trạng thái -->
+
+            <div class="ar-card">
+
+                <div class="ar-card-header">
+
+                    <div>
+
+                        <h2>Thống kê theo trạng thái</h2>
+
+                        <p>
+
+                            Tỷ lệ tin đăng theo trạng thái
+                            xử lý hiện tại.
+
+                        </p>
+
+                    </div>
+
+                    <i data-lucide="chart-pie"></i>
+
+                </div>
+
+                <div class="ar-card-body">
+
+                    <div class="ar-donut-layout">
+
+                        <!-- Biểu đồ tròn -->
+
+                        <div class="ar-donut"
+                             id="arDonut">
+
+                            <div class="ar-donut-center">
+
+                                <strong id="arDonutTotal">
+
+                                    0
+
+                                </strong>
+
+                                <span>Tổng số tin</span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Chú thích biểu đồ -->
+
+                        <div class="ar-legend"
+                             id="arLegend">
+
+                        </div>
+
+                    </div>
+
+                    <div class="ar-info">
+
+                        <i data-lucide="info"></i>
+
+                        <span>
+
+                            Biểu đồ không bao gồm
+
+                            <strong id="arPendingCount">
+
+                                0
+
+                            </strong>
+
+                            tin Chờ duyệt.
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             7. BẢNG THỐNG KÊ CHI TIẾT
+        =================================== -->
+
+        <div class="ar-card">
+
+            <div class="ar-card-header">
+
+                <div>
+
+                    <h2>Phân tích theo loại đồ vật</h2>
+
+                    <p>
+
+                        Theo dõi số lượng và kết quả
+                        xử lý của từng nhóm đồ vật.
+
+                    </p>
+
+                </div>
+
+                <i data-lucide="table"></i>
+
+            </div>
+
+            <div class="ar-table-wrapper">
+
+                <table class="ar-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>STT</th>
+
+                            <th>Loại đồ vật</th>
+
+                            <th>Tổng số tin</th>
+
+                            <th>Đã trả lại</th>
+
+                            <th>Đang xử lý</th>
+
+                            <th>Bị từ chối</th>
+
+                            <th>Tỷ lệ tìm lại</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="arTableBody"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="ar-table-note">
+
+                Tỷ lệ tìm lại được tính bằng số tin
+                đã trả lại chia cho tổng số tin đăng
+                trong cùng phạm vi thống kê.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>

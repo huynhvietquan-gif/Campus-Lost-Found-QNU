@@ -1,0 +1,392 @@
+<section class="rc-page" id="requestCreatePage">
+
+    <!-- 1. ĐƯỜNG DẪN ĐIỀU HƯỚNG -->
+
+    <nav class="rc-breadcrumb"
+         aria-label="Đường dẫn điều hướng">
+
+        <a id="rcBack"
+           href="/timkiemdothatlac/backend/php/home.php?page=search">
+
+            <i data-lucide="arrow-left"></i>
+
+            Quay lại
+
+        </a>
+
+        <span>/</span>
+
+        <span>Gửi yêu cầu</span>
+
+    </nav>
+
+
+    <!-- 2. THÔNG BÁO -->
+
+    <div class="rc-message"
+         id="rcMessage"
+         role="status"
+         aria-live="polite"
+         hidden>
+
+    </div>
+
+
+    <!-- 3. TRẠNG THÁI ĐANG TẢI -->
+
+    <div class="rc-loading" id="rcLoading">
+
+        <div class="rc-spinner"></div>
+
+        <span>Đang tải thông tin...</span>
+
+    </div>
+
+
+    <!-- 4. NỘI DUNG CHÍNH -->
+
+    <div id="rcContent" hidden>
+
+        <header class="rc-heading">
+
+            <h1 id="rcTitle"></h1>
+
+            <p id="rcDescription"></p>
+
+        </header>
+
+
+        <div class="rc-layout">
+
+            <!-- 5. BIỂU MẪU GỬI YÊU CẦU -->
+
+            <div class="rc-card">
+
+                <form id="rcForm"
+                      enctype="multipart/form-data">
+
+                    <!-- 5.1. THÔNG TIN NGƯỜI YÊU CẦU -->
+
+                    <h2>Thông tin người yêu cầu</h2>
+
+                    <div class="rc-user-information">
+
+                        <div class="rc-field rc-full-width">
+
+                            <label for="rcFullName">
+
+                                Họ và tên
+
+                            </label>
+
+                            <input type="text"
+                                   id="rcFullName"
+                                   readonly>
+
+                        </div>
+
+
+                        <div class="rc-field">
+
+                            <label for="rcStudentCode">
+
+                                Mã số sinh viên
+
+                            </label>
+
+                            <input type="text"
+                                   id="rcStudentCode"
+                                   readonly>
+
+                        </div>
+
+
+                        <div class="rc-field">
+
+                            <label for="rcEmail">
+
+                                Email
+
+                            </label>
+
+                            <input type="email"
+                                   id="rcEmail"
+                                   readonly>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 5.2. THÔNG TIN XÁC MINH -->
+
+                    <h2>Thông tin xác minh</h2>
+
+                    <div class="rc-field">
+
+                        <label for="rcIdentification">
+
+                            Đặc điểm nhận dạng riêng
+
+                            <span class="rc-required">*</span>
+
+                        </label>
+
+                        <textarea id="rcIdentification"
+                                  name="identification_details"
+                                  rows="5"
+                                  minlength="10"
+                                  maxlength="1000"
+                                  required></textarea>
+
+                        <small>
+
+                            Cung cấp thông tin chi tiết để người đăng có thể xác minh đồ vật.
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- 5.3. BẰNG CHỨNG -->
+
+                    <div class="rc-field">
+
+                        <span class="rc-field-label"
+                              id="rcEvidenceLabel">
+
+                            Bằng chứng sở hữu
+
+                        </span>
+
+                        <label class="rc-upload-zone"
+                               id="rcUploadZone"
+                               for="rcEvidence">
+
+                            <i data-lucide="cloud-upload"></i>
+
+                            <strong>
+
+                                Nhấn để tải tệp lên
+
+                            </strong>
+
+                            <span>
+
+                                Hoặc kéo thả tệp vào đây
+
+                            </span>
+
+                            <span>
+
+                                JPG, PNG, PDF – Tối đa 10MB/tệp
+
+                            </span>
+
+                            <input type="file"
+                                class="rc-file-input"
+                                id="rcEvidence"
+                                name="evidence[]"
+                                accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                                multiple>
+
+                        </label>
+
+
+                        <div class="rc-preview"
+                             id="rcPreview">
+
+                        </div>
+
+
+                        <div class="rc-image-count"
+                             id="rcImageCount">
+
+                            0/5 tệp
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- 5.4. LỜI NHẮN -->
+
+                    <div class="rc-field">
+
+                        <label for="rcNote">
+
+                            Lời nhắn (nếu có)
+
+                        </label>
+
+                        <textarea id="rcNote"
+                                  name="message"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Nhập lời nhắn gửi đến người đăng..."></textarea>
+
+                    </div>
+
+
+                    <!-- 5.5. LƯU Ý -->
+
+                    <div class="rc-notice">
+
+                        <i data-lucide="shield-check"></i>
+
+                        <span>
+
+                            Thông tin xác minh và bằng chứng không được công khai.
+                            Chỉ những người có quyền xử lý yêu cầu mới được truy cập.
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- 5.6. NÚT CHỨC NĂNG -->
+
+                    <div class="rc-actions">
+
+                        <a class="rc-button rc-button-secondary"
+                           id="rcCancel">
+
+                            Hủy
+
+                        </a>
+
+                        <button type="submit"
+                                class="rc-button rc-button-primary"
+                                id="rcSubmit"
+                                disabled>
+
+                            Gửi yêu cầu
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- 6. THÔNG TIN ĐỒ VẬT -->
+
+            <aside class="rc-card rc-item-card">
+
+                <h2 id="rcItemHeading">
+
+                    Đồ vật bạn muốn nhận lại
+
+                </h2>
+
+
+                <div class="rc-item-image">
+
+                    <div class="rc-item-placeholder"
+                         id="rcItemPlaceholder">
+
+                        <i data-lucide="image"></i>
+
+                        <span>Ảnh đồ vật</span>
+
+                    </div>
+
+                    <img id="rcItemImage"
+                         alt="Ảnh đồ vật"
+                         hidden>
+
+                </div>
+
+
+                <h3 class="rc-item-title"
+                    id="rcItemTitle">
+
+                </h3>
+
+
+                <span class="rc-item-status"
+                      id="rcItemStatus">
+
+                </span>
+
+
+                <div class="rc-item-information">
+
+                    <div class="rc-item-row">
+
+                        <i data-lucide="map-pin"></i>
+
+                        <span id="rcItemLocation"></span>
+
+                    </div>
+
+                    <div class="rc-item-row">
+
+                        <i data-lucide="calendar-days"></i>
+
+                        <span id="rcItemDate"></span>
+
+                    </div>
+
+                    <div class="rc-item-row">
+
+                        <i data-lucide="user-round"></i>
+
+                        <span id="rcItemOwner"></span>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+
+    <!-- 7. HỘP THOẠI GỬI THÀNH CÔNG -->
+
+    <dialog class="rc-success-dialog"
+            id="rcSuccessDialog">
+
+        <div class="rc-success-icon">
+
+            <i data-lucide="check-circle"></i>
+
+        </div>
+
+        <h2>Thành công!</h2>
+
+        <p id="rcSuccessMessage"></p>
+
+        <p>
+
+            Yêu cầu của bạn đang được xử lý.
+            Vui lòng theo dõi thông báo để biết kết quả xác minh.
+
+        </p>
+
+        <div class="rc-dialog-actions">
+
+            <a href="/timkiemdothatlac/backend/php/home.php?page=search"
+               class="rc-button rc-button-secondary">
+
+                Tiếp tục tìm kiếm
+
+            </a>
+
+            <a href="/timkiemdothatlac/backend/php/home.php?page=requests"
+               class="rc-button rc-button-primary">
+
+                Yêu cầu của tôi
+
+            </a>
+
+        </div>
+
+    </dialog>
+
+</section>

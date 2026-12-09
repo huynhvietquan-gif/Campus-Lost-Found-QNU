@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Trang chủ - Campus Lost & Found</title>
+
+    <!-- CSS giao diện trang chủ -->
+
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/home.css?v=7">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/post.css">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/search.css">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/detail.css">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/request-create.css?v=7">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/requests.css">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/request-detail.css?v=7">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/my-posts.css">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/post-edit.css">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/request-process.css">
+        <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/handover.css">
+
+<link
+    rel="stylesheet"
+    href="/timkiemdothatlac/frontend/css/profile.css"
+>
+
+<link
+    rel="stylesheet"
+    href="/timkiemdothatlac/frontend/css/notifications.css"
+>
+
+
+        <!-- Thư viện biểu tượng Lucide -->
+
+        <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"
+                defer>
+        </script>
+
+        <!-- JavaScript chức năng đăng tin -->
+
+        <script src="/timkiemdothatlac/backend/js/post.js" defer></script>
+        <script src="/timkiemdothatlac/backend/js/search.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/detail.js" defer></script>
+        <script src="/timkiemdothatlac/backend/js/request-create.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/requests.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/request-detail.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/my-posts.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/post-edit.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/request-process.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/handover.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/home.js?v=7" defer></script>
+
+        <script src="/timkiemdothatlac/backend/js/profile.js?v=7" defer></script>
+
+        <script src="/timkiemdothatlac/backend/js/notifications.js?v=7" defer></script>
+
+
+</head>
+
+<body>
+
+    <!-- ==================================
+         1. KHUNG CHÍNH CỦA WEBSITE
+    =================================== -->
+
+    <div class="dashboard">
+
+        <!-- Lớp phủ menu trên điện thoại -->
+
+        <div id="sidebarOverlay"
+             class="sidebar-overlay">
+        </div>
+
+
+        <!-- ==================================
+             2. THANH MENU BÊN TRÁI
+        =================================== -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <!-- 2.1. Logo hệ thống -->
+
+            <a href="/timkiemdothatlac/backend/php/home.php" class="brand">
+
+                <div class="brand-icon">
+
+                    <i data-lucide="scan-search"></i>
+
+                </div>
+
+                <span>Lost & Found</span>
+
+            </a>
+
+
+            <!-- 2.2. Danh sách chức năng -->
+
+            <nav class="navigation">
+
+                <a href="/timkiemdothatlac/backend/php/home.php"
+                class="nav-item active"
+                data-page="home"
+                aria-current="page">
+
+                    <i data-lucide="house"></i>
+
+                    <span>Trang chủ</span>
+
+                </a>
+
+                <a href="/timkiemdothatlac/backend/php/home.php?page=post"
+                class="nav-item"
+                data-page="post">
+
+                    <i data-lucide="square-plus"></i>
+
+                    <span>Đăng tin</span>
+
+                </a>
+
+                <a
+    href="/timkiemdothatlac/backend/php/home.php?page=search"
+    class="nav-item"
+    data-page="search"
+>
+
+                    <i data-lucide="search"></i>
+
+                    <span>Tìm kiếm</span>
+
+                </a>
+
+                <a href="/timkiemdothatlac/backend/php/home.php?page=requests"
+                    class="nav-item"
+                    data-page="requests">
+
+                    <i data-lucide="package"></i>
+
+                    <span>Yêu cầu của tôi</span>
+
+                </a>
+
+                <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts"
+ class="nav-item" data-page="my-posts">
+
+                    <i data-lucide="file-text"></i>
+
+                    <span>Tin của tôi</span>
+
+                </a>
+
+                <a href="/timkiemdothatlac/backend/php/home.php?page=notifications" data-page="notifications"
+                   class="nav-item">
+
+                    <i data-lucide="bell"></i>
+
+                    <span>Thông báo</span>
+
+                    <span class="nav-badge"
+                          id="sidebarNotificationCount"
+                          hidden>
+                        0
+                    </span>
+
+                </a>
+
+                <a href="/timkiemdothatlac/backend/php/home.php?page=profile" data-page="profile" class="nav-item">
+
+                    <i data-lucide="user-round"></i>
+
+                    <span>Hồ sơ</span>
+
+                </a>
+
+            </nav>
+
+
+            <!-- 2.3. Thông tin tài khoản -->
+
+            <div class="sidebar-bottom">
+
+                <a href="/timkiemdothatlac/backend/php/home.php?page=profile" data-page="profile"
+                   class="account-card">
+
+                    <div class="avatar"
+                         id="userAvatar">
+
+                        <i data-lucide="user-round"></i>
+
+                    </div>
+
+                    <div class="account-info">
+
+                        <strong id="sidebarUserName">
+                            Đang tải...
+                        </strong>
+
+                        <span>Sinh viên</span>
+
+                    </div>
+
+                </a>
+
+                <!-- Nút đăng xuất -->
+
+                <button type="button"
+                        class="logout-button"
+                        id="logoutButton">
+
+                    <i data-lucide="log-out"></i>
+
+                    <span>Đăng xuất</span>
+
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ==================================
+             3. KHU VỰC NỘI DUNG CHÍNH
+        =================================== -->
+
+        <div class="main-wrapper">
+
+            <!-- 3.1. Thanh công cụ đầu trang -->
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button type="button"
+                            class="menu-button"
+                            id="menuButton"
+                            aria-label="Mở menu">
+
+                        <i data-lucide="menu"></i>
+
+                    </button>
+
+                    <h2 id="pageTitle">Trang chủ</h2>
+                </div>
+
+                <div class="topbar-right">
+
+                    <!-- Thanh tìm kiếm nhanh -->
+
+                    <form class="quick-search"
+                        
+                          action="/timkiemdothatlac/backend/php/home.php"
+                          method="GET">
+                          <input type="hidden" name="page" value="search">
+
+                        <i data-lucide="search"></i>
+
+                        <input type="search"
+                               name="keyword"
+                               id="quickSearchInput"
+                               placeholder="Tìm nhanh..."
+                               aria-label="Tìm kiếm đồ vật"
+                               maxlength="200"
+                               required>
+
+                        <button type="submit"
+                                class="search-button">
+
+                            Tìm kiếm
+
+                        </button>
+
+                    </form>
+
+                    <!-- Biểu tượng thông báo -->
+
+                    <a href="/timkiemdothatlac/backend/php/home.php?page=notifications" data-page="notifications"
+                       class="notification-button"
+                       aria-label="Thông báo">
+
+                        <i data-lucide="bell"></i>
+
+                        <span id="notificationCount"
+                              class="notification-count"
+                              hidden>
+                            0
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </header>
+
+
+            <!-- ==================================
+                 4. NỘI DUNG TRANG CHỦ
+            =================================== -->
+
+            <main class="main-content" id="mainContent">
+
+            <!-- Nội dung mặc định của trang chủ -->
+                <div id="homeContent">
+
+                <!-- Thông báo lỗi hệ thống -->
+
+                <div id="systemMessage"
+                     class="system-message"
+                     role="alert"
+                     hidden>
+                </div>
+
+
+                <!-- 4.1. Lời chào người dùng -->
+
+                <section class="welcome-section">
+
+                    <h1>
+
+                        Xin chào,
+                        <span id="welcomeName">
+                            bạn
+                        </span>! 👋
+
+                    </h1>
+
+                    <p>
+
+                        Cùng nhau tìm lại những đồ
+                        thất lạc nhé QNUer!
+
+                    </p>
+
+                </section>
+
+
+                <!-- 4.2. Banner đăng tin -->
+
+                <section class="post-banner">
+
+                    <div class="banner-content">
+
+                        <h2>
+                            Thất lạc hay nhặt được đồ?
+                        </h2>
+
+                        <p>
+
+                            Đăng tin để kết nối với
+                            chủ nhân và cộng đồng
+                            sinh viên QNU.
+
+                        </p>
+
+                    </div>
+
+                    <a href="/timkiemdothatlac/backend/php/home.php?page=post"
+                        class="create-post-button"
+                        data-page="post">
+
+                        <i data-lucide="plus"></i>
+
+                        Đăng tin ngay
+
+                    </a>
+
+                </section>
+
+
+                <!-- ==================================
+                     5. THỐNG KÊ HOẠT ĐỘNG CÁ NHÂN
+                =================================== -->
+
+                <section class="statistics-grid"
+                         aria-label="Thống kê cá nhân">
+
+                    <!-- 5.1. Tin đã đăng -->
+
+                    <a href="/timkiemdothatlac/backend/php/my-posts.php"
+                       class="stat-card">
+
+                        <div class="stat-icon blue">
+
+                            <i data-lucide="list"></i>
+
+                        </div>
+
+                        <div class="stat-content">
+
+                            <p>Tin đã đăng</p>
+
+                            <strong id="totalPosts">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- 5.2. Yêu cầu nhận đồ -->
+
+                    <a href="/timkiemdothatlac/backend/php/requests.php"
+                       class="stat-card">
+
+                        <div class="stat-icon purple">
+
+                            <i data-lucide="clipboard-check">
+                            </i>
+
+                        </div>
+
+                        <div class="stat-content">
+
+                            <p>Yêu cầu nhận đồ</p>
+
+                            <strong id="totalRequests">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- 5.3. Tin đang chờ duyệt -->
+
+                    <a href="/timkiemdothatlac/backend/php/my-posts.php?status=pending"
+                       class="stat-card">
+
+                        <div class="stat-icon orange">
+
+                            <i data-lucide="hourglass"></i>
+
+                        </div>
+
+                        <div class="stat-content">
+
+                            <p>Tin đang chờ duyệt</p>
+
+                            <strong id="pendingPosts">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </a>
+
+
+                    <!-- 5.4. Tin đã tìm lại -->
+
+                    <a href="/timkiemdothatlac/backend/php/my-posts.php?status=returned"
+                       class="stat-card">
+
+                        <div class="stat-icon green">
+
+                            <i data-lucide="check"></i>
+
+                        </div>
+
+                        <div class="stat-content">
+
+                            <p>Tin đã tìm lại</p>
+
+                            <strong id="returnedPosts">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </a>
+
+                </section>
+
+
+                <!-- ==================================
+                     6. TIN THẤT LẠC GẦN ĐÂY
+                =================================== -->
+
+                <section class="recent-section">
+
+                    <div class="section-header">
+
+                        <h2>Tin thất lạc gần đây</h2>
+
+                        <a href="/timkiemdothatlac/backend/php/home.php?page=search" data-page="search"
+                           class="view-all">
+
+                            Xem tất cả
+
+                            <i data-lucide="arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                    <!-- Trạng thái đang tải -->
+
+                    <div id="loadingState"
+                         class="loading-state">
+
+                        <div class="spinner"></div>
+
+                        <p>Đang tải dữ liệu...</p>
+
+                    </div>
+
+
+                    <!-- Danh sách bài đăng -->
+
+                    <div class="recent-grid"
+                         id="recentPosts"
+                         aria-live="polite">
+                    </div>
+
+
+                    <!-- Trạng thái chưa có bài đăng -->
+
+                    <div class="empty-state"
+                         id="emptyState"
+                         hidden>
+
+                        <i data-lucide="package-open"></i>
+
+                        <h3>Chưa có tin thất lạc</h3>
+
+                        <p>
+
+                            Hãy đăng tin để cùng
+                            cộng đồng tìm lại đồ vật.
+
+                        </p>
+
+                        <a href="/timkiemdothatlac/backend/php/home.php?page=post"
+                        data-page="post">
+
+                            Đăng tin ngay
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- 7. Mẹo sử dụng hệ thống -->
+
+                <footer class="page-footer">
+
+                    <i data-lucide="lightbulb"></i>
+
+                    <p>
+
+                        Mẹo: Hãy mô tả đồ đã mất
+                        thật rõ ràng để tăng cơ hội
+                        tìm lại đồ.
+
+                    </p>
+
+                </footer>
+
+                </div>
+
+            <!-- Vùng hiển thị các chức năng khác -->
+            <div id="dynamicContent" hidden></div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==================================
+         8. HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT
+    =================================== -->
+
+    <dialog id="logoutDialog"
+            class="logout-dialog">
+
+        <div class="dialog-icon">
+
+            <i data-lucide="log-out"></i>
+
+        </div>
+
+        <h2>Xác nhận đăng xuất</h2>
+
+        <p>
+
+            Bạn có chắc chắn muốn đăng xuất
+            khỏi hệ thống không?
+
+        </p>
+
+        <div class="dialog-actions">
+
+            <button type="button"
+                    class="cancel-button"
+                    id="cancelLogout">
+
+                Hủy
+
+            </button>
+
+            <button type="button"
+                    class="confirm-button"
+                    id="confirmLogout">
+
+                Đăng xuất
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+</body>
+
+</html>

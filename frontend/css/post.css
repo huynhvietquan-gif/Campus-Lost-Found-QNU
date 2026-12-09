@@ -1,0 +1,1052 @@
+
+/* ==========================================
+   CAMPUS LOST & FOUND - QNU
+   FILE: post.css
+   CHỨC NĂNG: GIAO DIỆN ĐĂNG TIN
+   ========================================== */
+
+
+/* ==========================================
+   1. KHAI BÁO MÀU SẮC
+   ========================================== */
+
+#postPage {
+    --post-primary: #285bea;
+    --post-primary-hover: #1948d4;
+    --post-background: #f4f7fb;
+    --post-white: #ffffff;
+    --post-text: #14213b;
+    --post-muted: #64748b;
+    --post-border: #dce3ed;
+    --post-danger: #dc2626;
+    --post-success: #16a34a;
+
+    width: 100%;
+    min-width: 0;
+    color: var(--post-text);
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+#postPage *,
+#postPage *::before,
+#postPage *::after {
+    box-sizing: border-box;
+}
+
+#postPage [hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   2. KHU VỰC NỘI DUNG ĐĂNG TIN
+   ========================================== */
+
+#postPage .post-container,
+#postPage .post-content {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+#postPage .post-header {
+    margin-bottom: 26px;
+}
+
+#postPage .post-header h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--post-text);
+}
+
+#postPage .post-header p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--post-muted);
+}
+
+
+/* ==========================================
+   3. KHUNG BIỂU MẪU
+   ========================================== */
+
+#postPage .post-card {
+    background: var(--post-white);
+    border: 1px solid var(--post-border);
+    border-radius: 14px;
+    padding: 28px;
+}
+
+#postPage #postForm {
+    width: 100%;
+    background: var(--post-white);
+    border-radius: 14px;
+}
+
+#postPage #postForm h2 {
+    margin: 0 0 20px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--post-text);
+}
+
+#postPage .form-section {
+    margin-bottom: 26px;
+}
+
+#postPage .form-section:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==========================================
+   4. CHỌN LOẠI TIN
+   ========================================== */
+
+#postPage .post-type-selector,
+#postPage .post-type-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+#postPage #lostButton,
+#postPage #foundButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 64px;
+    padding: 16px;
+
+    background: var(--post-white);
+    border: 1px solid var(--post-border);
+    border-radius: 10px;
+
+    color: var(--post-muted);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s,
+                color 0.2s,
+                border-color 0.2s;
+}
+
+#postPage #lostButton svg,
+#postPage #foundButton svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+#postPage #lostButton:hover,
+#postPage #foundButton:hover {
+    background: #f8faff;
+    border-color: var(--post-primary);
+    color: var(--post-primary);
+}
+
+#postPage #lostButton.active,
+#postPage #foundButton.active,
+#postPage #lostButton[aria-pressed="true"],
+#postPage #foundButton[aria-pressed="true"] {
+    background: #edf3ff;
+    border-color: var(--post-primary);
+    color: var(--post-primary);
+}
+
+
+/* ==========================================
+   5. CÁC TRƯỜNG NHẬP THÔNG TIN
+   ========================================== */
+
+#postPage .form-group {
+    min-width: 0;
+    margin-bottom: 22px;
+}
+
+#postPage #postForm label {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--post-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#postPage .required {
+    color: var(--post-danger);
+}
+
+#postPage #postForm input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+#postPage #postForm select,
+#postPage #postForm textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+
+    padding: 13px 15px;
+
+    background: var(--post-white);
+    border: 1px solid var(--post-border);
+    border-radius: 9px;
+
+    color: var(--post-text);
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+#postPage #postForm input:focus,
+#postPage #postForm select:focus,
+#postPage #postForm textarea:focus {
+    border-color: var(--post-primary);
+    box-shadow: 0 0 0 3px rgba(40, 91, 234, 0.1);
+}
+
+#postPage #postForm input::placeholder,
+#postPage #postForm textarea::placeholder {
+    color: #94a3b8;
+}
+
+#postPage #postForm textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+#postPage .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+#postPage .form-hint,
+#postPage .helper-text {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--post-muted);
+}
+
+
+/* ==========================================
+   6. HIỂN THỊ LỖI NHẬP LIỆU
+   ========================================== */
+
+#postPage #postForm .is-invalid {
+    border-color: var(--post-danger) !important;
+}
+
+#postPage #postForm .is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+#postPage .field-error,
+#postPage .error-message {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--post-danger);
+}
+
+#postPage .field-error:empty,
+#postPage .error-message:empty {
+    display: none;
+}
+
+
+/* ==========================================
+   7. KHU VỰC TẢI HÌNH ẢNH
+   ========================================== */
+
+#postPage #uploadZone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 180px;
+    padding: 26px;
+
+    background: #f8faff;
+    border: 2px dashed #b8c8e2;
+    border-radius: 12px;
+
+    text-align: center;
+    cursor: pointer;
+
+    transition: background 0.2s,
+                border-color 0.2s;
+}
+
+#postPage #uploadZone:hover,
+#postPage #uploadZone.dragging {
+    background: #edf3ff;
+    border-color: var(--post-primary);
+}
+
+#postPage #uploadZone:focus-visible {
+    outline: 3px solid rgba(40, 91, 234, 0.3);
+    outline-offset: 3px;
+}
+
+#postPage #uploadZone svg {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 12px;
+    color: var(--post-primary);
+}
+
+#postPage #uploadZone p {
+    margin: 5px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--post-muted);
+}
+
+#postPage #uploadZone strong {
+    color: var(--post-primary);
+    font-weight: 600;
+}
+
+#postPage #postForm input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+#postPage #imageCount {
+    display: block;
+    margin-top: 10px;
+    color: var(--post-muted);
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   8. XEM TRƯỚC HÌNH ẢNH
+   ========================================== */
+
+#postPage #imagePreview {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+#postPage #imagePreview:empty {
+    display: none;
+}
+
+#postPage .preview-item {
+    position: relative;
+    aspect-ratio: 1 / 1;
+
+    overflow: hidden;
+
+    background: #f1f5f9;
+    border: 1px solid var(--post-border);
+    border-radius: 10px;
+}
+
+#postPage .preview-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#postPage .remove-image {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    background: rgba(15, 23, 42, 0.75);
+    border: none;
+    border-radius: 50%;
+
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#postPage .remove-image:hover {
+    background: var(--post-danger);
+}
+
+
+/* ==========================================
+   9. THÔNG BÁO HỆ THỐNG
+   ========================================== */
+
+#postPage #postSystemMessage,
+#postPage #alertMessage,
+#postPage .post-alert {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#postPage #postSystemMessage:empty,
+#postPage #alertMessage:empty {
+    display: none;
+}
+
+#postPage #postSystemMessage.error,
+#postPage #alertMessage.error,
+#postPage .post-alert.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+#postPage #postSystemMessage.success,
+#postPage #alertMessage.success,
+#postPage .post-alert.success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+}
+
+
+/* ==========================================
+   10. TRẠNG THÁI ĐANG TẢI
+   ========================================== */
+
+#postPage #postLoadingState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    min-height: 220px;
+    padding: 30px;
+
+    background: var(--post-white);
+    border: 1px solid var(--post-border);
+    border-radius: 12px;
+
+    font-size: 14px;
+    color: var(--post-muted);
+}
+
+#postPage #postLoadingState::before {
+    content: "";
+
+    width: 32px;
+    height: 32px;
+
+    border: 3px solid #dbe5ff;
+    border-top-color: var(--post-primary);
+    border-radius: 50%;
+
+    animation: postSpin 0.8s linear infinite;
+}
+
+@keyframes postSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==========================================
+   11. LƯU Ý TRƯỚC KHI ĐĂNG TIN
+   ========================================== */
+
+#postPage .post-note,
+#postPage .notice-box {
+    padding: 16px;
+    margin: 20px 0;
+
+    background: #eff6ff;
+    border: 1px solid #cfe0ff;
+    border-radius: 10px;
+
+    color: #31548c;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+#postPage .post-note svg,
+#postPage .notice-box svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   12. CÁC NÚT THAO TÁC
+   ========================================== */
+
+#postPage .form-actions,
+#postPage .post-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    margin-top: 26px;
+    padding-top: 22px;
+
+    border-top: 1px solid #e7ecf3;
+}
+
+#postPage #submitButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 46px;
+    padding: 13px 30px;
+
+    background: var(--post-primary);
+    border: none;
+    border-radius: 9px;
+
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#postPage #submitButton:hover {
+    background: var(--post-primary-hover);
+}
+
+#postPage #submitButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#postPage .cancel-button,
+#postPage .btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 46px;
+    padding: 12px 24px;
+
+    background: white;
+    border: 1px solid var(--post-border);
+    border-radius: 9px;
+
+    color: var(--post-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#postPage .cancel-button:hover,
+#postPage .btn-cancel:hover {
+    background: #f1f5f9;
+    color: var(--post-text);
+}
+
+
+/* ==========================================
+   13. HỘP THOẠI ĐĂNG TIN THÀNH CÔNG
+   ========================================== */
+
+#postPage #successDialog {
+    width: min(440px, 90vw);
+    max-height: 90vh;
+    padding: 32px;
+    margin: auto;
+
+    overflow: auto;
+
+    background: white;
+    border: none;
+    border-radius: 18px;
+
+    color: var(--post-text);
+    text-align: center;
+
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+}
+
+#postPage #successDialog::backdrop {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+#postPage #successDialog .success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+
+    background: #dcfce7;
+    border-radius: 50%;
+    color: var(--post-success);
+}
+
+#postPage #successDialog .success-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+#postPage #successDialog h2 {
+    margin: 0 0 12px;
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--post-text);
+}
+
+#postPage #successDialog p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--post-muted);
+}
+
+#postPage #successDialog button,
+#postPage #successDialog a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    padding: 12px 22px;
+    margin: 6px 3px;
+
+    background: var(--post-primary);
+    border: none;
+    border-radius: 9px;
+
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+#postPage #successDialog button:hover,
+#postPage #successDialog a:hover {
+    background: var(--post-primary-hover);
+}
+
+
+/* ==========================================
+   14. RESPONSIVE - MÁY TÍNH BẢNG
+   ========================================== */
+
+@media (max-width: 1024px) {
+
+    #postPage .post-card {
+        padding: 22px;
+    }
+
+    #postPage #imagePreview {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+}
+
+
+/* ==========================================
+   15. RESPONSIVE - ĐIỆN THOẠI
+   ========================================== */
+
+@media (max-width: 768px) {
+
+    #postPage .post-header h1 {
+        font-size: 23px;
+    }
+
+    #postPage .post-card {
+        padding: 18px;
+    }
+
+    #postPage .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    #postPage #imagePreview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    #postPage .post-header h1 {
+        font-size: 21px;
+    }
+
+    #postPage .post-type-selector,
+    #postPage .post-type-options {
+        grid-template-columns: 1fr;
+    }
+
+    #postPage #imagePreview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #postPage .form-actions,
+    #postPage .post-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    #postPage #submitButton,
+    #postPage .cancel-button,
+    #postPage .btn-cancel {
+        width: 100%;
+    }
+
+    #postPage #successDialog {
+        padding: 24px;
+    }
+
+}
+
+
+/* ==========================================
+   16. HỖ TRỢ GIẢM HIỆU ỨNG CHUYỂN ĐỘNG
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #postPage *,
+    #postPage *::before,
+    #postPage *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+
+/* ==========================================
+   17. ĐỒNG BỘ GIAO DIỆN VỚI POST.HTML
+   ========================================== */
+
+#postPage {
+    width: 100%;
+    max-width: 1100px;
+    min-width: 0;
+    margin: 0 auto;
+}
+
+
+/* Tiêu đề trang đăng tin */
+
+#postPage .post-heading {
+    margin-bottom: 24px;
+}
+
+#postPage .post-heading h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--post-text);
+}
+
+#postPage .post-heading p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--post-muted);
+}
+
+
+/* Khung biểu mẫu */
+
+#postPage #postForm {
+    padding: 28px;
+    border: 1px solid var(--post-border);
+    border-radius: 14px;
+    background: var(--post-white);
+}
+
+
+/* Dấu sao bắt buộc */
+
+#postPage .required-mark {
+    color: var(--post-danger);
+}
+
+
+/* Nhãn không bắt buộc */
+
+#postPage .optional-label {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--post-muted);
+}
+
+
+/* ==========================================
+   18. GIAO DIỆN NGÀY VÀ GIỜ
+   ========================================== */
+
+#postPage .datetime-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+#postPage .datetime-field {
+    min-width: 0;
+}
+
+#postPage .datetime-field input {
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ==========================================
+   19. ĐẾM KÝ TỰ VÀ SỐ LƯỢNG HÌNH ẢNH
+   ========================================== */
+
+#postPage .description-footer,
+#postPage .upload-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+#postPage .character-count {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--post-muted);
+    white-space: nowrap;
+}
+
+#postPage #imageCount {
+    margin-top: 0;
+}
+
+#postPage #uploadZone span {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--post-muted);
+}
+
+
+/* ==========================================
+   20. LƯU Ý KHI ĐĂNG TIN
+   ========================================== */
+
+#postPage .found-notice,
+#postPage .moderation-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 16px;
+    margin-top: 16px;
+
+    background: #eff6ff;
+    border: 1px solid #cfe0ff;
+    border-radius: 10px;
+
+    color: #31548c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#postPage .found-notice p,
+#postPage .moderation-notice p {
+    margin: 0;
+}
+
+#postPage .moderation-notice strong {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+#postPage .found-notice svg,
+#postPage .moderation-notice svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: var(--post-primary);
+}
+
+
+/* ==========================================
+   21. NÚT HỦY ĐĂNG TIN
+   ========================================== */
+
+#postPage .cancel-post-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 46px;
+    padding: 12px 24px;
+
+    background: var(--post-white);
+    border: 1px solid var(--post-border);
+    border-radius: 9px;
+
+    color: var(--post-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: background 0.2s,
+                color 0.2s;
+}
+
+#postPage .cancel-post-button:hover {
+    background: #f1f5f9;
+    color: var(--post-text);
+}
+
+#postPage #submitButton svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   22. HỘP THOẠI THÀNH CÔNG
+   ========================================== */
+
+#postPage .success-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+#postPage #successDialog .success-actions a {
+    margin: 0;
+}
+
+#postPage #successDialog .cancel-post-button {
+    background: var(--post-white);
+    border: 1px solid var(--post-border);
+    color: var(--post-muted);
+}
+
+#postPage #successDialog .cancel-post-button:hover {
+    background: #f1f5f9;
+    color: var(--post-text);
+}
+
+
+/* ==========================================
+   23. KHẮC PHỤC TRÙNG HIỆU ỨNG ĐANG TẢI
+   ========================================== */
+
+#postPage #postLoadingState .spinner {
+    display: none;
+}
+
+
+/* ==========================================
+   24. RESPONSIVE BỔ SUNG
+   ========================================== */
+
+@media (max-width: 1024px) {
+
+    #postPage #postForm {
+        padding: 22px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    #postPage #postForm {
+        padding: 18px;
+    }
+
+    #postPage .post-heading h1 {
+        font-size: 23px;
+    }
+
+    #postPage .datetime-row {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    #postPage #postForm {
+        padding: 16px;
+    }
+
+    #postPage .post-heading h1 {
+        font-size: 21px;
+    }
+
+    #postPage .cancel-post-button {
+        width: 100%;
+    }
+
+    #postPage .success-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #postPage .success-actions a {
+        width: 100%;
+    }
+
+}
+
+
+

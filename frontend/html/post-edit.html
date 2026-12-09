@@ -1,0 +1,470 @@
+<section class="pe-page" id="postEditPage">
+
+
+    <!-- ==================================
+         1. BREADCRUMB
+    =================================== -->
+
+    <nav class="pe-breadcrumb"
+         aria-label="Điều hướng">
+
+        <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts"
+           id="peBack">
+
+            <i data-lucide="arrow-left"></i>
+
+            Tin của tôi
+
+        </a>
+
+        <i data-lucide="chevron-right"></i>
+
+        <span>Chỉnh sửa bài đăng</span>
+
+    </nav>
+
+
+    <!-- ==================================
+         2. TIÊU ĐỀ
+    =================================== -->
+
+    <header class="pe-heading">
+
+        <h1>Chỉnh sửa bài đăng</h1>
+
+        <p>
+
+            Cập nhật thông tin đồ vật để việc tìm kiếm và trao trả được thuận lợi hơn.
+
+        </p>
+
+    </header>
+
+
+    <!-- ==================================
+         3. THÔNG BÁO
+    =================================== -->
+
+    <div class="pe-message"
+         id="peMessage"
+         role="status"
+         aria-live="polite"
+         hidden>
+
+    </div>
+
+
+    <!-- ==================================
+         4. ĐANG TẢI
+    =================================== -->
+
+    <div class="pe-loading"
+         id="peLoading">
+
+        <div class="pe-spinner"></div>
+
+        <span>Đang tải thông tin bài đăng...</span>
+
+    </div>
+
+
+    <!-- ==================================
+         5. FORM CHỈNH SỬA
+    =================================== -->
+
+    <form class="pe-form"
+          id="peForm"
+          enctype="multipart/form-data"
+          hidden>
+
+
+        <!-- 5.1. Tiêu đề form -->
+
+        <div class="pe-section-heading">
+
+            <i data-lucide="file-pen-line"></i>
+
+            <h2>Thông tin bài đăng</h2>
+
+        </div>
+
+
+        <!-- 5.2. Trạng thái hiện tại -->
+
+        <div class="pe-current-status">
+
+            <strong>Trạng thái hiện tại</strong>
+
+            <span class="pe-status"
+                  id="peStatus">
+
+                —
+
+            </span>
+
+        </div>
+
+
+        <!-- 5.3. Lý do từ chối -->
+
+        <div class="pe-rejection"
+             id="peRejection"
+             hidden>
+
+            <i data-lucide="circle-alert"></i>
+
+            <div>
+
+                <strong>Lý do từ chối</strong>
+
+                <p id="peRejectionReason"></p>
+
+            </div>
+
+        </div>
+
+
+        <!-- 5.4. Loại tin -->
+
+        <div class="pe-field">
+
+            <label for="pePostType">
+
+                Loại tin
+
+            </label>
+
+            <div class="pe-input-wrapper">
+
+                <i data-lucide="lock-keyhole"></i>
+
+                <input type="text"
+                       id="pePostType"
+                       readonly>
+
+            </div>
+
+            <small>
+
+                Không thể thay đổi loại tin sau khi đăng.
+
+            </small>
+
+        </div>
+
+
+        <!-- 5.5. Tên đồ vật và loại đồ vật -->
+
+        <div class="pe-grid">
+
+            <div class="pe-field">
+
+                <label for="peTitle">
+
+                    Tên đồ vật
+
+                    <span class="pe-required">*</span>
+
+                </label>
+
+                <div class="pe-input-wrapper">
+
+                    <i data-lucide="package"></i>
+
+                    <input type="text"
+                           id="peTitle"
+                           name="title"
+                           placeholder="Nhập tên đồ vật"
+                           maxlength="200"
+                           required>
+
+                </div>
+
+            </div>
+
+            <div class="pe-field">
+
+                <label for="peCategory">
+
+                    Loại đồ vật
+
+                    <span class="pe-required">*</span>
+
+                </label>
+
+                <div class="pe-input-wrapper pe-select-wrapper">
+
+                    <i data-lucide="tag"></i>
+
+                    <select id="peCategory"
+                            name="category_id"
+                            required>
+
+                        <option value="">
+
+                            Chọn loại đồ vật
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- 5.6. Địa điểm -->
+
+        <div class="pe-field">
+
+            <label for="peLocation">
+
+                Địa điểm
+
+                <span class="pe-required">*</span>
+
+            </label>
+
+            <div class="pe-input-wrapper">
+
+                <i data-lucide="map-pin"></i>
+
+                <input type="text"
+                       id="peLocation"
+                       name="location"
+                       placeholder="Nhập địa điểm mất hoặc nhặt được"
+                       maxlength="255"
+                       required>
+
+            </div>
+
+        </div>
+
+
+        <!-- 5.7. Ngày và giờ -->
+
+        <div class="pe-grid">
+
+            <div class="pe-field">
+
+                <label for="peDate">
+
+                    Ngày
+
+                    <span class="pe-required">*</span>
+
+                </label>
+
+                <input type="date"
+                       id="peDate"
+                       name="event_date"
+                       required>
+
+            </div>
+
+            <div class="pe-field">
+
+                <label for="peTime">
+
+                    Thời gian
+
+                    <span class="pe-required">*</span>
+
+                </label>
+
+                <input type="time"
+                       id="peTime"
+                       name="event_time"
+                       required>
+
+            </div>
+
+        </div>
+
+
+        <!-- 5.8. Mô tả chi tiết -->
+
+        <div class="pe-field">
+
+            <label for="peDescription">
+
+                Mô tả chi tiết
+
+                <span class="pe-required">*</span>
+
+            </label>
+
+            <textarea id="peDescription"
+                      name="description"
+                      placeholder="Mô tả đặc điểm, màu sắc và thông tin liên quan đến đồ vật..."
+                      maxlength="3000"
+                      required></textarea>
+
+            <div class="pe-character-count"
+                 id="peDescriptionCount">
+
+                0 / 3000
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             6. HÌNH ẢNH
+        =================================== -->
+
+        <section class="pe-images-section">
+
+            <div class="pe-images-heading">
+
+                <h3>Hình ảnh minh họa</h3>
+
+                <span id="peImageCount">
+
+                    0 / 5 ảnh
+
+                </span>
+
+            </div>
+
+            <p class="pe-images-description">
+
+                Bạn có thể giữ lại hình ảnh cũ, xóa ảnh không phù hợp hoặc bổ sung hình ảnh mới.
+
+            </p>
+
+
+            <!-- Khu vực tải ảnh -->
+
+            <label class="pe-upload-zone"
+                   id="peUploadZone">
+
+                <i data-lucide="cloud-upload"></i>
+
+                <strong>
+
+                    Nhấn để chọn ảnh hoặc kéo thả ảnh vào đây
+
+                </strong>
+
+                <span>
+
+                    JPG, PNG, WEBP — Tối đa 5 ảnh, 5MB mỗi ảnh
+
+                </span>
+
+                <input type="file"
+                       id="peImages"
+                       name="images[]"
+                       accept="image/jpeg,image/png,image/webp"
+                       aria-label="Chọn hình ảnh mới"
+                       multiple>
+
+            </label>
+
+
+            <!-- Danh sách ảnh -->
+
+            <div class="pe-preview"
+                 id="pePreview">
+
+            </div>
+
+        </section>
+
+
+        <!-- ==================================
+             7. LƯU Ý KIỂM DUYỆT
+        =================================== -->
+
+        <div class="pe-notice">
+
+            <i data-lucide="shield-check"></i>
+
+            <div>
+
+                <strong>
+
+                    Lưu ý khi chỉnh sửa bài đăng
+
+                </strong>
+
+                <p>
+
+                    Khi thay đổi thông tin hoặc hình ảnh, bài đăng sẽ được chuyển về trạng thái Chờ duyệt để quản trị viên kiểm tra lại trước khi hiển thị công khai.
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==================================
+             8. NÚT CHỨC NĂNG
+        =================================== -->
+
+        <div class="pe-actions">
+
+            <button type="button"
+                    class="pe-button pe-button-secondary"
+                    id="peCancel">
+
+                Hủy
+
+            </button>
+
+            <button type="submit"
+                    class="pe-button pe-button-primary"
+                    id="peSubmit">
+
+                Lưu thay đổi
+
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <!-- ==================================
+         9. THÔNG BÁO THÀNH CÔNG
+    =================================== -->
+
+    <dialog class="pe-success-dialog"
+            id="peSuccessDialog"
+            aria-labelledby="peSuccessTitle">
+
+        <div class="pe-success-icon">
+
+            <i data-lucide="circle-check"></i>
+
+        </div>
+
+        <h2 id="peSuccessTitle">
+
+            Hoàn tất chỉnh sửa
+
+        </h2>
+
+        <p id="peSuccessMessage">
+
+            Lưu thay đổi thành công.
+
+        </p>
+
+        <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts"
+           class="pe-button pe-button-primary">
+
+            <i data-lucide="arrow-left"></i>
+
+            Về Tin của tôi
+
+        </a>
+
+    </dialog>
+
+</section>

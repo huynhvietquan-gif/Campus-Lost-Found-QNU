@@ -1,0 +1,699 @@
+/* =========================================
+   1. CẤU HÌNH CHUNG
+========================================= */
+
+.rc-page {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 24px;
+    color: #17243b;
+}
+
+.rc-page * {
+    box-sizing: border-box;
+}
+
+.rc-page [hidden] {
+    display: none !important;
+}
+
+.rc-page button,
+.rc-page input,
+.rc-page textarea {
+    font-family: inherit;
+}
+
+
+/* =========================================
+   2. ĐIỀU HƯỚNG
+========================================= */
+
+.rc-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.rc-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    text-decoration: none;
+}
+
+.rc-breadcrumb a:hover {
+    color: #2563eb;
+}
+
+.rc-breadcrumb svg {
+    width: 18px;
+    height: 18px;
+}
+
+
+/* =========================================
+   3. TIÊU ĐỀ
+========================================= */
+
+.rc-heading {
+    margin-bottom: 24px;
+}
+
+.rc-heading h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.rc-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   4. BỐ CỤC HAI CỘT
+========================================= */
+
+.rc-layout {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.8fr)
+        minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.rc-card {
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.rc-card h2 {
+    margin: 0 0 20px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   5. THÔNG TIN NGƯỜI YÊU CẦU
+========================================= */
+
+.rc-user-information {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.rc-full-width {
+    grid-column: 1 / -1;
+}
+
+.rc-field {
+    min-width: 0;
+    margin-bottom: 20px;
+}
+
+.rc-user-information .rc-field {
+    margin-bottom: 0;
+}
+
+.rc-field > label,
+.rc-field-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rc-required {
+    color: #dc2626;
+}
+
+.rc-field input,
+.rc-field textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dbe3ed;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #17243b;
+    font-size: 14px;
+    outline: none;
+}
+
+.rc-field input {
+    min-height: 44px;
+}
+
+.rc-field input[readonly] {
+    background: #f8fafc;
+    color: #64748b;
+    cursor: default;
+}
+
+.rc-field textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.rc-field textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.rc-field textarea::placeholder {
+    color: #94a3b8;
+}
+
+.rc-field small {
+    display: block;
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   6. KHU VỰC TẢI BẰNG CHỨNG
+========================================= */
+
+.rc-upload-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 160px;
+    padding: 24px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.rc-upload-zone:hover,
+.rc-upload-zone.dragging {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.rc-upload-zone:focus-within {
+    outline: 2px solid #2563eb;
+}
+
+.rc-upload-zone svg {
+    width: 32px;
+    height: 32px;
+    color: #64748b;
+}
+
+.rc-upload-zone strong {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rc-upload-zone span {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.rc-page .rc-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+
+/* =========================================
+   7. XEM TRƯỚC HÌNH ẢNH
+========================================= */
+
+.rc-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.rc-preview-item {
+    position: relative;
+    width: 88px;
+    height: 88px;
+}
+
+.rc-preview-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.rc-remove-image {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.rc-image-count {
+    margin-top: 10px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   8. LƯU Ý BẢO MẬT
+========================================= */
+
+.rc-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    margin-top: 16px;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.rc-notice svg {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+}
+
+
+/* =========================================
+   9. THÔNG TIN ĐỒ VẬT
+========================================= */
+
+.rc-item-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f1f5f9;
+}
+
+.rc-item-image > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.rc-item-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.rc-item-placeholder svg {
+    width: 38px;
+    height: 38px;
+}
+
+.rc-item-title {
+    margin: 18px 0 12px;
+    font-size: 19px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.rc-item-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.rc-item-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.rc-item-status.finding-owner {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.rc-item-status.searching {
+    color: #c2410c;
+    background: #fff7ed;
+}
+
+.rc-item-information {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.rc-item-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.rc-item-row svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: #64748b;
+}
+
+
+/* =========================================
+   10. NÚT HỦY VÀ GỬI YÊU CẦU
+========================================= */
+
+.rc-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 22px;
+    margin-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.rc-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 24px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.rc-button-primary {
+    background: var(--primary, #2563eb);
+    color: #ffffff;
+}
+
+.rc-button-primary:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+.rc-button-secondary {
+    border-color: #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+.rc-button-secondary:hover {
+    background: #f8fafc;
+}
+
+.rc-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   11. THÔNG BÁO
+========================================= */
+
+.rc-message {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background: #ecfdf5;
+    color: #15803d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.rc-message.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+
+/* =========================================
+   12. ĐANG TẢI
+========================================= */
+
+.rc-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 50px 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.rc-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #dbeafe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: rcSpin 0.8s linear infinite;
+}
+
+@keyframes rcSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================
+   13. HỘP THOẠI THÀNH CÔNG
+========================================= */
+
+.rc-success-dialog {
+    width: min(460px, calc(100% - 32px));
+    max-width: 460px;
+    padding: 30px;
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #17243b;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(15, 23, 42, 0.18);
+}
+
+.rc-success-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.rc-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.rc-success-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+.rc-success-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.rc-success-dialog p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.rc-dialog-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+
+/* =========================================
+   14. RESPONSIVE
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .rc-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .rc-item-card {
+        grid-row: 1;
+    }
+
+    .rc-item-image {
+        max-width: 420px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .rc-card {
+        padding: 16px;
+    }
+
+    .rc-heading h1 {
+        font-size: 23px;
+    }
+
+    .rc-user-information {
+        grid-template-columns: 1fr;
+    }
+
+    .rc-actions {
+        flex-direction: column-reverse;
+    }
+
+    .rc-actions .rc-button {
+        width: 100%;
+    }
+
+    .rc-success-dialog {
+        padding: 22px;
+    }
+
+}
+/* ==========================================
+   HIỂN THỊ TỆP PDF TRONG DANH SÁCH BẰNG CHỨNG
+========================================== */
+
+.rc-page .rc-pdf-preview {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    width: 100%;
+
+    height: 100%;
+
+    min-height: 90px;
+
+    padding: 12px;
+
+    box-sizing: border-box;
+
+    background: #eff6ff;
+
+    border-radius: 8px;
+
+    color: #2563eb;
+
+    overflow: hidden;
+
+}
+
+.rc-page .rc-pdf-preview svg {
+
+    width: 32px;
+
+    height: 32px;
+
+    flex-shrink: 0;
+
+}
+
+.rc-page .rc-pdf-preview span {
+
+    max-width: 100%;
+
+    font-size: 12px;
+
+    text-align: center;
+
+    overflow-wrap: anywhere;
+
+}

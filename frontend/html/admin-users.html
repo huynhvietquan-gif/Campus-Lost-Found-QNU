@@ -1,0 +1,540 @@
+<section class="au-page" id="adminUsersPage">
+
+    <!-- ======================================
+         1. TIÊU ĐỀ TRANG
+    ======================================= -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <h1>Quản lý người dùng</h1>
+
+            <p>
+                Quản lý tài khoản, theo dõi trạng thái
+                và đảm bảo an toàn cho hệ thống.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- THÔNG BÁO -->
+
+    <div class="au-message"
+         id="auMessage"
+         role="alert"
+         hidden></div>
+
+    <!-- ======================================
+         2. THỐNG KÊ TÀI KHOẢN
+    ======================================= -->
+
+    <div class="au-statistics">
+
+        <!-- Tổng tài khoản -->
+
+        <button type="button"
+                class="au-stat-card"
+                data-user-filter="all">
+
+            <div class="au-stat-icon au-icon-blue">
+
+                <i data-lucide="users"></i>
+
+            </div>
+
+            <div>
+
+                <span class="au-stat-label">
+
+                    Tổng tài khoản
+
+                </span>
+
+                <strong class="au-stat-value"
+                        id="auTotal">0</strong>
+
+            </div>
+
+        </button>
+
+        <!-- Tài khoản hoạt động -->
+
+        <button type="button"
+                class="au-stat-card"
+                data-user-filter="active">
+
+            <div class="au-stat-icon au-icon-green">
+
+                <i data-lucide="user-check"></i>
+
+            </div>
+
+            <div>
+
+                <span class="au-stat-label">
+
+                    Hoạt động
+
+                </span>
+
+                <strong class="au-stat-value"
+                        id="auActive">0</strong>
+
+            </div>
+
+        </button>
+
+        <!-- Tài khoản bị khóa -->
+
+        <button type="button"
+                class="au-stat-card"
+                data-user-filter="locked">
+
+            <div class="au-stat-icon au-icon-gray">
+
+                <i data-lucide="user-lock"></i>
+
+            </div>
+
+            <div>
+
+                <span class="au-stat-label">
+
+                    Bị khóa
+
+                </span>
+
+                <strong class="au-stat-value"
+                        id="auLocked">0</strong>
+
+            </div>
+
+        </button>
+
+    </div>
+
+    <!-- ======================================
+         3. DANH SÁCH TÀI KHOẢN
+    ======================================= -->
+
+    <div class="au-card">
+
+        <div class="au-card-header">
+
+            <h2>
+
+                Danh sách tài khoản
+
+                <span class="au-list-count">
+
+                    - <span id="auListCount">0</span>
+
+                </span>
+
+            </h2>
+
+            <button type="button"
+                    class="admin-button"
+                    id="auExport">
+
+                <i data-lucide="download"></i>
+
+                Xuất danh sách
+
+            </button>
+
+        </div>
+
+        <!-- Tìm kiếm và bộ lọc -->
+
+        <form class="au-filter-form"
+              id="auFilterForm">
+
+            <div class="au-search">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="auKeyword"
+                       maxlength="200"
+                       aria-label="Tìm kiếm tài khoản"
+                       placeholder="Tìm theo họ tên, MSSV hoặc email...">
+
+            </div>
+
+            <select id="auStatus"
+                    aria-label="Trạng thái">
+
+                <option value="all">
+
+                    Trạng thái: Tất cả
+
+                </option>
+
+                <option value="active">
+
+                    Hoạt động
+
+                </option>
+
+                <option value="locked">
+
+                    Bị khóa
+
+                </option>
+
+                <option value="deleted">
+
+                    Đã xóa
+
+                </option>
+
+            </select>
+
+            <select id="auRole"
+                    aria-label="Vai trò">
+
+                <option value="all">
+
+                    Vai trò: Tất cả
+
+                </option>
+
+                <option value="user">
+
+                    User
+
+                </option>
+
+                <option value="admin">
+
+                    Admin
+
+                </option>
+
+            </select>
+
+            <button type="submit"
+                    class="admin-button admin-button-primary">
+
+                Tìm kiếm
+
+            </button>
+
+            <button type="button"
+                    class="admin-button"
+                    id="auReset">
+
+                Xóa bộ lọc
+
+            </button>
+
+        </form>
+
+        <!-- Trạng thái tải dữ liệu -->
+
+        <div class="admin-loading"
+             id="auLoading"
+             hidden>
+
+            <span class="admin-spinner"></span>
+
+            Đang tải danh sách...
+
+        </div>
+
+        <!-- Bảng danh sách -->
+
+        <div class="au-table-wrapper">
+
+            <table class="au-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>STT</th>
+
+                        <th>Họ và tên</th>
+
+                        <th>MSSV</th>
+
+                        <th>Email</th>
+
+                        <th>Số điện thoại</th>
+
+                        <th>Vai trò</th>
+
+                        <th>Trạng thái</th>
+
+                        <th>Thao tác</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="auTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Không tìm thấy tài khoản -->
+
+        <div class="au-empty"
+             id="auEmpty"
+             hidden>
+
+            <i data-lucide="users"></i>
+
+            <p>
+
+                Không tìm thấy tài khoản phù hợp.
+
+            </p>
+
+        </div>
+
+        <!-- Phân trang -->
+
+        <div class="au-table-footer">
+
+            <span id="auResultCount">
+
+                Hiển thị 0 / 0 tài khoản
+
+            </span>
+
+            <div class="au-pagination"
+                 id="auPagination"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Ghi chú quản trị -->
+
+    <div class="au-info">
+
+        <i data-lucide="shield-check"></i>
+
+        <span>
+
+            Tài khoản bị khóa không được đăng nhập.
+            Mọi thao tác khóa, mở khóa và xóa tài khoản
+            đều được lưu vào nhật ký quản trị.
+
+        </span>
+
+    </div>
+
+    <!-- ======================================
+         4. HỘP THOẠI CHI TIẾT TÀI KHOẢN
+    ======================================= -->
+
+    <dialog class="au-dialog"
+            id="auDetailDialog">
+
+        <header class="au-dialog-header">
+
+            <h2>Chi tiết tài khoản</h2>
+
+            <button type="button"
+                    class="admin-icon-button"
+                    id="auCloseDetail"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </header>
+
+        <div class="au-dialog-body">
+
+            <!-- Ảnh đại diện và họ tên -->
+
+            <div class="au-profile">
+
+                <div id="auDetailAvatar"></div>
+
+                <div>
+
+                    <h3 id="auDetailName"></h3>
+
+                    <p id="auDetailEmail"></p>
+
+                </div>
+
+            </div>
+
+            <!-- Thông tin cá nhân -->
+
+            <div class="au-detail-grid">
+
+                <div class="au-detail-field">
+
+                    <label>Mã số sinh viên</label>
+
+                    <span id="auDetailStudent"></span>
+
+                </div>
+
+                <div class="au-detail-field">
+
+                    <label>Số điện thoại</label>
+
+                    <span id="auDetailPhone"></span>
+
+                </div>
+
+                <div class="au-detail-field">
+
+                    <label>Vai trò</label>
+
+                    <div id="auDetailRole"></div>
+
+                </div>
+
+                <div class="au-detail-field">
+
+                    <label>Trạng thái</label>
+
+                    <div id="auDetailStatus"></div>
+
+                </div>
+
+                <div class="au-detail-field">
+
+                    <label>Ngày đăng ký</label>
+
+                    <span id="auDetailCreated"></span>
+
+                </div>
+
+                <div class="au-detail-field">
+
+                    <label>Đăng nhập gần nhất</label>
+
+                    <span id="auDetailLastLogin"></span>
+
+                </div>
+
+            </div>
+
+            <!-- Thống kê hoạt động -->
+
+            <div class="au-personal-stats">
+
+                <div class="au-personal-card">
+
+                    <span>Tin đã đăng</span>
+
+                    <strong id="auDetailPosts">0</strong>
+
+                </div>
+
+                <div class="au-personal-card">
+
+                    <span>Yêu cầu đã gửi</span>
+
+                    <strong id="auDetailRequests">0</strong>
+
+                </div>
+
+            </div>
+
+            <!-- ==================================
+                 5. THAO TÁC QUẢN TRỊ
+            =================================== -->
+
+            <div class="au-management"
+                 id="auManagement">
+
+                <h3>Quản lý tài khoản</h3>
+
+                <div class="au-message au-error"
+                     id="auDetailError"
+                     role="alert"
+                     hidden></div>
+
+                <label for="auReason">
+
+                    Lý do thực hiện thao tác *
+
+                </label>
+
+                <textarea id="auReason"
+                          maxlength="1000"
+                          placeholder="Nhập lý do khóa, mở khóa hoặc xóa tài khoản..."></textarea>
+
+                <div class="au-management-buttons">
+
+                    <!-- Khóa tài khoản -->
+
+                    <button type="button"
+                            class="admin-button au-button-danger"
+                            id="auLock">
+
+                        <i data-lucide="lock"></i>
+
+                        Khóa tài khoản
+
+                    </button>
+
+                    <!-- Mở khóa tài khoản -->
+
+                    <button type="button"
+                            class="admin-button au-button-success"
+                            id="auUnlock"
+                            hidden>
+
+                        <i data-lucide="unlock"></i>
+
+                        Mở khóa tài khoản
+
+                    </button>
+
+                    <!-- Xóa tài khoản -->
+
+                    <button type="button"
+                            class="admin-button au-button-danger"
+                            id="auDelete">
+
+                        <i data-lucide="trash-2"></i>
+
+                        Xóa tài khoản
+
+                    </button>
+
+                </div>
+
+                <div class="au-info">
+
+                    <i data-lucide="info"></i>
+
+                    <span>
+
+                        Cần khóa tài khoản và giải quyết
+                        các yêu cầu nhận đồ còn tồn tại
+                        trước khi xóa tài khoản.
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- Thông báo tài khoản được bảo vệ -->
+
+            <div class="au-info"
+                 id="auProtectedNotice"
+                 hidden></div>
+
+        </div>
+
+    </dialog>
+
+</section>

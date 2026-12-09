@@ -1,0 +1,702 @@
+/* ==========================================
+   1. CẤU HÌNH CHUNG
+========================================== */
+
+.ho-page {
+    width: 100%;
+    min-width: 0;
+    padding-bottom: 30px;
+    color: #17243b;
+}
+
+.ho-page * {
+    box-sizing: border-box;
+}
+
+.ho-page [hidden] {
+    display: none !important;
+}
+
+.ho-page button {
+    font-family: inherit;
+}
+
+.ho-page button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   2. ĐIỀU HƯỚNG
+========================================== */
+
+.ho-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.ho-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.ho-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.ho-breadcrumb svg {
+    width: 16px;
+    height: 16px;
+}
+
+
+/* ==========================================
+   3. TIÊU ĐỀ
+========================================== */
+
+.ho-heading {
+    margin-bottom: 24px;
+}
+
+.ho-heading h1 {
+    margin: 0 0 10px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.ho-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   4. KHUNG NỘI DUNG
+========================================== */
+
+.ho-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.ho-card {
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.ho-card h2 {
+    margin: 0 0 20px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   5. THÔNG TIN ĐỒ VẬT
+========================================== */
+
+.ho-post {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.ho-post-image {
+    position: relative;
+    flex-shrink: 0;
+    width: 190px;
+    height: 145px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f1f5f9;
+}
+
+.ho-post-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ho-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #94a3b8;
+}
+
+.ho-image-placeholder svg {
+    width: 45px;
+    height: 45px;
+}
+
+.ho-post-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.ho-post-information h3 {
+    margin: 0 0 12px;
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.ho-post-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.ho-post-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.ho-post-meta > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.ho-post-meta svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+}
+
+
+/* ==========================================
+   6. TRẠNG THÁI
+========================================== */
+
+.ho-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ho-status.status-confirmed,
+.ho-status.status-finding_owner {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.ho-status.status-processing,
+.ho-status.status-pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.ho-status.status-searching {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.ho-status.status-completed,
+.ho-status.status-returned {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.ho-status.status-cancelled {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.ho-status.status-rejected {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.ho-status.status-disputed {
+    background: #f3e8ff;
+    color: #7e22ce;
+}
+
+
+/* ==========================================
+   7. THÔNG BÁO XÁC MINH
+========================================== */
+
+.ho-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 22px;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.ho-notice-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #dbeafe;
+}
+
+.ho-notice-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+.ho-notice h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.ho-notice p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.ho-notice.completed {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.ho-notice.completed .ho-notice-icon {
+    background: #dcfce7;
+}
+
+.ho-completed-date {
+    margin-top: 10px !important;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   8. THÔNG TIN TRAO TRẢ
+========================================== */
+
+.ho-partner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ho-partner-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.ho-partner-avatar svg {
+    width: 25px;
+    height: 25px;
+}
+
+.ho-partner label {
+    display: block;
+    margin-bottom: 6px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ho-partner strong {
+    font-size: 16px;
+}
+
+
+/* ==========================================
+   9. LƯU Ý QUYỀN RIÊNG TƯ
+========================================== */
+
+.ho-privacy {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+    margin-top: 20px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #64748b;
+}
+
+.ho-privacy svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: #2563eb;
+}
+
+.ho-privacy p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* ==========================================
+   10. TRẠNG THÁI ĐỒNG Ý
+========================================== */
+
+.ho-state-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.ho-state-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.ho-state-row > span:first-child {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ho-state {
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+.ho-state.done {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+
+/* ==========================================
+   11. THÔNG TIN LIÊN HỆ
+========================================== */
+
+.ho-contact-information {
+    padding: 18px;
+    margin-top: 20px;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    background: #f8fbff;
+}
+
+.ho-contact-information h3 {
+    margin: 0 0 16px;
+    font-size: 15px;
+    color: #1d4ed8;
+}
+
+.ho-contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.ho-contact-row svg {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    color: #2563eb;
+}
+
+.ho-contact-row label {
+    display: block;
+    margin-bottom: 5px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ho-contact-row strong {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   12. NÚT BẤM
+========================================== */
+
+.ho-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ho-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 45px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.ho-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.ho-button-primary {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.ho-button-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.ho-button-secondary {
+    border-color: #dbe3ed;
+    background: #ffffff;
+    color: #475569;
+}
+
+.ho-button-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.ho-button-success {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.ho-button-success:hover:not(:disabled) {
+    background: #15803d;
+}
+
+.ho-actions .ho-button {
+    flex: 1;
+}
+
+.ho-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ho-detail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ho-detail-link:hover {
+    text-decoration: underline;
+}
+
+.ho-detail-link svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* ==========================================
+   13. THÔNG BÁO HỆ THỐNG
+========================================== */
+
+.ho-message {
+    padding: 15px 18px;
+    margin-bottom: 22px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.ho-message.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+
+/* ==========================================
+   14. ĐANG TẢI
+========================================== */
+
+.ho-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 15px;
+    padding: 40px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.ho-spinner {
+    width: 35px;
+    height: 35px;
+    border: 3px solid #dbeafe;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: hoSpin 0.8s linear infinite;
+}
+
+@keyframes hoSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==========================================
+   15. HỘP THOẠI
+========================================== */
+
+.ho-dialog {
+    width: min(480px, calc(100% - 32px));
+    padding: 28px;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #17243b;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.18);
+}
+
+.ho-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.ho-dialog h2 {
+    margin: 0 0 15px;
+    font-size: 22px;
+}
+
+.ho-dialog p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.ho-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 22px;
+    margin-top: 22px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.ho-dialog-error {
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   16. RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .ho-heading h1 {
+        font-size: 23px;
+    }
+
+    .ho-card {
+        padding: 18px;
+    }
+
+    .ho-post {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .ho-post-image {
+        width: 100%;
+        height: 190px;
+    }
+
+    .ho-post-information {
+        width: 100%;
+    }
+
+    .ho-actions,
+    .ho-dialog-actions {
+        flex-direction: column;
+    }
+
+    .ho-button {
+        width: 100%;
+    }
+
+    .ho-state-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .ho-notice {
+        padding: 16px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ho-spinner {
+        animation: none;
+    }
+
+}

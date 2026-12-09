@@ -1,0 +1,577 @@
+<section class="ap-page" id="adminPostsPage">
+
+    <!-- ======================================
+         1. TIÊU ĐỀ TRANG
+    ======================================= -->
+
+    <div class="admin-page-heading">
+
+        <div>
+
+            <h1>Quản lý & Kiểm duyệt tin đăng</h1>
+
+            <p>
+                Kiểm tra nội dung, bảo vệ thông tin
+                cá nhân và duyệt đúng loại tin.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="admin-button"
+                id="apExport">
+
+            Xuất dữ liệu
+
+        </button>
+
+    </div>
+
+    <!-- THÔNG BÁO -->
+
+    <div id="apMessage"
+         class="ap-message"
+         role="alert"
+         hidden></div>
+
+    <!-- ======================================
+         2. THỐNG KÊ NHANH
+    ======================================= -->
+
+    <div class="ap-summary">
+
+        <button type="button"
+                class="admin-status status-info active"
+                data-post-filter="all">
+
+            Tất cả · <span id="apTotal">0</span>
+
+        </button>
+
+        <button type="button"
+                class="admin-status status-warning"
+                data-post-filter="pending">
+
+            Chờ duyệt · <span id="apPending">0</span>
+
+        </button>
+
+        <button type="button"
+                class="admin-status status-info"
+                data-post-filter="approved">
+
+            Đã duyệt · <span id="apApproved">0</span>
+
+        </button>
+
+        <button type="button"
+                class="admin-status status-success"
+                data-post-filter="returned">
+
+            Đã trả lại · <span id="apReturned">0</span>
+
+        </button>
+
+        <button type="button"
+                class="admin-status status-neutral"
+                data-post-filter="rejected">
+
+            Bị từ chối · <span id="apRejected">0</span>
+
+        </button>
+
+    </div>
+
+    <!-- ======================================
+         3. TÌM KIẾM VÀ BỘ LỌC
+    ======================================= -->
+
+    <form class="ap-filter-form" id="apFilterForm">
+
+        <div class="ap-search-row">
+
+            <div class="ap-search">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="apKeyword"
+                       maxlength="200"
+                       aria-label="Tìm kiếm tin đăng"
+                       placeholder="Tìm tên đồ vật, người đăng hoặc mã tin...">
+
+            </div>
+
+            <button type="submit"
+                    class="admin-button admin-button-primary">
+
+                Tìm kiếm
+
+            </button>
+
+        </div>
+
+        <div class="ap-filter-row">
+
+            <select id="apType" aria-label="Loại tin">
+
+                <option value="all">Loại tin: Tất cả</option>
+
+                <option value="lost">Mất đồ</option>
+
+                <option value="found">Nhặt được</option>
+
+            </select>
+
+            <select id="apCategory" aria-label="Danh mục">
+
+                <option value="all">Danh mục: Tất cả</option>
+
+            </select>
+
+            <select id="apStatus" aria-label="Trạng thái">
+
+                <option value="all">Trạng thái: Tất cả</option>
+
+                <option value="pending">Chờ duyệt</option>
+
+                <option value="approved">Đã duyệt</option>
+
+                <option value="searching">Đang tìm kiếm</option>
+
+                <option value="finding_owner">Đang tìm chủ</option>
+
+                <option value="returned">Đã trả lại</option>
+
+                <option value="rejected">Bị từ chối</option>
+
+            </select>
+
+            <button type="button"
+                    class="admin-button"
+                    id="apReset">
+
+                Xóa bộ lọc
+
+            </button>
+
+        </div>
+
+        <!-- Lọc theo khoảng thời gian đăng tin -->
+
+        <div class="ap-date-row">
+
+            <span class="ap-muted">
+                Khoảng thời gian:
+            </span>
+
+            <label>
+
+                Từ ngày
+
+                <input type="date" id="apFromDate">
+
+            </label>
+
+            <label>
+
+                Đến ngày
+
+                <input type="date" id="apToDate">
+
+            </label>
+
+        </div>
+
+    </form>
+
+    <!-- ======================================
+         4. DANH SÁCH TIN ĐĂNG
+    ======================================= -->
+
+    <div class="ap-table-card">
+
+        <div class="admin-loading"
+             id="apLoading"
+             hidden>
+
+            <span class="admin-spinner"></span>
+
+            Đang tải danh sách...
+
+        </div>
+
+        <div class="ap-table-wrapper">
+
+            <table class="ap-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Đồ vật / Mã tin</th>
+
+                        <th>Loại tin</th>
+
+                        <th>Người đăng / MSSV</th>
+
+                        <th>Thời gian</th>
+
+                        <th>Trạng thái</th>
+
+                        <th>Thao tác</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="apTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="ap-empty" id="apEmpty" hidden>
+
+            <i data-lucide="inbox"></i>
+
+            <p>Không tìm thấy tin đăng phù hợp.</p>
+
+        </div>
+
+        <div class="ap-table-footer">
+
+            <span id="apResultCount">
+                Hiển thị 0 / 0 tin đăng
+            </span>
+
+            <div class="ap-pagination"
+                 id="apPagination"></div>
+
+        </div>
+
+    </div>
+
+    <div class="ap-info">
+
+        <i data-lucide="info"></i>
+
+        <span>
+
+            Đã duyệt gồm các tin Đang tìm chủ và
+            Đang tìm kiếm. Chỉ duyệt khi nội dung
+            và hình ảnh đáp ứng quy định.
+
+        </span>
+
+    </div>
+
+    <!-- ======================================
+         5. HỘP THOẠI CHI TIẾT BÀI ĐĂNG
+    ======================================= -->
+
+    <dialog class="ap-dialog" id="apDetailDialog">
+
+        <header class="ap-dialog-header">
+
+            <h2>Chi tiết & Kiểm duyệt tin đăng</h2>
+
+            <button type="button"
+                    class="admin-icon-button"
+                    id="apCloseDetail"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </header>
+
+        <div class="ap-dialog-body">
+
+            <div class="ap-detail-heading">
+
+                <div>
+
+                    <span class="ap-muted"
+                          id="apDetailCode"></span>
+
+                    <h3 id="apDetailTitle"></h3>
+
+                </div>
+
+                <div id="apDetailStatus"></div>
+
+            </div>
+
+            <!-- Hình ảnh -->
+
+            <div class="ap-gallery"
+                 id="apDetailImages"></div>
+
+            <!-- Thông tin chi tiết -->
+
+            <div class="ap-detail-grid">
+
+                <div class="ap-detail-field">
+
+                    <label>Người đăng / MSSV</label>
+
+                    <span id="apDetailOwner"></span>
+
+                </div>
+
+                <div class="ap-detail-field">
+
+                    <label>Loại tin</label>
+
+                    <span id="apDetailType"></span>
+
+                </div>
+
+                <div class="ap-detail-field">
+
+                    <label>Loại đồ vật</label>
+
+                    <span id="apDetailCategory"></span>
+
+                </div>
+
+                <div class="ap-detail-field">
+
+                    <label>Địa điểm</label>
+
+                    <span id="apDetailLocation"></span>
+
+                </div>
+
+                <div class="ap-detail-field">
+
+                    <label>Thời gian</label>
+
+                    <span id="apDetailTime"></span>
+
+                </div>
+
+                <div class="ap-detail-field">
+
+                    <label>Tình trạng hiển thị</label>
+
+                    <span id="apDetailVisibility"></span>
+
+                </div>
+
+            </div>
+
+            <div class="ap-description">
+
+                <h4>Mô tả chi tiết</h4>
+
+                <p id="apDetailDescription"></p>
+
+            </div>
+
+            <div class="ap-description">
+
+                <h4>Lý do từ chối / yêu cầu cập nhật</h4>
+
+                <p id="apDetailReason"></p>
+
+            </div>
+
+            <!-- ==================================
+                 6. THAO TÁC QUẢN TRỊ
+            =================================== -->
+
+            <div class="ap-action-panel">
+
+                <h3>Thao tác quản trị</h3>
+
+                <div class="ap-message ap-error"
+                     id="apDetailError"
+                     role="alert"
+                     hidden></div>
+
+                <label class="ap-form-label"
+                       for="apActionReason">
+
+                    Lý do thực hiện thao tác *
+
+                </label>
+
+                <textarea id="apActionReason"
+                          maxlength="1000"
+                          placeholder="Ghi rõ lý do kiểm duyệt hoặc thay đổi bài đăng..."></textarea>
+
+                <div class="ap-action-buttons">
+
+                    <button type="button"
+                            class="admin-button ap-button-success"
+                            id="apApprove">
+
+                        <i data-lucide="check-circle"></i>
+
+                        Duyệt tin
+
+                    </button>
+
+                    <button type="button"
+                            class="admin-button ap-button-danger"
+                            id="apReject">
+
+                        Từ chối
+
+                    </button>
+
+                    <button type="button"
+                            class="admin-button"
+                            id="apRequestUpdate">
+
+                        Yêu cầu cập nhật
+
+                    </button>
+
+                    <button type="button"
+                            class="admin-button"
+                            id="apEdit">
+
+                        Chỉnh sửa
+
+                    </button>
+
+                    <button type="button"
+                            class="admin-button"
+                            id="apToggleHidden">
+
+                        Ẩn tin
+
+                    </button>
+
+                    <button type="button"
+                            class="admin-button ap-button-danger"
+                            id="apDelete">
+
+                        <i data-lucide="trash-2"></i>
+
+                        Xóa tin
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- ==================================
+                 7. BIỂU MẪU CHỈNH SỬA
+            =================================== -->
+
+            <form class="ap-edit-form"
+                  id="apEditForm"
+                  hidden>
+
+                <h3>Chỉnh sửa nội dung bài đăng</h3>
+
+                <div class="ap-form-group">
+
+                    <label class="ap-form-label"
+                           for="apEditTitle">
+
+                        Tên đồ vật *
+
+                    </label>
+
+                    <input type="text"
+                           id="apEditTitle"
+                           maxlength="200"
+                           required>
+
+                </div>
+
+                <div class="ap-form-group">
+
+                    <label class="ap-form-label"
+                           for="apEditCategory">
+
+                        Loại đồ vật *
+
+                    </label>
+
+                    <select id="apEditCategory"
+                            required></select>
+
+                </div>
+
+                <div class="ap-form-group">
+
+                    <label class="ap-form-label"
+                           for="apEditLocation">
+
+                        Địa điểm *
+
+                    </label>
+
+                    <input type="text"
+                           id="apEditLocation"
+                           maxlength="255"
+                           required>
+
+                </div>
+
+                <div class="ap-form-group">
+
+                    <label class="ap-form-label"
+                           for="apEditTime">
+
+                        Thời gian *
+
+                    </label>
+
+                    <input type="datetime-local"
+                           id="apEditTime"
+                           required>
+
+                </div>
+
+                <div class="ap-form-group">
+
+                    <label class="ap-form-label"
+                           for="apEditDescription">
+
+                        Mô tả chi tiết *
+
+                    </label>
+
+                    <textarea id="apEditDescription"
+                              maxlength="3000"
+                              required></textarea>
+
+                </div>
+
+                <button type="submit"
+                        class="admin-button admin-button-primary">
+
+                    Lưu thay đổi
+
+                </button>
+
+            </form>
+
+            <div class="ap-info">
+
+                <i data-lucide="shield-check"></i>
+
+                <span>
+
+                    Mọi thay đổi đều được lưu vào
+                    nhật ký quản trị. Không công khai
+                    thông tin cá nhân không cần thiết.
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+</section>

@@ -1,0 +1,214 @@
+
+<section id="profilePage" class="profile-card">
+
+    <form
+        id="profileForm"
+        enctype="multipart/form-data"
+    >
+
+        <div class="profile-layout">
+
+            <!-- Ảnh đại diện -->
+            <div class="profile-photo">
+
+                <div class="profile-avatar">
+
+                    <svg
+                        viewBox="0 0 100 100"
+                        aria-hidden="true"
+                    >
+
+                        <circle
+                            cx="50"
+                            cy="35"
+                            r="18"
+                            fill="#c2d0e6"
+                        />
+
+                        <path
+                            d="M17 90a33 33 0 0 1 66 0"
+                            fill="#c2d0e6"
+                        />
+
+                    </svg>
+
+                    <img
+                        id="profilePreview"
+                        alt="Ảnh đại diện"
+                        hidden
+                    >
+
+                    <label
+                        for="profileFile"
+                        class="profile-camera"
+                        aria-label="Đổi ảnh đại diện"
+                    >
+                        <i data-lucide="camera"></i>
+                    </label>
+
+                </div>
+
+                <label
+                    for="profileFile"
+                    class="profile-upload"
+                >
+
+                    <i data-lucide="camera"></i>
+
+                    Đổi ảnh đại diện
+
+                </label>
+
+                <input
+                    id="profileFile"
+                    name="avatar"
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    class="profile-file"
+                >
+
+                <small>
+                    Định dạng: JPG, PNG (tối đa 2MB)
+                </small>
+
+            </div>
+
+            <!-- Thông tin cá nhân -->
+            <div class="profile-fields">
+
+                <!-- Họ tên -->
+                <div class="profile-row">
+
+                    <label for="pf_full_name">
+                        Họ tên
+                    </label>
+
+                    <div class="profile-input">
+
+                        <input
+                            id="pf_full_name"
+                            name="full_name"
+                            required
+                            maxlength="100"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- MSSV -->
+                <div class="profile-row">
+
+                    <label for="pf_student_code">
+                        MSSV
+                    </label>
+
+                    <div class="profile-input">
+
+                        <input
+                            id="pf_student_code"
+                            readonly
+                            aria-readonly="true"
+                        >
+
+                        <i data-lucide="lock"></i>
+
+                    </div>
+
+                </div>
+
+                <!-- Email -->
+                <div class="profile-row">
+
+                    <label for="pf_email">
+                        Email
+                    </label>
+
+                    <div class="profile-input">
+
+                        <input
+                            id="pf_email"
+                            readonly
+                            aria-readonly="true"
+                        >
+
+                        <i data-lucide="lock"></i>
+
+                    </div>
+
+                </div>
+
+                <!-- Số điện thoại -->
+                <div class="profile-row">
+
+                    <label for="pf_phone">
+                        Số điện thoại
+                    </label>
+
+                    <div class="profile-input">
+
+                        <input
+                            id="pf_phone"
+                            name="phone"
+                            type="tel"
+                            maxlength="20"
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- Vai trò -->
+                <div class="profile-row">
+
+                    <label for="pf_role">
+                        Vai trò
+                    </label>
+
+                    <div class="profile-input">
+
+                        <input
+                            id="pf_role"
+                            readonly
+                            aria-readonly="true"
+                        >
+
+                        <i data-lucide="lock"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Thông báo -->
+        <p
+            id="profileMessage"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <!-- Các nút thao tác -->
+        <div class="profile-actions">
+
+            <button
+                type="button"
+                id="profileCancel"
+            >
+                Hủy
+            </button>
+
+            <button
+                type="submit"
+                id="profileSave"
+            >
+                Lưu thay đổi
+            </button>
+
+        </div>
+
+    </form>
+
+</section>

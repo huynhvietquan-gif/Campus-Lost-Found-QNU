@@ -1,0 +1,457 @@
+/* ==========================================
+   1. THÔNG TIN CẬP NHẬT
+========================================== */
+
+.ad-update-row {
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    color: var(--admin-muted);
+
+}
+
+.ad-update-row span:first-child::before {
+
+    content: '●';
+    margin-right: 5px;
+
+}
+
+
+/* ==========================================
+   2. CÁC THẺ THỐNG KÊ
+========================================== */
+
+.ad-stat-grid {
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+
+}
+
+.ad-stat-card {
+
+    padding: 20px;
+    min-height: 124px;
+
+}
+
+.ad-stat-label {
+
+    color: var(--admin-muted);
+    font-size: 12px;
+    margin: 0;
+
+}
+
+.ad-stat-number {
+
+    font-size: 32px;
+    line-height: 1.2;
+    font-weight: 700;
+    margin: 10px 0;
+
+}
+
+.ad-stat-note {
+
+    color: var(--admin-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0;
+
+}
+
+.ad-blue {
+
+    color: #203780;
+
+}
+
+.ad-green {
+
+    color: #059669;
+
+}
+
+.ad-orange {
+
+    color: #b45309;
+
+}
+
+.ad-red {
+
+    color: #dc2626;
+
+}
+
+
+/* ==========================================
+   3. BỐ CỤC BIỂU ĐỒ
+========================================== */
+
+.ad-chart-grid {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 16px;
+
+}
+
+.ad-chart-card {
+
+    min-height: 320px;
+
+}
+
+.ad-card-heading {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+
+}
+
+.ad-card-heading h2 {
+
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0;
+
+}
+
+.ad-card-heading span {
+
+    font-size: 11px;
+    color: var(--admin-muted);
+
+}
+
+
+/* ==========================================
+   4. BIỂU ĐỒ CỘT
+========================================== */
+
+.ad-category-chart {
+
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
+    min-height: 190px;
+    padding-top: 25px;
+
+}
+
+.ad-chart-column {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+
+}
+
+.ad-column-track {
+
+    width: 100%;
+    height: 145px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+}
+
+.ad-column-bar {
+
+    position: relative;
+    width: 65%;
+    max-width: 54px;
+    background: #2563eb;
+    border-radius: 5px 5px 0 0;
+    transition: height 0.3s;
+
+}
+
+.ad-chart-column:first-child .ad-column-bar {
+
+    background: #203780;
+
+}
+
+.ad-column-value {
+
+    position: absolute;
+    left: 50%;
+    top: -20px;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: #203780;
+
+}
+
+.ad-column-label {
+
+    font-size: 10px;
+    color: var(--admin-muted);
+    text-align: center;
+    margin-top: 10px;
+
+}
+
+.ad-chart-caption {
+
+    font-size: 11px;
+    color: var(--admin-muted);
+    line-height: 1.6;
+    margin: 20px 0 0;
+
+}
+
+
+/* ==========================================
+   5. BIỂU ĐỒ TRÒN
+========================================== */
+
+.ad-status-chart {
+
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 175px;
+
+}
+
+.ad-donut {
+
+    position: relative;
+    width: 170px;
+    height: 170px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: grid;
+    place-items: center;
+
+}
+
+.ad-donut-center {
+
+    width: 76%;
+    height: 76%;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+}
+
+.ad-donut-center strong {
+
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--admin-navy);
+
+}
+
+.ad-donut-center span {
+
+    margin-top: 5px;
+    font-size: 10px;
+    color: var(--admin-muted);
+
+}
+
+.ad-legend {
+
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+}
+
+.ad-legend-row {
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+
+}
+
+.ad-legend-dot {
+
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+
+}
+
+.ad-legend-value {
+
+    margin-left: auto;
+    white-space: nowrap;
+
+}
+
+.ad-chart-warning {
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 12px;
+    background: #fffbeb;
+    color: #92400e;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.6;
+
+}
+
+.ad-chart-warning svg {
+
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+
+}
+
+
+/* ==========================================
+   6. CÔNG VIỆC CẦN ƯU TIÊN
+========================================== */
+
+.ad-priority-grid {
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+
+}
+
+.ad-priority-item {
+
+    min-width: 0;
+
+}
+
+.ad-priority-item h3 {
+
+    font-size: 13px;
+    margin: 12px 0 8px;
+    overflow-wrap: anywhere;
+
+}
+
+.ad-priority-item p {
+
+    font-size: 11px;
+    color: var(--admin-muted);
+    line-height: 1.6;
+    margin: 0 0 8px;
+
+}
+
+.ad-priority-item a {
+
+    font-size: 12px;
+    font-weight: 600;
+
+}
+
+.ad-priority-item a:hover {
+
+    text-decoration: underline;
+
+}
+
+.ad-empty {
+
+    grid-column: 1 / -1;
+    padding: 25px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--admin-muted);
+    background: #f8fafc;
+    border-radius: 8px;
+
+}
+
+
+/* ==========================================
+   7. RESPONSIVE
+========================================== */
+
+@media (max-width: 1250px) {
+
+    .ad-status-chart {
+
+        flex-direction: column;
+
+    }
+
+    .ad-legend {
+
+        width: 100%;
+
+    }
+
+}
+
+@media (max-width: 1100px) {
+
+    .ad-stat-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .ad-chart-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .ad-priority-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .ad-update-row {
+
+        flex-wrap: wrap;
+
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .ad-stat-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}

@@ -1,0 +1,88 @@
+
+<?php
+
+// ==========================================
+// 1. CẤU HÌNH THÔNG TIN WEBSITE
+// ==========================================
+
+define('APP_NAME', 'Campus Lost & Found');
+
+define('UNIVERSITY_NAME', 'Đại học Quy Nhơn');
+
+// Đường dẫn truy cập website
+define('BASE_URL', 'http://localhost/timkiemdothatlac');
+
+// Đường dẫn thư mục gốc
+define('ROOT_PATH', dirname(__DIR__));
+
+
+// ==========================================
+// 2. CẤU HÌNH CƠ SỞ DỮ LIỆU MYSQL
+// ==========================================
+
+// Địa chỉ máy chủ MySQL
+define('DB_HOST', '127.0.0.1');
+
+// Cổng kết nối MySQL
+define('DB_PORT', '3306');
+
+// Tên cơ sở dữ liệu đã import
+define('DB_NAME', 'campus_lost_found');
+
+// Tên tài khoản MySQL
+define('DB_USER', 'root');
+
+// Mật khẩu MySQL
+define('DB_PASS', '');
+
+
+// ==========================================
+// 3. CẤU HÌNH GHI NHỚ ĐĂNG NHẬP
+// ==========================================
+
+// Ghi nhớ đăng nhập trong 30 ngày
+define('REMEMBER_DAYS', 30);
+
+
+// ==========================================
+// 4. CẤU HÌNH MÚI GIỜ
+// ==========================================
+
+date_default_timezone_set('Asia/Ho_Chi_Minh');
+
+
+// ==========================================
+// 5. CHẾ ĐỘ PHÁT TRIỂN
+// ==========================================
+
+define('APP_DEBUG', true);
+
+
+// ==========================================
+// 6. KHỞI TẠO SESSION
+// ==========================================
+
+if (session_status() === PHP_SESSION_NONE) {
+
+    ini_set('session.use_strict_mode', '1');
+
+    ini_set('session.use_only_cookies', '1');
+
+    session_set_cookie_params([
+
+        'lifetime' => 0,
+
+        'path' => '/',
+
+        'secure' => !empty($_SERVER['HTTPS'])
+                    && $_SERVER['HTTPS'] !== 'off',
+
+        'httponly' => true,
+
+        'samesite' => 'Lax'
+
+    ]);
+
+    session_start();
+
+}

@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Đăng nhập - Campus Lost & Found</title>
+
+    <!-- Liên kết file CSS -->
+    <link rel="stylesheet" href="/timkiemdothatlac/frontend/css/login.css">
+
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        
+
+        <section class="banner-section">
+
+            <!-- Lớp phủ trên hình nền -->
+            <div class="banner-overlay"></div>
+
+            <!-- Nội dung giới thiệu hệ thống -->
+            <div class="banner-content">
+
+                <h1 class="banner-title">
+                    Campus Lost &amp; Found
+                </h1>
+
+                <p class="banner-description">
+                    Kết nối cộng đồng sinh viên
+                    để tìm lại những món đồ thất lạc
+                </p>
+
+            </div>
+
+        </section>
+
+       
+
+        <section class="login-section">
+
+            <div class="login-card">
+
+                <!-- Tiêu đề đăng nhập -->
+                <header class="login-header">
+
+                    <h2>Chào mừng trở lại!</h2>
+
+                    <p>
+                        Đăng nhập để tiếp tục sử dụng hệ thống
+                    </p>
+
+                </header>
+
+                <!-- Thông báo kết quả đăng nhập -->
+                <div
+                    class="alert-message"
+                    id="alertMessage"
+                    role="status"
+                    aria-live="polite"
+                    hidden
+                ></div>
+
+                <!-- Biểu mẫu đăng nhập -->
+                <form
+                    id="loginForm"
+                    action="/timkiemdothatlac/backend/php/login.php"
+                    method="POST"
+                    novalidate
+                >
+
+                    <!-- EMAIL HOẶC MÃ SỐ SINH VIÊN -->
+
+                    <div class="form-group">
+
+                        <label for="identifier">
+                            Email hoặc MSSV
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <!-- Biểu tượng tài khoản -->
+                            <svg
+                                class="input-icon"
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="12"
+                                    cy="8"
+                                    r="4"
+                                ></circle>
+
+                                <path
+                                    d="M4 21v-2a8 8 0 0 1 16 0v2"
+                                ></path>
+                            </svg>
+
+                            <input
+                                type="text"
+                                id="identifier"
+                                name="identifier"
+                                placeholder="Nhập email hoặc MSSV"
+                                autocomplete="username"
+                                maxlength="150"
+                                aria-describedby="identifierError"
+                                required
+                            >
+
+                        </div>
+
+                        <span
+                            class="error-message"
+                            id="identifierError"
+                        ></span>
+
+                    </div>
+
+                    <!-- MẬT KHẨU -->
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Mật khẩu
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <!-- Biểu tượng ổ khóa -->
+                            <svg
+                                class="input-icon"
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="4"
+                                    y="10"
+                                    width="16"
+                                    height="11"
+                                    rx="2"
+                                ></rect>
+
+                                <path
+                                    d="M8 10V6a4 4 0 0 1 8 0v4"
+                                ></path>
+                            </svg>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Nhập mật khẩu"
+                                autocomplete="current-password"
+                                aria-describedby="passwordError"
+                                required
+                            >
+
+                            <!-- Nút hiện hoặc ẩn mật khẩu -->
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                                aria-label="Hiện mật khẩu"
+                                aria-pressed="false"
+                            >
+
+                                <svg
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M2 12s3.5-7 10-7
+                                           10 7 10 7-3.5 7-10 7
+                                           -10-7-10-7Z"
+                                    ></path>
+
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="3"
+                                    ></circle>
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                        <span
+                            class="error-message"
+                            id="passwordError"
+                        ></span>
+
+                    </div>
+
+
+                    <div class="form-options">
+
+                        <label class="remember-option">
+
+                            <input
+                                type="checkbox"
+                                id="remember"
+                                name="remember"
+                                value="1"
+                            >
+
+                            <span>
+                                Ghi nhớ đăng nhập
+                            </span>
+
+                        </label>
+
+                        <a
+                            class="forgot-link"
+                            href="/timkiemdothatlac/frontend/html/forgot-password.html"
+                        >
+                            Quên mật khẩu?
+                        </a>
+
+                    </div>
+
+                    <!-- NÚT ĐĂNG NHẬP -->
+
+                    <button
+                        type="submit"
+                        class="login-button"
+                        id="loginButton"
+                    >
+
+                        <span id="buttonText">
+                            Đăng nhập
+                        </span>
+
+                        <span
+                            class="loading-spinner"
+                            id="loadingSpinner"
+                            hidden
+                        ></span>
+
+                    </button>
+
+                </form>
+
+                <!-- CHUYỂN SANG TRANG ĐĂNG KÝ -->
+
+                <div class="register-section">
+
+                    <p>
+                        Bạn chưa có tài khoản?
+
+                        <a href="/timkiemdothatlac/frontend/html/register.html">
+                            Đăng ký ngay
+                        </a>
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Thông báo khi trình duyệt tắt JavaScript -->
+    <noscript>
+        Vui lòng bật JavaScript để sử dụng chức năng đăng nhập.
+    </noscript>
+
+    <!-- Liên kết file JavaScript -->
+    <script src="/timkiemdothatlac/backend/js/login.js"></script>
+
+</body>
+
+</html>

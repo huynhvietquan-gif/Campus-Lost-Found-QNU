@@ -1,0 +1,721 @@
+window.initRequestCreatePage = async function (root, signal) {
+
+    const BASE_URL = '/timkiemdothatlac/';
+
+    const API_URL =
+        BASE_URL + 'backend/php/request-create.php';
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const postId = params.get('id');
+
+    const form = root.querySelector('#rcForm');
+    const loading = root.querySelector('#rcLoading');
+    const content = root.querySelector('#rcContent');
+    const message = root.querySelector('#rcMessage');
+
+    const title = root.querySelector('#rcTitle');
+    const description = root.querySelector('#rcDescription');
+
+    const identification = root.querySelector('#rcIdentification');
+    const evidence = root.querySelector('#rcEvidence');
+    const evidenceLabel = root.querySelector('#rcEvidenceLabel');
+
+    const preview = root.querySelector('#rcPreview');
+    const uploadZone = root.querySelector('#rcUploadZone');
+
+    const submit = root.querySelector('#rcSubmit');
+    const cancel = root.querySelector('#rcCancel');
+    const back = root.querySelector('#rcBack');
+
+    const dialog = root.querySelector('#rcSuccessDialog');
+    const successMessage = root.querySelector('#rcSuccessMessage');
+
+    let csrfToken = '';
+    let requestType = '';
+    let selectedFiles = [];
+    let previewUrls = [];
+    let submitting = false;
+    let completed = false;
+
+    // ======================================
+    // 1. KHỞI TẠO ICON
+    // ======================================
+
+    function initializeIcons() {
+
+        if (window.lucide) {
+
+            window.lucide.createIcons();
+
+        }
+
+    }
+
+    // ======================================
+    // 2. HIỂN THỊ THÔNG BÁO
+    // ======================================
+
+    function notify(text, error = true) {
+
+        message.textContent = text;
+
+        message.hidden = !text;
+
+        message.classList.toggle('error', error);
+
+    }
+
+    // ======================================
+    // 3. ĐỊNH DẠNG NGÀY
+    // ======================================
+
+    function formatDate(value) {
+
+        if (!value) return '';
+
+        return value.substring(0, 10)
+            .split('-')
+            .reverse()
+            .join('/');
+
+    }
+
+    // ======================================
+    // 4. ĐƯỜNG DẪN QUAY LẠI
+    // ======================================
+
+    const detailUrl =
+        BASE_URL
+        + 'backend/php/home.php?page=detail&id='
+        + encodeURIComponent(postId || '');
+
+    back.href = detailUrl;
+    cancel.href = detailUrl;
+
+    cancel.addEventListener('click', function (event) {
+
+        if (submitting) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        if (
+            !completed
+            && (
+                identification.value.trim()
+                || selectedFiles.length
+                || root.querySelector('#rcNote').value.trim()
+            )
+        ) {
+
+            if (!window.confirm(
+                'Bạn có muốn hủy yêu cầu đang soạn không?'
+            )) {
+
+                event.preventDefault();
+
+            }
+
+        }
+
+    });
+
+    // ======================================
+    // 5. GIẢI PHÓNG ẢNH XEM TRƯỚC
+    // ======================================
+
+    function releasePreviews() {
+
+        previewUrls.forEach(function (url) {
+
+            URL.revokeObjectURL(url);
+
+        });
+
+        previewUrls = [];
+
+    }
+
+    signal.addEventListener('abort', releasePreviews, {
+
+        once: true
+
+    });
+
+    // ======================================
+    // 6. HIỂN THỊ ẢNH BẰNG CHỨNG
+    // ======================================
+
+    function renderPreviews() {
+
+    // Giải phóng các URL xem trước cũ
+    releasePreviews();
+
+    preview.replaceChildren();
+
+    selectedFiles.forEach(function (file, index) {
+
+        const item = document.createElement('div');
+
+        item.className = 'rc-preview-item';
+
+        let filePreview;
+
+        // Hiển thị riêng đối với tệp PDF
+        if (file.type === 'application/pdf') {
+
+            filePreview = document.createElement('div');
+
+            filePreview.className = 'rc-pdf-preview';
+
+            const icon = document.createElement('i');
+
+            icon.setAttribute('data-lucide', 'file-text');
+
+            const name = document.createElement('span');
+
+            name.textContent = file.name;
+
+            filePreview.append(icon, name);
+
+        } else {
+
+            // Hiển thị ảnh JPG hoặc PNG
+            filePreview = document.createElement('img');
+
+            const url = URL.createObjectURL(file);
+
+            previewUrls.push(url);
+
+            filePreview.src = url;
+
+            filePreview.alt = 'Bằng chứng ' + (index + 1);
+
+        }
+
+        // Nút xóa bằng chứng
+        const remove = document.createElement('button');
+
+        remove.type = 'button';
+
+        remove.className = 'rc-remove-image';
+
+        remove.setAttribute('aria-label', 'Xóa tệp');
+
+        remove.textContent = '×';
+
+        remove.addEventListener('click', function () {
+
+            if (submitting || completed) return;
+
+            selectedFiles.splice(index, 1);
+
+            renderPreviews();
+
+        });
+
+        item.append(filePreview, remove);
+
+        preview.appendChild(item);
+
+    });
+
+    // Cập nhật số lượng tệp
+    root.querySelector('#rcImageCount').textContent =
+        selectedFiles.length + '/5 tệp';
+
+    // Khởi tạo icon PDF
+    if (window.lucide) {
+
+        window.lucide.createIcons();
+
+    }
+
+}
+
+    // ======================================
+    // 7. KIỂM TRA FILE TẢI LÊN
+    // ======================================
+
+    function addFiles(files) {
+
+        if (submitting || completed) return;
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'application/pdf'
+        ];
+
+        const incoming = Array.from(files);
+
+        if (selectedFiles.length + incoming.length > 5) {
+
+            notify('Chỉ được tải lên tối đa 5 ảnh.');
+
+            return;
+
+        }
+
+        for (const file of incoming) {
+
+            if (!allowedTypes.includes(file.type)) {
+
+                notify('Chỉ chấp nhận ảnh JPG, PNG hoặc PDF.');
+
+                return;
+
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+
+                notify('Mỗi ảnh không được vượt quá 10MB.');
+
+                return;
+
+            }
+
+        }
+
+        incoming.forEach(function (file) {
+
+            const duplicate = selectedFiles.some(function (old) {
+
+                return old.name === file.name
+                    && old.size === file.size
+                    && old.lastModified === file.lastModified;
+
+            });
+
+            if (!duplicate) {
+
+                selectedFiles.push(file);
+
+            }
+
+        });
+
+        renderPreviews();
+
+        notify('');
+
+    }
+
+    // ======================================
+    // 8. CHỌN VÀ KÉO THẢ ẢNH
+    // ======================================
+
+    evidence.addEventListener('change', function () {
+
+        addFiles(evidence.files);
+
+        evidence.value = '';
+
+    });
+
+    uploadZone.addEventListener('dragover', function (event) {
+
+        event.preventDefault();
+
+        uploadZone.classList.add('dragging');
+
+    });
+
+    uploadZone.addEventListener('dragleave', function () {
+
+        uploadZone.classList.remove('dragging');
+
+    });
+
+    uploadZone.addEventListener('drop', function (event) {
+
+        event.preventDefault();
+
+        uploadZone.classList.remove('dragging');
+
+        addFiles(event.dataTransfer.files);
+
+    });
+
+    // ======================================
+    // 9. GỌI API
+    // ======================================
+
+    async function request(options = {}) {
+
+        const response = await fetch(
+
+            API_URL + '?id=' + encodeURIComponent(postId),
+
+            {
+
+                credentials: 'same-origin',
+
+                cache: 'no-store',
+
+                signal: signal,
+
+                ...options
+
+            }
+
+        );
+
+        if (response.status === 401) {
+
+            window.location.replace(
+                BASE_URL + 'frontend/html/login.html'
+            );
+
+            throw new Error('Phiên đăng nhập đã hết hạn.');
+
+        }
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || 'Không thể xử lý yêu cầu.'
+            );
+
+        }
+
+        return data;
+
+    }
+
+    // ======================================
+    // 10. HIỂN THỊ THÔNG TIN BIỂU MẪU
+    // ======================================
+
+    function renderForm(data) {
+
+        const post = data.post;
+
+        const user = data.user;
+
+        requestType = data.request_type;
+
+        csrfToken = data.csrf_token;
+
+        root.querySelector('#rcFullName').value =
+            user.full_name;
+
+        root.querySelector('#rcStudentCode').value =
+            user.student_code || '';
+
+        root.querySelector('#rcEmail').value =
+            user.email;
+
+        root.querySelector('#rcItemTitle').textContent =
+            post.title;
+
+        root.querySelector('#rcItemLocation').textContent =
+            post.location;
+
+        root.querySelector('#rcItemDate').textContent =
+            formatDate(post.event_time);
+
+        root.querySelector('#rcItemOwner').textContent =
+            post.owner_name;
+
+        const status = root.querySelector('#rcItemStatus');
+
+        const itemHeading = root.querySelector('#rcItemHeading');
+
+        if (requestType === 'claim') {
+
+            title.textContent =
+                'Yêu cầu nhận lại – ' + post.title;
+
+            description.textContent =
+                'Cung cấp thông tin xác minh để chứng minh bạn là chủ sở hữu đồ vật.';
+
+            itemHeading.textContent =
+                'Đồ vật bạn muốn nhận lại';
+
+            evidenceLabel.textContent =
+                'Bằng chứng sở hữu *';
+
+            identification.placeholder =
+                'Mô tả màu sắc, dấu hiệu riêng, đặc điểm chỉ chủ sở hữu biết...';
+
+            status.textContent = 'Đang tìm chủ';
+
+            status.classList.add('finding-owner');
+
+        } else {
+
+            title.textContent =
+                'Thông báo đã nhặt được – ' + post.title;
+
+            description.textContent =
+                'Cung cấp thông tin và hình ảnh đồ vật bạn đã nhặt được.';
+
+            itemHeading.textContent =
+                'Đồ vật bạn đã nhặt được';
+
+            evidenceLabel.textContent =
+                'Hình ảnh chi tiết đồ vật *';
+
+            identification.placeholder =
+                'Mô tả đặc điểm đồ vật, tình trạng và thông tin nhận dạng...';
+
+            status.textContent = 'Đang tìm kiếm';
+
+            status.classList.add('searching');
+
+        }
+
+        const image = root.querySelector('#rcItemImage');
+
+        const placeholder =
+            root.querySelector('#rcItemPlaceholder');
+
+        if (
+            typeof post.image_path === 'string'
+            && post.image_path.startsWith('uploads/posts/')
+        ) {
+
+            const url = new URL(
+                post.image_path,
+                window.location.origin + BASE_URL
+            );
+
+            if (
+                url.origin === window.location.origin
+                && url.pathname.startsWith(
+                    BASE_URL + 'uploads/posts/'
+                )
+            ) {
+
+                image.addEventListener('load', function () {
+
+                    image.hidden = false;
+
+                    placeholder.hidden = true;
+
+                });
+
+                image.addEventListener('error', function () {
+
+                    image.hidden = true;
+
+                    placeholder.hidden = false;
+
+                });
+
+                image.src = url.href;
+
+            }
+
+        }
+
+        loading.hidden = true;
+
+        content.hidden = false;
+
+        submit.disabled = false;
+
+        initializeIcons();
+
+    }
+
+    // ======================================
+    // 11. TẢI DỮ LIỆU BAN ĐẦU
+    // ======================================
+
+    async function initialize() {
+
+        if (!postId || !/^[1-9][0-9]*$/.test(postId)) {
+
+            loading.hidden = true;
+
+            notify('Mã bài đăng không hợp lệ.');
+
+            return;
+
+        }
+
+        try {
+
+            const data = await request();
+
+            if (signal.aborted) return;
+
+            renderForm(data);
+
+        } catch (error) {
+
+            if (!signal.aborted) {
+
+                loading.hidden = true;
+
+                notify(error.message);
+
+            }
+
+        }
+
+    }
+
+    // ======================================
+    // 12. GỬI YÊU CẦU
+    // ======================================
+
+    form.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        if (submitting || completed) return;
+
+        const details = identification.value.trim();
+
+        const note =
+            root.querySelector('#rcNote').value.trim();
+
+        // Kiểm tra đặc điểm nhận dạng
+        if (details.length < 10 || details.length > 1000) {
+
+            notify(
+                'Đặc điểm nhận dạng phải từ 10 đến 1000 ký tự.'
+            );
+
+            identification.focus();
+
+            return;
+
+        }
+
+
+        // Kiểm tra lời nhắn
+        if (note.length > 500) {
+
+            notify(
+                'Lời nhắn không được vượt quá 500 ký tự.'
+            );
+
+            return;
+
+        }
+
+
+        // Bắt buộc cung cấp bằng chứng
+        // đối với cả yêu cầu nhận lại và hoàn trả
+        if (selectedFiles.length === 0) {
+
+            notify(
+
+                requestType === 'claim'
+
+                    ? 'Vui lòng cung cấp bằng chứng sở hữu.'
+
+                    : 'Vui lòng cung cấp bằng chứng về đồ vật đã nhặt được.'
+
+            );
+
+            return;
+
+        }
+        const body = new FormData();
+
+        body.append('csrf_token', csrfToken);
+
+        body.append('identification_details', details);
+
+        body.append('message', note);
+
+        selectedFiles.forEach(function (file) {
+
+            body.append('evidence[]', file);
+
+        });
+
+        submitting = true;
+
+        submit.disabled = true;
+
+        evidence.disabled = true;
+
+        identification.disabled = true;
+
+        root.querySelector('#rcNote').disabled = true;
+
+        submit.textContent = 'Đang gửi yêu cầu...';
+
+        notify('');
+
+        try {
+
+            const result = await request({
+
+                method: 'POST',
+
+                body: body
+
+            });
+
+            if (signal.aborted) return;
+
+            completed = true;
+
+            releasePreviews();
+
+            selectedFiles = [];
+
+            preview.replaceChildren();
+
+            root.querySelector('#rcImageCount').textContent =
+                '0/5 ảnh';
+
+            successMessage.textContent = result.message;
+
+            notify(result.message, false);
+
+            dialog.showModal();
+
+        } catch (error) {
+
+            if (!signal.aborted) {
+
+                notify(error.message);
+
+            }
+
+        } finally {
+
+            submitting = false;
+
+            submit.disabled = completed;
+
+            evidence.disabled = completed;
+
+            identification.disabled = completed;
+
+            root.querySelector('#rcNote').disabled = completed;
+
+            submit.textContent =
+                completed ? 'Đã gửi yêu cầu' : 'Gửi yêu cầu';
+
+        }
+
+    });
+
+    // ======================================
+    // 13. KHỞI CHẠY
+    // ======================================
+
+    submit.disabled = true;
+
+    initializeIcons();
+
+    await initialize();
+
+};

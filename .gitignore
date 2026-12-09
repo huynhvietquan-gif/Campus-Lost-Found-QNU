@@ -1,0 +1,29 @@
+# File hệ thống macOS
+.DS_Store
+
+# Cấu hình chứa thông tin bảo mật
+.env
+.env.*
+!.env.example
+
+config/mail.php
+config/database.php
+
+# Hình ảnh người dùng tải lên
+uploads/*
+
+# Bằng chứng xác minh
+private/
+evidence/
+
+# File nhật ký
+*.log
+
+# File sao lưu
+*.zip
+*.bak
+*.sql
+
+# Cấu hình IDE cá nhân
+.vscode/
+.idea/

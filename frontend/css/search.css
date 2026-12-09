@@ -1,0 +1,617 @@
+/* =========================================
+   1. VÙNG NỘI DUNG TÌM KIẾM
+========================================= */
+
+.search-page {
+    width: 100%;
+    min-width: 0;
+    color: #17243b;
+    padding-bottom: 24px;
+}
+
+.search-page * {
+    box-sizing: border-box;
+}
+
+.search-page [hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   2. TIÊU ĐỀ
+========================================= */
+
+.search-page-heading {
+    margin-bottom: 24px;
+}
+
+.search-page-heading h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #17243b;
+}
+
+.search-page-heading p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+/* =========================================
+   3. KHUNG TÌM KIẾM
+========================================= */
+
+.search-filter-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 28px;
+}
+
+.search-field {
+    min-width: 0;
+}
+
+.search-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #334155;
+}
+
+.search-keyword-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.search-input-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.search-input-wrapper > svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 19px;
+    height: 19px;
+    color: #64748b;
+    pointer-events: none;
+}
+
+.search-page input,
+.search-page select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.search-input-wrapper input {
+    padding-left: 44px;
+    background: #f8fafc;
+}
+
+.search-page input:focus,
+.search-page select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.search-page input::placeholder {
+    color: #94a3b8;
+}
+
+/* =========================================
+   4. NÚT TÌM KIẾM
+========================================= */
+
+.search-submit-button {
+    min-width: 142px;
+    height: 46px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary, #2563eb);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.search-submit-button:hover {
+    background: #1d4ed8;
+}
+
+/* =========================================
+   5. BỘ LỌC
+========================================= */
+
+.search-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.search-select-wrapper {
+    position: relative;
+}
+
+.search-select-wrapper > svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: #64748b;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.search-page .search-select-wrapper select {
+    -webkit-appearance: none;
+    appearance: none;
+
+    width: 100%;
+    padding-left: 40px;
+    padding-right: 32px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+
+    cursor: pointer;
+}
+
+/* =========================================
+   6. BỘ LỌC TRẠNG THÁI
+========================================= */
+
+.search-extra-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* =========================================
+   7. KHOẢNG THỜI GIAN
+========================================= */
+
+.search-date-range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* =========================================
+   8. THANH KẾT QUẢ
+========================================= */
+
+.search-result-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.search-result-toolbar h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.search-clear-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.search-clear-button:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.search-clear-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* =========================================
+   9. DANH SÁCH BÀI ĐĂNG
+========================================= */
+
+.search-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.search-post-card {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    transition: box-shadow 0.2s,
+                border-color 0.2s;
+}
+
+.search-post-card:hover {
+    border-color: #bfdbfe;
+    box-shadow: 0 5px 18px rgba(37, 99, 235, 0.08);
+}
+
+/* =========================================
+   10. HÌNH ẢNH ĐỒ VẬT
+========================================= */
+
+.search-card-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2.5 / 1;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f1f5f9;
+}
+
+.search-card-image > img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.search-image-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.search-image-placeholder svg {
+    width: 34px;
+    height: 34px;
+}
+
+/* =========================================
+   11. NỘI DUNG THẺ
+========================================= */
+
+.search-card-body {
+    padding-top: 15px;
+}
+
+.search-card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.search-card-heading h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #17243b;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   12. NHÃN LOẠI TIN
+========================================= */
+
+.search-type-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.search-type-badge.type-lost {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.search-type-badge.type-found {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+/* =========================================
+   13. NHÃN TRẠNG THÁI
+========================================= */
+
+.search-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 12px;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.search-status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.search-status-badge.status-searching {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.search-status-badge.status-finding_owner {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.search-status-badge.status-returned {
+    background: #ecfdf5;
+    color: #15803d;
+}
+
+/* =========================================
+   14. ĐỊA ĐIỂM VÀ NGÀY ĐĂNG
+========================================= */
+
+.search-card-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.search-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: #64748b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.search-meta-item svg {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+}
+
+/* =========================================
+   15. NÚT XEM CHI TIẾT
+========================================= */
+
+.search-detail-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s,
+                color 0.2s;
+}
+
+.search-detail-button:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* =========================================
+   16. KHÔNG CÓ KẾT QUẢ
+========================================= */
+
+.search-empty {
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.search-empty > svg {
+    width: 48px;
+    height: 48px;
+    color: #94a3b8;
+    margin-bottom: 16px;
+}
+
+.search-empty h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.search-empty p {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* =========================================
+   17. THÔNG BÁO LỖI
+========================================= */
+
+.search-message {
+    margin: 0 0 16px;
+    color: #dc2626;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.search-message:empty {
+    display: none;
+}
+
+/* =========================================
+   18. NÚT TẢI THÊM
+========================================= */
+
+.search-load-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 26px;
+}
+
+.search-more-button {
+    min-width: 170px;
+    min-height: 42px;
+    padding: 10px 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.search-more-button:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+.search-page button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   19. GỢI Ý CUỐI TRANG
+========================================= */
+
+.search-footer-tip {
+    margin: 20px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+/* =========================================
+   20. RESPONSIVE - MÁY TÍNH BẢNG
+========================================= */
+
+@media (max-width: 1100px) {
+
+    .search-filters,
+    .search-extra-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .search-filter-card {
+        padding: 20px;
+    }
+
+    .search-card-heading h3 {
+        font-size: 16px;
+    }
+
+}
+
+/* =========================================
+   21. RESPONSIVE - ĐIỆN THOẠI
+========================================= */
+
+@media (max-width: 600px) {
+
+    .search-page-heading h2 {
+        font-size: 23px;
+    }
+
+    .search-filter-card {
+        padding: 16px;
+    }
+
+    .search-keyword-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-submit-button {
+        width: 100%;
+    }
+
+    .search-filters,
+    .search-extra-filters,
+    .search-date-range {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .search-results {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .search-card-image {
+        aspect-ratio: 2 / 1;
+    }
+
+    .search-post-card {
+        padding: 12px;
+    }
+
+    .search-result-toolbar h3 {
+        font-size: 16px;
+    }
+
+}
