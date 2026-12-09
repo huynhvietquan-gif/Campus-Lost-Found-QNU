@@ -14,6 +14,23 @@ define('BASE_URL', 'http://localhost/timkiemdothatlac');
 
 // Đường dẫn thư mục gốc
 define('ROOT_PATH', dirname(__DIR__));
+// ==========================================
+// CẤU HÌNH THƯ MỤC BẰNG CHỨNG RIÊNG TƯ
+// ==========================================
+
+// Tự động xác định thư mục cài đặt XAMPP.
+// Tương thích Windows và macOS khi dự án
+// được đặt trực tiếp trong thư mục htdocs.
+
+define('XAMPP_ROOT', dirname(ROOT_PATH, 2));
+
+// Thư mục lưu bằng chứng nằm ngoài htdocs.
+// Không cho phép truy cập trực tiếp qua URL.
+
+define(
+    'EVIDENCE_PATH',
+    XAMPP_ROOT . '/private/campus_lost_found/evidence'
+);
 
 
 // ==========================================
@@ -62,7 +79,10 @@ define('APP_DEBUG', true);
 // 6. KHỞI TẠO SESSION
 // ==========================================
 
-if (session_status() === PHP_SESSION_NONE) {
+if (
+    PHP_SAPI !== 'cli'
+    && session_status() === PHP_SESSION_NONE
+) {
 
     ini_set('session.use_strict_mode', '1');
 

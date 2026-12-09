@@ -112,8 +112,7 @@ require_once __DIR__ . '/../../config/database.php';
 // 7. CẤU HÌNH BẰNG CHỨNG
 // ==========================================
 
-$evidenceDirectory =
-    '/Applications/XAMPP/xamppfiles/private/campus_lost_found/evidence';
+$evidenceDirectory = EVIDENCE_PATH;
 
 $uploadedPaths = [];
 $requestType = '';

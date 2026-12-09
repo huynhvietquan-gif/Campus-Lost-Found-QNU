@@ -1,29 +1,41 @@
-# File hệ thống macOS
-.DS_Store
+# ==========================================
+# CAMPUS LOST & FOUND - QNU
+# GITIGNORE
+# ==========================================
 
-# Cấu hình chứa thông tin bảo mật
+# 1. File hệ điều hành
+.DS_Store
+Thumbs.db
+
+# 2. Biến môi trường và thông tin bảo mật
 .env
 .env.*
 !.env.example
 
-config/mail.php
-config/database.php
+# 3. Cấu hình database cá nhân
+/config/database.php
 
-# Hình ảnh người dùng tải lên
-uploads/*
+# 4. Dữ liệu người dùng tải lên
+/uploads/*
+!/uploads/.gitkeep
 
-# Bằng chứng xác minh
-private/
-evidence/
+# 5. Dữ liệu riêng tư và bằng chứng
+/private/
+/evidence/
 
-# File nhật ký
+# 6. Thư viện Composer
+/vendor/
+
+# 7. File log và sao lưu
 *.log
-
-# File sao lưu
 *.zip
 *.bak
 *.sql
 
-# Cấu hình IDE cá nhân
+# 8. Cho phép SQL khởi tạo dự án
+!/database/schema.sql
+!/database/seed.sql
+
+# 9. Cấu hình trình soạn thảo
 .vscode/
 .idea/

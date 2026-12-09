@@ -742,10 +742,7 @@ try {
 
             // Thư mục bằng chứng nằm ngoài htdocs
 
-            $directory =
-
-                '/Applications/XAMPP/xamppfiles/private/'
-                . 'campus_lost_found/evidence';
+            $directory = EVIDENCE_PATH;
 
             $filename = $evidence['file_path'];
 
