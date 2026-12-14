@@ -471,26 +471,37 @@ try {
     // 14. KIỂM TRA YÊU CẦU TRÙNG
     // ======================================
 
-    $duplicateStatement = $pdo->prepare(
+    // Kiểm tra yêu cầu chưa hoàn tất của người dùng
+    $duplicateSql = "
 
-        "SELECT id
+        SELECT id, status
 
-         FROM requests
+        FROM requests
 
-         WHERE post_id = ?
+        WHERE post_id = ?
 
-         AND requester_id = ?
+        AND requester_id = ?
 
-         AND status IN (
+        AND status IN (
             'processing',
             'confirmed',
             'disputed'
-         )
+        )
 
-         LIMIT 1"
+        ORDER BY id DESC
 
-    );
+        LIMIT 1
 
+    ";
+
+    // Đọc dữ liệu hiện tại trong transaction khi gửi yêu cầu
+    if ($method === 'POST') {
+
+        $duplicateSql .= " FOR UPDATE";
+
+    }
+
+    $duplicateStatement = $pdo->prepare($duplicateSql);
     $duplicateStatement->execute([
 
         $postId,
