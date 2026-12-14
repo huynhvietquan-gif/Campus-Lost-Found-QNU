@@ -686,39 +686,66 @@ window.initRequestsPage = async function (root, signal) {
 
     function filterRequests() {
 
-        const keyword = normalizeText(search.value);
+    const keyword = normalizeText(search.value);
 
-        return requests.filter(function (item) {
+    // Tách từ khóa thành từng cụm tìm kiếm
+    const keywords = keyword
+        .split(/\s+/)
+        .filter(Boolean);
 
-            const matchKeyword =
+    return requests.filter(function (item) {
 
-                normalizeText(item.title).includes(keyword);
+        // Tổng hợp các trường dữ liệu có thể tìm kiếm
+        const searchableText = normalizeText([
 
-            const matchType =
+            item.title,
 
-                selectedType === 'all'
+            item.location,
 
-                || item.request_type === selectedType;
+            item.owner_name,
 
-            const matchStatus =
+            item.message,
 
-                selectedStatus === 'all'
+            statuses[item.status],
 
-                || item.status === selectedStatus
+            item.request_type === 'claim'
+                ? 'Nhận lại đồ'
+                : 'Trả đồ'
 
-                || (
+        ].join(' '));
 
-                    selectedStatus === 'confirmed'
+        // Tất cả từ khóa phải xuất hiện trong dữ liệu
+        const matchKeyword = keywords.every(
 
-                    && item.status === 'completed'
+            word => searchableText.includes(word)
 
-                );
+        );
 
-            return matchKeyword && matchType && matchStatus;
+        const matchType =
 
-        });
+            selectedType === 'all'
 
-    }
+            || item.request_type === selectedType;
+
+        const matchStatus =
+
+            selectedStatus === 'all'
+
+            || item.status === selectedStatus
+
+            || (
+
+                selectedStatus === 'confirmed'
+
+                && item.status === 'completed'
+
+            );
+
+        return matchKeyword && matchType && matchStatus;
+
+    });
+
+}
 
     // ======================================
     // 13. HIỂN THỊ DANH SÁCH
