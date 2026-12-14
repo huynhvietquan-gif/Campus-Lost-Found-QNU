@@ -747,6 +747,7 @@ window.initRequestDetailPage = async function (root, signal) {
         // Hiển thị bằng chứng xác minh
 
         renderEvidence(data.evidence);
+        initializeSupplement(item.id);
 
 
         // Hiển thị kết quả xác minh
@@ -774,6 +775,381 @@ window.initRequestDetailPage = async function (root, signal) {
         initializeIcons();
 
     }
+    // ==========================================
+// BỔ SUNG BẰNG CHỨNG XÁC MINH
+// ==========================================
+
+async function initializeSupplement(requestId) {
+
+    const section = root.querySelector('#rdSupplement');
+
+    const form = root.querySelector('#rdSupplementForm');
+
+    const note = root.querySelector('#rdSupplementNote');
+
+    const files = root.querySelector('#rdSupplementFiles');
+
+    const submit = root.querySelector('#rdSupplementSubmit');
+
+    const message = root.querySelector('#rdSupplementMessage');
+
+    const result = root.querySelector('#rdSupplementResult');
+
+    if (
+
+        !section
+
+        || !form
+
+        || !note
+
+        || !files
+
+        || !submit
+
+        || !message
+
+        || !result
+
+    ) {
+
+        return;
+
+    }
+
+    const supplementUrl =
+
+        BASE_URL
+
+        + 'backend/php/request-supplement.php?id='
+
+        + encodeURIComponent(requestId);
+
+    let permission = null;
+
+    let csrfToken = '';
+
+    let submittingSupplement = false;
+
+    section.hidden = true;
+
+
+    // ======================================
+    // 1. HÀM GỌI API
+    // ======================================
+
+    async function supplementRequest(options = {}) {
+
+        const response = await fetch(supplementUrl, {
+
+            credentials: 'same-origin',
+
+            cache: 'no-store',
+
+            signal: signal,
+
+            ...options
+
+        });
+
+        if (response.status === 401) {
+
+            window.location.replace(
+
+                BASE_URL + 'frontend/html/login.html'
+
+            );
+
+            throw new Error('Phiên đăng nhập đã hết hạn.');
+
+        }
+
+        let data;
+
+        try {
+
+            data = await response.json();
+
+        } catch (error) {
+
+            if (signal.aborted) {
+
+                throw error;
+
+            }
+
+            throw new Error(
+
+                'Phản hồi từ máy chủ không hợp lệ.'
+
+            );
+
+        }
+
+        if (!response.ok || !data || !data.success) {
+
+            throw new Error(
+
+                data?.message
+
+                || 'Không thể xử lý yêu cầu.'
+
+            );
+
+        }
+
+        return data;
+
+    }
+
+
+    // ======================================
+    // 2. KIỂM TRA QUYỀN BỔ SUNG
+    // ======================================
+
+    try {
+
+        const data = await supplementRequest();
+
+        if (signal.aborted) return;
+
+        permission = data.permission;
+
+        csrfToken = data.csrf_token;
+
+        if (!permission || !permission.allowed) {
+
+            return;
+
+        }
+
+        message.textContent = permission.message;
+
+        result.textContent = '';
+
+        section.hidden = false;
+
+        initializeIcons();
+
+    } catch (error) {
+
+        if (!signal.aborted) {
+
+            notify(
+
+                'Không thể kiểm tra quyền bổ sung bằng chứng.'
+
+            );
+
+        }
+
+        return;
+
+    }
+
+
+    // ======================================
+    // 3. XỬ LÝ GỬI BIỂU MẪU
+    // ======================================
+
+    form.onsubmit = async function (event) {
+
+        event.preventDefault();
+
+        if (submittingSupplement) return;
+
+        result.textContent = '';
+
+        result.classList.remove('is-success');
+
+        const selectedFiles = Array.from(files.files);
+
+        if (selectedFiles.length === 0) {
+
+            result.textContent =
+
+                'Vui lòng chọn ít nhất một tệp bằng chứng.';
+
+            return;
+
+        }
+
+        if (selectedFiles.length > 5) {
+
+            result.textContent =
+
+                'Chỉ được bổ sung tối đa 5 tệp mỗi lần.';
+
+            return;
+
+        }
+
+        const allowedTypes = [
+
+            'image/jpeg',
+
+            'image/png',
+
+            'application/pdf'
+
+        ];
+
+        for (const file of selectedFiles) {
+
+            const validExtension =
+
+                /\.(jpg|jpeg|png|pdf)$/i.test(file.name);
+
+            if (
+
+                !validExtension
+
+                || (
+
+                    file.type
+
+                    && !allowedTypes.includes(file.type)
+
+                )
+
+            ) {
+
+                result.textContent =
+
+                    'Chỉ chấp nhận tệp JPG, PNG hoặc PDF.';
+
+                return;
+
+            }
+
+            if (
+
+                file.size <= 0
+
+                || file.size > 10 * 1024 * 1024
+
+            ) {
+
+                result.textContent =
+
+                    'Tệp "' + file.name
+
+                    + '" không hợp lệ hoặc vượt quá 10MB.';
+
+                return;
+
+            }
+
+        }
+
+        if (note.value.trim().length > 1000) {
+
+            result.textContent =
+
+                'Nội dung không được vượt quá 1000 ký tự.';
+
+            return;
+
+        }
+
+
+        // ==================================
+        // 4. CHUẨN BỊ DỮ LIỆU
+        // ==================================
+
+        const formData = new FormData();
+
+        formData.append('csrf_token', csrfToken);
+
+        formData.append(
+
+            'notification_id',
+
+            permission.notification_id
+
+        );
+
+        formData.append('note', note.value.trim());
+
+        selectedFiles.forEach(function (file) {
+
+            formData.append('evidence[]', file);
+
+        });
+
+        submittingSupplement = true;
+
+        submit.disabled = true;
+
+        files.disabled = true;
+
+        note.disabled = true;
+
+        submit.textContent = 'Đang gửi bằng chứng...';
+
+        let success = false;
+
+
+        // ==================================
+        // 5. GỬI DỮ LIỆU
+        // ==================================
+
+        try {
+
+            const data = await supplementRequest({
+
+                method: 'POST',
+
+                body: formData
+
+            });
+
+            success = true;
+
+            if (signal.aborted) return;
+
+            result.textContent = data.message;
+
+            result.classList.add('is-success');
+
+            form.reset();
+
+            notify(data.message, false);
+
+            // Tải lại chi tiết và danh sách bằng chứng.
+            await loadDetail();
+
+        } catch (error) {
+
+            if (!signal.aborted) {
+
+                result.textContent = error.message
+
+                    || 'Không thể bổ sung bằng chứng.';
+
+            }
+
+        } finally {
+
+            submittingSupplement = false;
+
+            submit.disabled = success;
+
+            files.disabled = success;
+
+            note.disabled = success;
+
+            submit.textContent = success
+
+                ? 'Đã bổ sung bằng chứng'
+
+                : 'Gửi bổ sung bằng chứng';
+
+        }
+
+    };
+
+}
 
 
     // ======================================
