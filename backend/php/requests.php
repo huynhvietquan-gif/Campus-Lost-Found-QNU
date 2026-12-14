@@ -510,6 +510,25 @@ try {
     }
 
     $request['post_status'] = $post['status'];
+        if ($request['status'] === 'cancelled') {
+
+        $pdo->rollBack();
+
+        respond([
+
+            'success' => true,
+
+            'message' => 'Yêu cầu này đã được hủy trước đó.',
+
+            'request_id' => $requestId,
+
+            'status' => 'cancelled',
+
+            'already_cancelled' => true
+
+        ]);
+
+    }
 
     if (!canCancelRequest($request)) {
 
