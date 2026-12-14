@@ -638,7 +638,7 @@ try {
             if (!isset($files[$key]) || !is_array($files[$key])) {
 
                 throw new InvalidArgumentException(
-                    'Dữ liệu hình ảnh không hợp lệ.'
+                    'Dữ liệu bằng chứng không hợp lệ.'
                 );
 
             }
@@ -648,7 +648,7 @@ try {
         if (count($files['name']) > 5) {
 
             throw new InvalidArgumentException(
-                'Chỉ được tải lên tối đa 5 ảnh.'
+                'Chỉ được tải lên tối đa 5 tệp bằng chứng.'
             );
 
         }
@@ -699,12 +699,46 @@ try {
 
             }
 
+            // ==========================================
+// KIỂM TRA DUNG LƯỢNG THỰC TẾ CỦA TỆP
+// ==========================================
+
             $size = filesize($tmpName);
 
-            if ($size === false || $size <= 0 || $size > 10 * 1024 * 1024) {
+            $fileLabel = mb_substr(
+                basename($name),
+                0,
+                100
+            );
+
+            $maxEvidenceSize = 10 * 1024 * 1024;
+
+            // Không thể xác định dung lượng
+            if ($size === false) {
 
                 throw new InvalidArgumentException(
-                    'Mỗi ảnh không được vượt quá 10MB.'
+                    'Không thể xác định dung lượng tệp "'
+                    . $fileLabel . '".'
+                );
+
+            }
+
+            // Không chấp nhận tệp rỗng
+            if ($size <= 0) {
+
+                throw new InvalidArgumentException(
+                    'Tệp "' . $fileLabel
+                    . '" không có dữ liệu.'
+                );
+
+            }
+
+            // Kiểm tra giới hạn dung lượng
+            if ($size > $maxEvidenceSize) {
+
+                throw new InvalidArgumentException(
+                    'Tệp "' . $fileLabel
+                    . '" vượt quá dung lượng cho phép 10MB.'
                 );
 
             }
