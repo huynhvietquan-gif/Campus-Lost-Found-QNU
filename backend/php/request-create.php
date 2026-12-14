@@ -510,7 +510,11 @@ try {
 
     ]);
 
-    if ($duplicateStatement->fetch()) {
+    $existingRequest = $duplicateStatement->fetch(
+    PDO::FETCH_ASSOC
+);
+
+    if ($existingRequest) {
 
         if ($pdo->inTransaction()) {
 
@@ -518,13 +522,54 @@ try {
 
         }
 
-        fail(
+        // Xác định thông báo theo trạng thái yêu cầu
+        switch ($existingRequest['status']) {
 
-            'Bạn đã có yêu cầu chưa hoàn tất đối với đồ vật này.',
+            case 'processing':
 
-            409
+                $duplicateMessage =
+                    'Bạn đã có yêu cầu đang xử lý đối với đồ vật này. '
+                    . 'Vui lòng theo dõi tại mục Yêu cầu của tôi.';
 
-        );
+                break;
+
+            case 'confirmed':
+
+                $duplicateMessage =
+                    'Yêu cầu của bạn đã được xác nhận. '
+                    . 'Vui lòng tiếp tục thực hiện quy trình trao trả.';
+
+                break;
+
+            case 'disputed':
+
+                $duplicateMessage =
+                    'Yêu cầu của bạn đang trong quá trình tranh chấp. '
+                    . 'Vui lòng chờ kết quả xử lý.';
+
+                break;
+
+            default:
+
+                $duplicateMessage =
+                    'Bạn đã có yêu cầu chưa hoàn tất '
+                    . 'đối với đồ vật này.';
+
+        }
+
+        respond([
+
+            'success' => false,
+
+            'code' => 'DUPLICATE_REQUEST',
+
+            'message' => $duplicateMessage,
+
+            'request_id' => (int) $existingRequest['id'],
+
+            'request_status' => $existingRequest['status']
+
+        ], 409);
 
     }
 
