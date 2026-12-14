@@ -226,6 +226,8 @@ try {
 
                 r.created_at,
 
+                r.updated_at,
+
                 r.confirmed_at,
 
                 r.completed_at,

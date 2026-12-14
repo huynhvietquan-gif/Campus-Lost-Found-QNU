@@ -513,6 +513,70 @@ window.initRequestsPage = async function (root, signal) {
             )
 
         );
+        // Hiển thị ngày xác nhận yêu cầu
+        if (item.confirmed_at) {
+
+            metadata.appendChild(
+
+                createMeta(
+
+                    'calendar-check',
+
+                    'Ngày xác nhận: '
+                        + formatDate(item.confirmed_at)
+
+                )
+
+            );
+
+        }
+
+        // Hiển thị ngày hoàn tất trao trả đồ vật
+        if (
+
+            item.status === 'completed'
+
+            && item.completed_at
+
+        ) {
+
+            metadata.appendChild(
+
+                createMeta(
+
+                    'circle-check',
+
+                    'Ngày hoàn tất: '
+                        + formatDate(item.completed_at)
+
+                )
+
+            );
+
+        }
+        // Hiển thị ngày cập nhật gần nhất
+        if (
+
+            item.updated_at
+
+            && item.updated_at !== item.created_at
+
+        ) {
+
+            metadata.appendChild(
+
+                createMeta(
+
+                    'clock',
+
+                    'Cập nhật: '
+                        + formatDate(item.updated_at)
+
+                )
+
+            );
+
+        }
 
         // Lời nhắn
 
