@@ -39,6 +39,7 @@ window.initRequestCreatePage = async function (root, signal) {
     let previewUrls = [];
     let submitting = false;
     let completed = false;
+    let duplicateBlocked = false;
 
     // ======================================
     // 1. KHỞI TẠO ICON
@@ -249,7 +250,7 @@ window.initRequestCreatePage = async function (root, signal) {
     
     function addFiles(files) {
 
-        if (submitting || completed) return;
+        if (submitting || completed || duplicateBlocked) return;
 
         const MAX_FILES = 5;
         const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -794,7 +795,13 @@ window.initRequestCreatePage = async function (root, signal) {
 
         event.preventDefault();
 
-        if (submitting || completed) return;
+        // Không gửi khi đang xử lý, đã hoàn tất
+        // hoặc đã phát hiện yêu cầu trùng.
+        if (submitting || completed || duplicateBlocked) {
+
+            return;
+
+        }
 
         const details = identification.value.trim();
 
@@ -905,6 +912,13 @@ window.initRequestCreatePage = async function (root, signal) {
 
             if (!signal.aborted) {
 
+                // Khóa biểu mẫu nếu đã tồn tại yêu cầu
+                if (error.code === 'DUPLICATE_REQUEST') {
+
+                    duplicateBlocked = true;
+
+                }
+
                 notify(error.message);
 
             }
@@ -913,16 +927,32 @@ window.initRequestCreatePage = async function (root, signal) {
 
             submitting = false;
 
-            submit.disabled = completed;
+            // Xác định trạng thái khóa biểu mẫu
+            const formLocked =
+                completed || duplicateBlocked;
 
-            evidence.disabled = completed;
+            submit.disabled = formLocked;
 
-            identification.disabled = completed;
+            evidence.disabled = formLocked;
 
-            root.querySelector('#rcNote').disabled = completed;
+            identification.disabled = formLocked;
 
-            submit.textContent =
-                completed ? 'Đã gửi yêu cầu' : 'Gửi yêu cầu';
+            root.querySelector('#rcNote').disabled = formLocked;
+
+            // Cập nhật nội dung nút gửi
+            if (completed) {
+
+                submit.textContent = 'Đã gửi yêu cầu';
+
+            } else if (duplicateBlocked) {
+
+                submit.textContent = 'Đã có yêu cầu';
+
+            } else {
+
+                submit.textContent = 'Gửi yêu cầu';
+
+            }
 
         }
 
