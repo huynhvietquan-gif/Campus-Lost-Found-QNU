@@ -108,11 +108,39 @@ if (!$userId) {
     fail('Bạn cần đăng nhập.', 401);
 
 }
+// ==========================================
+// KIỂM TRA GIỚI HẠN DUNG LƯỢNG POST
+// ==========================================
+
+if ($method === 'POST') {
+
+    $postMaxSize = iniSizeToBytes(
+        (string) ini_get('post_max_size')
+    );
+
+    $contentLength = (int) (
+        $_SERVER['CONTENT_LENGTH'] ?? 0
+    );
+
+    if (
+        $postMaxSize > 0
+        && $contentLength > $postMaxSize
+    ) {
+
+        fail(
+            'Tổng dung lượng dữ liệu gửi lên vượt quá '
+            . 'giới hạn của máy chủ ('
+            . ini_get('post_max_size')
+            . '). Vui lòng giảm dung lượng bằng chứng '
+            . 'và thử lại.',
+            413
+        );
+
+    }
+
+}
 
 
-// ==========================================
-// 5. KIỂM TRA ID BÀI ĐĂNG
-// ==========================================
 
 $postId = filter_var(
 
