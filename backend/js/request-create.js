@@ -557,6 +557,28 @@ window.initRequestCreatePage = async function (root, signal) {
         // ==================================
         // KIỂM TRA KẾT QUẢ XỬ LÝ
         // ==================================
+        // Nhận diện lỗi gửi trùng yêu cầu
+        if (
+            response.status === 409
+            && data.code === 'DUPLICATE_REQUEST'
+        ) {
+
+            const duplicateError = new Error(
+
+                data.message
+                || 'Bạn đã có yêu cầu đối với đồ vật này.'
+
+            );
+
+            duplicateError.code = 'DUPLICATE_REQUEST';
+
+            duplicateError.requestId = data.request_id;
+
+            duplicateError.requestStatus = data.request_status;
+
+            throw duplicateError;
+
+        }
 
         if (!response.ok || !data.success) {
 
