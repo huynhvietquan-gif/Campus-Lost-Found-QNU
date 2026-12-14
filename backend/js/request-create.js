@@ -168,7 +168,10 @@ window.initRequestCreatePage = async function (root, signal) {
         let filePreview;
 
         // Hiển thị riêng đối với tệp PDF
-        if (file.type === 'application/pdf') {
+        if (
+            file.type === 'application/pdf'
+            || /\.pdf$/i.test(file.name)
+        ) {
 
             filePreview = document.createElement('div');
 
@@ -243,9 +246,13 @@ window.initRequestCreatePage = async function (root, signal) {
     // 7. KIỂM TRA FILE TẢI LÊN
     // ======================================
 
+    
     function addFiles(files) {
 
         if (submitting || completed) return;
+
+        const MAX_FILES = 5;
+        const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
         const allowedTypes = [
             'image/jpeg',
@@ -253,39 +260,80 @@ window.initRequestCreatePage = async function (root, signal) {
             'application/pdf'
         ];
 
-        const incoming = Array.from(files);
+        const allowedExtensions = [
+            'jpg',
+            'jpeg',
+            'png',
+            'pdf'
+        ];
 
-        if (selectedFiles.length + incoming.length > 5) {
+        const incoming = Array.from(files || []);
 
-            notify('Chỉ được tải lên tối đa 5 ảnh.');
+        if (incoming.length === 0) return;
 
-            return;
+        const newFiles = [];
 
-        }
+        let duplicateCount = 0;
 
+        // Kiểm tra từng tệp được chọn
         for (const file of incoming) {
 
-            if (!allowedTypes.includes(file.type)) {
+            const extension = file.name
+                .split('.')
+                .pop()
+                .toLowerCase();
 
-                notify('Chỉ chấp nhận ảnh JPG, PNG hoặc PDF.');
+            const mimeType = (file.type || '')
+                .toLowerCase();
+
+            // Kiểm tra định dạng tệp
+            const validExtension =
+                allowedExtensions.includes(extension);
+
+            const validMime =
+                mimeType === ''
+                || allowedTypes.includes(mimeType);
+
+            if (!validExtension || !validMime) {
+
+                notify(
+                    'Tệp "' + file.name +
+                    '" không hợp lệ. Chỉ chấp nhận JPG, PNG hoặc PDF.'
+                );
 
                 return;
 
             }
 
-            if (file.size > 10 * 1024 * 1024) {
+            // Không chấp nhận tệp rỗng
+            if (file.size === 0) {
 
-                notify('Mỗi ảnh không được vượt quá 10MB.');
+                notify(
+                    'Tệp "' + file.name +
+                    '" không có dữ liệu.'
+                );
 
                 return;
 
             }
 
-        }
+            // Kiểm tra dung lượng từng tệp
+            if (file.size > MAX_FILE_SIZE) {
 
-        incoming.forEach(function (file) {
+                notify(
+                    'Tệp "' + file.name +
+                    '" vượt quá dung lượng cho phép 10MB.'
+                );
 
-            const duplicate = selectedFiles.some(function (old) {
+                return;
+
+            }
+
+            // Kiểm tra tệp đã chọn hoặc trùng trong lần chọn mới
+            const duplicate = [
+                ...selectedFiles,
+                ...newFiles
+            ].some(function (old) {
 
                 return old.name === file.name
                     && old.size === file.size
@@ -293,17 +341,54 @@ window.initRequestCreatePage = async function (root, signal) {
 
             });
 
-            if (!duplicate) {
+            if (duplicate) {
 
-                selectedFiles.push(file);
+                duplicateCount++;
+
+                continue;
 
             }
 
-        });
+            newFiles.push(file);
 
+        }
+
+        // Kiểm tra giới hạn sau khi loại tệp trùng
+        if (
+            selectedFiles.length + newFiles.length
+            > MAX_FILES
+        ) {
+
+            notify(
+                'Chỉ được tải lên tối đa '
+                + MAX_FILES
+                + ' tệp bằng chứng.'
+            );
+
+            return;
+
+        }
+
+        // Thêm các tệp hợp lệ
+        selectedFiles.push(...newFiles);
+
+        // Cập nhật giao diện xem trước
         renderPreviews();
 
-        notify('');
+        // Thông báo kết quả
+        if (duplicateCount > 0) {
+
+            notify(
+                'Đã bỏ qua '
+                + duplicateCount
+                + ' tệp được chọn trùng.'
+            );
+
+        } else {
+
+            notify('');
+
+        }
 
     }
 

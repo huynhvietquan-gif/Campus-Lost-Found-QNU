@@ -45,8 +45,35 @@ function fail(string $message, int $status = 400): void
     ], $status);
 }
 
-
 // ==========================================
+// CHUYỂN ĐỔI GIỚI HẠN DUNG LƯỢNG PHP
+// ==========================================
+
+function iniSizeToBytes(string $value): int
+{
+    $value = trim($value);
+
+    if ($value === '') {
+        return 0;
+    }
+
+    $unit = strtolower(substr($value, -1));
+    $number = (float) $value;
+
+    switch ($unit) {
+        case 'g':
+            $number *= 1024;
+
+        case 'm':
+            $number *= 1024;
+
+        case 'k':
+            $number *= 1024;
+    }
+
+    return (int) $number;
+}
+//===================================
 // 3. KIỂM TRA PHƯƠNG THỨC
 // ==========================================
 
@@ -78,7 +105,37 @@ if (!$userId) {
     fail('Bạn cần đăng nhập.', 401);
 
 }
+// ==========================================
+// KIỂM TRA GIỚI HẠN DỮ LIỆU POST
+// ==========================================
 
+if ($method === 'POST') {
+
+    $postMaxSize = iniSizeToBytes(
+        (string) ini_get('post_max_size')
+    );
+
+    $contentLength = (int) (
+        $_SERVER['CONTENT_LENGTH'] ?? 0
+    );
+
+    if (
+        $postMaxSize > 0
+        && $contentLength > $postMaxSize
+    ) {
+
+        fail(
+            'Tổng dung lượng dữ liệu gửi lên vượt quá '
+            . 'giới hạn của máy chủ ('
+            . ini_get('post_max_size')
+            . '). Vui lòng giảm dung lượng bằng chứng '
+            . 'và thử lại.',
+            413
+        );
+
+    }
+
+}
 
 // ==========================================
 // 5. KIỂM TRA ID BÀI ĐĂNG
@@ -523,7 +580,7 @@ try {
 
         'image/png' => 'png',
 
-        'image/webp' => 'pdf'
+        'application/pdf' => 'pdf'
 
     ];
 
