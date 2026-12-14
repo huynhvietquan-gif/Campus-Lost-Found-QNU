@@ -46,7 +46,7 @@ function fail(string $message, int $status = 400): void
 }
 
 // ==========================================
-// CHUYỂN ĐỔI GIỚI HẠN DUNG LƯỢNG PHP
+// CHUYỂN ĐỔI DUNG LƯỢNG PHP SANG BYTE
 // ==========================================
 
 function iniSizeToBytes(string $value): int
@@ -61,17 +61,20 @@ function iniSizeToBytes(string $value): int
     $number = (float) $value;
 
     switch ($unit) {
+
         case 'g':
-            $number *= 1024;
+            return (int) ($number * 1024 * 1024 * 1024);
 
         case 'm':
-            $number *= 1024;
+            return (int) ($number * 1024 * 1024);
 
         case 'k':
-            $number *= 1024;
-    }
+            return (int) ($number * 1024);
 
-    return (int) $number;
+        default:
+            return (int) $number;
+
+    }
 }
 //===================================
 // 3. KIỂM TRA PHƯƠNG THỨC
