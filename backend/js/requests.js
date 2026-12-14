@@ -127,7 +127,12 @@ window.initRequestsPage = async function (root, signal) {
 
     async function request(options = {}) {
 
-        const response = await fetch(API_URL, {
+    let response;
+
+    // Kiểm tra kết nối đến máy chủ
+    try {
+
+        response = await fetch(API_URL, {
 
             credentials: 'same-origin',
 
@@ -139,33 +144,113 @@ window.initRequestsPage = async function (root, signal) {
 
         });
 
-        if (response.status === 401) {
+    } catch (error) {
 
-            window.location.replace(
+        // Giữ nguyên lỗi khi người dùng chuyển trang
+        if (error.name === 'AbortError' || signal.aborted) {
 
-                BASE_URL + 'frontend/html/login.html'
-
-            );
-
-            throw new Error('Phiên đăng nhập đã hết hạn.');
+            throw error;
 
         }
 
-        const data = await response.json();
+        throw new Error(
 
-        if (!response.ok || !data.success) {
+            'Không thể kết nối đến máy chủ. '
+            + 'Vui lòng kiểm tra kết nối và thử lại.'
+
+        );
+
+    }
+
+    // Kiểm tra phiên đăng nhập
+    if (response.status === 401) {
+
+        window.location.replace(
+
+            BASE_URL + 'frontend/html/login.html'
+
+        );
+
+        throw new Error('Phiên đăng nhập đã hết hạn.');
+
+    }
+
+    let data;
+
+    // Kiểm tra định dạng phản hồi
+    try {
+
+        data = await response.json();
+
+    } catch (error) {
+
+        if (error.name === 'AbortError' || signal.aborted) {
+
+            throw error;
+
+        }
+
+        if (response.status >= 500) {
 
             throw new Error(
 
-                data.message || 'Không thể xử lý yêu cầu.'
+                'Máy chủ đang gặp sự cố. '
+                + 'Vui lòng thử lại sau.'
 
             );
 
         }
 
-        return data;
+        throw new Error(
+
+            'Dữ liệu phản hồi từ máy chủ không hợp lệ.'
+
+        );
 
     }
+
+    // Kiểm tra cấu trúc dữ liệu
+    if (
+
+        !data
+
+        || typeof data !== 'object'
+
+        || Array.isArray(data)
+
+    ) {
+
+        throw new Error(
+
+            'Dữ liệu phản hồi từ máy chủ không hợp lệ.'
+
+        );
+
+    }
+
+    // Kiểm tra kết quả xử lý
+    if (!response.ok || !data.success) {
+
+        const error = new Error(
+
+            typeof data.message === 'string'
+                && data.message.trim()
+
+                ? data.message
+
+                : 'Không thể xử lý yêu cầu.'
+
+        );
+
+        error.status = response.status;
+
+        throw error;
+
+    }
+
+    return data;
+
+}
 
     // ======================================
     // 7. CẬP NHẬT THỐNG KÊ
