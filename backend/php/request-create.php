@@ -76,6 +76,52 @@ function iniSizeToBytes(string $value): int
 
     }
 }
+// ==========================================
+// PHÂN LOẠI LỖI TẢI TỆP BẰNG CHỨNG
+// ==========================================
+
+function evidenceUploadError(int $error): string
+{
+    switch ($error) {
+
+        case UPLOAD_ERR_INI_SIZE:
+
+            return 'Dung lượng tệp vượt quá giới hạn '
+                . 'tải lên của máy chủ ('
+                . ini_get('upload_max_filesize')
+                . ').';
+
+        case UPLOAD_ERR_FORM_SIZE:
+
+            return 'Dung lượng tệp vượt quá giới hạn '
+                . 'cho phép của biểu mẫu.';
+
+        case UPLOAD_ERR_PARTIAL:
+
+            return 'Tệp chưa được tải lên hoàn chỉnh. '
+                . 'Vui lòng kiểm tra kết nối và thử lại.';
+
+        case UPLOAD_ERR_NO_FILE:
+
+            return 'Chưa chọn tệp bằng chứng.';
+
+        case UPLOAD_ERR_NO_TMP_DIR:
+        case UPLOAD_ERR_CANT_WRITE:
+        case UPLOAD_ERR_EXTENSION:
+
+            error_log(
+                'REQUEST_CREATE_UPLOAD_ERROR: ' . $error
+            );
+
+            return 'Máy chủ chưa thể tiếp nhận tệp. '
+                . 'Vui lòng thử lại hoặc liên hệ quản trị viên.';
+
+        default:
+
+            return 'Đã xảy ra lỗi khi tải tệp bằng chứng.';
+
+    }
+}
 //===================================
 // 3. KIỂM TRA PHƯƠNG THỨC
 // ==========================================
@@ -621,8 +667,16 @@ try {
 
             if ($error !== UPLOAD_ERR_OK) {
 
+                $fileLabel = is_string($name)
+                    ? mb_substr(basename($name), 0, 100)
+                    : 'Không xác định';
+
+                $errorMessage = evidenceUploadError(
+                    is_int($error) ? $error : -1
+                );
+
                 throw new InvalidArgumentException(
-                    'Không thể tải ảnh bằng chứng lên.'
+                    'Tệp "' . $fileLabel . '": ' . $errorMessage
                 );
 
             }
