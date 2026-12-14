@@ -432,25 +432,52 @@ window.initRequestCreatePage = async function (root, signal) {
     // 9. GỌI API
     // ======================================
 
+    
     async function request(options = {}) {
 
-        const response = await fetch(
+        let response;
 
-            API_URL + '?id=' + encodeURIComponent(postId),
+        // ==================================
+        // KIỂM TRA KẾT NỐI MÁY CHỦ
+        // ==================================
 
-            {
+        try {
 
-                credentials: 'same-origin',
+            response = await fetch(
 
-                cache: 'no-store',
+                API_URL + '?id='
+                + encodeURIComponent(postId),
 
-                signal: signal,
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    signal: signal,
+                    ...options
+                }
 
-                ...options
+            );
+
+        } catch (error) {
+
+            if (
+                error.name === 'AbortError'
+                || signal?.aborted
+            ) {
+
+                throw error;
 
             }
 
-        );
+            throw new Error(
+                'Không thể kết nối đến máy chủ. '
+                + 'Vui lòng kiểm tra kết nối và thử lại.'
+            );
+
+        }
+
+        // ==================================
+        // KIỂM TRA PHIÊN ĐĂNG NHẬP
+        // ==================================
 
         if (response.status === 401) {
 
@@ -458,16 +485,101 @@ window.initRequestCreatePage = async function (root, signal) {
                 BASE_URL + 'frontend/html/login.html'
             );
 
-            throw new Error('Phiên đăng nhập đã hết hạn.');
+            throw new Error(
+                'Phiên đăng nhập đã hết hạn.'
+            );
 
         }
 
-        const data = await response.json();
+        // ==================================
+        // ĐỌC DỮ LIỆU JSON AN TOÀN
+        // ==================================
+
+        let data;
+
+        try {
+
+            data = await response.json();
+
+        } catch (error) {
+
+            if (
+                error.name === 'AbortError'
+                || signal?.aborted
+            ) {
+
+                throw error;
+
+            }
+
+            if (response.status === 413) {
+
+                throw new Error(
+                    'Tổng dung lượng bằng chứng vượt quá '
+                    + 'giới hạn của máy chủ. '
+                    + 'Vui lòng giảm dung lượng và thử lại.'
+                );
+
+            }
+
+            if (response.status >= 500) {
+
+                throw new Error(
+                    'Máy chủ đang gặp sự cố. '
+                    + 'Vui lòng thử lại sau.'
+                );
+
+            }
+
+            throw new Error(
+                'Máy chủ trả về dữ liệu không hợp lệ. '
+                + 'Vui lòng thử lại.'
+            );
+
+        }
+
+        // ==================================
+        // KIỂM TRA CẤU TRÚC PHẢN HỒI
+        // ==================================
+
+        if (
+            !data
+            || typeof data !== 'object'
+            || Array.isArray(data)
+        ) {
+
+            throw new Error(
+                'Dữ liệu phản hồi không hợp lệ.'
+            );
+
+        }
+
+        // ==================================
+        // KIỂM TRA KẾT QUẢ XỬ LÝ
+        // ==================================
 
         if (!response.ok || !data.success) {
 
+            if (
+                typeof data.message === 'string'
+                && data.message.trim()
+            ) {
+
+                throw new Error(data.message);
+
+            }
+
+            if (response.status === 413) {
+
+                throw new Error(
+                    'Dung lượng dữ liệu gửi lên quá lớn.'
+                );
+
+            }
+
             throw new Error(
-                data.message || 'Không thể xử lý yêu cầu.'
+                'Không thể xử lý yêu cầu. '
+                + 'Vui lòng thử lại.'
             );
 
         }
@@ -475,6 +587,7 @@ window.initRequestCreatePage = async function (root, signal) {
         return data;
 
     }
+
 
     // ======================================
     // 10. HIỂN THỊ THÔNG TIN BIỂU MẪU
