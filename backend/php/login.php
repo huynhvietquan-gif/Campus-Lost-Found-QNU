@@ -217,13 +217,26 @@ if (!isset($_SESSION['login_locked_until'])) {
 
 if ($_SESSION['login_locked_until'] > time()) {
 
+    $remainingSeconds =
+
+        (int) $_SESSION['login_locked_until']
+        - time();
+
+    header(
+        'Retry-After: ' . $remainingSeconds
+    );
+
     jsonResponse([
 
         'success' => false,
 
         'message' =>
             'Bạn đã đăng nhập sai quá nhiều lần. '
-            . 'Vui lòng thử lại sau 5 phút.'
+            . 'Vui lòng thử lại sau '
+            . $remainingSeconds
+            . ' giây.',
+
+        'retry_after' => $remainingSeconds
 
     ], 429);
 
@@ -340,12 +353,106 @@ try {
     // 15. CẬP NHẬT THỜI GIAN ĐĂNG NHẬP
     // ======================================
 
-    $pdo->beginTransaction();
+    // ======================================
+// 15. CẬP NHẬT THÔNG TIN ĐĂNG NHẬP
+// ======================================
+
+$pdo->beginTransaction();
+
+// Khóa bản ghi tài khoản để kiểm tra
+// trạng thái mới nhất trước khi đăng nhập.
+
+$lockStatement = $pdo->prepare(
+
+    "SELECT password, status, role
+     FROM users
+     WHERE id = :id
+     LIMIT 1
+     FOR UPDATE"
+
+);
+
+$lockStatement->execute([
+
+    'id' => $user['id']
+
+]);
+
+$currentAccount = $lockStatement->fetch(
+    PDO::FETCH_ASSOC
+);
+
+if (
+    !$currentAccount
+    || $currentAccount['status'] !== 'active'
+    || !in_array(
+        $currentAccount['role'],
+        ['user', 'admin'],
+        true
+    )
+    || !hash_equals(
+        $currentAccount['password'],
+        $user['password']
+    )
+) {
+
+    $pdo->rollBack();
+
+    jsonResponse([
+
+        'success' => false,
+
+        'message' =>
+            'Thông tin tài khoản đã thay đổi. '
+            . 'Vui lòng đăng nhập lại.'
+
+    ], 409);
+
+}
+
+$user['role'] = $currentAccount['role'];
+
+// Tự động nâng cấp bản băm mật khẩu
+// nếu thuật toán hoặc cấu hình đã thay đổi.
+
+if (
+    password_needs_rehash(
+        $currentAccount['password'],
+        PASSWORD_DEFAULT
+    )
+) {
+
+    $newPasswordHash = password_hash(
+        $password,
+        PASSWORD_DEFAULT
+    );
 
     $updateStatement = $pdo->prepare(
+
+        "UPDATE users
+         SET password = :password,
+             last_login = NOW(),
+             updated_at = NOW()
+         WHERE id = :id"
+
+    );
+
+    $updateStatement->execute([
+
+        'password' => $newPasswordHash,
+
+        'id' => $user['id']
+
+    ]);
+
+} else {
+
+    $updateStatement = $pdo->prepare(
+
         "UPDATE users
          SET last_login = NOW()
          WHERE id = :id"
+
     );
 
     $updateStatement->execute([
@@ -353,6 +460,8 @@ try {
         'id' => $user['id']
 
     ]);
+
+}
 
 
     // ======================================
@@ -366,20 +475,28 @@ try {
     if (
         is_string($oldCookie) &&
         preg_match(
-            '/^([a-f0-9]{32}):[a-f0-9]{64}$/',
+            '/^([a-f0-9]{32}):([a-f0-9]{64})$/D',
             $oldCookie,
             $matches
         )
     ) {
 
         $deleteStatement = $pdo->prepare(
+
             "DELETE FROM remember_tokens
-             WHERE selector = :selector"
+            WHERE selector = :selector
+            AND token_hash = :token_hash"
+
         );
 
         $deleteStatement->execute([
 
-            'selector' => $matches[1]
+            'selector' => $matches[1],
+
+            'token_hash' => hash(
+                'sha256',
+                $matches[2]
+            )
 
         ]);
 

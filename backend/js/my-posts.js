@@ -299,104 +299,97 @@ window.initMyPostsPage = async function (root, signal) {
 
 
     // =========================================
-    // 10. TẠO HÌNH ẢNH BÀI ĐĂNG
-    // =========================================
+// 10. TẠO HÌNH ẢNH BÀI ĐĂNG
+// =========================================
 
-    function createImage(path, title) {
+function createImage(path, title) {
 
-        const wrapper = createElement(
+    const wrapper = createElement(
+        'div',
+        'mp-post-image'
+    );
 
-            'div',
+    const placeholder = createElement(
+        'div',
+        'mp-image-placeholder'
+    );
 
-            'mp-post-image'
+    placeholder.append(
+        createIcon('image'),
+        createElement('span', '', 'Ảnh đồ vật')
+    );
 
-        );
+    wrapper.appendChild(placeholder);
 
-        const placeholder = createElement(
+    // Kiểm tra đường dẫn ảnh
+    if (typeof path !== 'string') {
+        return wrapper;
+    }
 
-            'div',
+    path = path.trim();
 
-            'mp-image-placeholder'
+    if (!path.startsWith('uploads/posts/')) {
+        return wrapper;
+    }
 
-        );
+    const url = new URL(
+        path,
+        window.location.origin + BASE_URL
+    );
 
-        placeholder.append(
+    // Kiểm tra an toàn đường dẫn
+    if (
+        url.origin !== window.location.origin
+        || !url.pathname.startsWith(
+            BASE_URL + 'uploads/posts/'
+        )
+    ) {
+        return wrapper;
+    }
 
-            createIcon('image'),
+    const image = document.createElement('img');
 
-            createElement('span', '', 'Ảnh đồ vật')
+    image.alt = title || 'Ảnh đồ vật';
 
-        );
+    image.loading = 'eager';
 
-        wrapper.appendChild(placeholder);
+image.decoding = 'async';
 
-        if (
+image.hidden = false;
 
-            typeof path !== 'string'
+    // Hiển thị khi tải ảnh thành công
+    image.addEventListener('load', function () {
 
-            || !path.startsWith('uploads/posts/')
+        image.hidden = false;
 
-        ) {
+        placeholder.hidden = true;
 
-            return wrapper;
+        placeholder.style.display = 'none';
 
-        }
+    });
 
-        const url = new URL(
-
-            path,
-
-            window.location.origin + BASE_URL
-
-        );
-
-        if (
-
-            url.origin !== window.location.origin
-
-            || !url.pathname.startsWith(
-
-                BASE_URL + 'uploads/posts/'
-
-            )
-
-        ) {
-
-            return wrapper;
-
-        }
-
-        const image = document.createElement('img');
-
-        image.alt = title;
-
-        image.loading = 'lazy';
+    // Hiển thị ảnh mặc định khi tải thất bại
+    image.addEventListener('error', function () {
 
         image.hidden = true;
 
-        image.addEventListener('load', function () {
+        placeholder.hidden = false;
 
-            image.hidden = false;
+        placeholder.style.display = '';
 
-            placeholder.hidden = true;
+        console.warn(
+            'Không thể tải ảnh đồ vật:',
+            url.href
+        );
 
-        });
+    });
 
-        image.addEventListener('error', function () {
+    wrapper.appendChild(image);
 
-            image.hidden = true;
+    image.src = url.href;
 
-            placeholder.hidden = false;
-
-        });
-
-        image.src = url.href;
-
-        wrapper.appendChild(image);
-
-        return wrapper;
-
-    }
+    return wrapper;
+}
 
 
     // =========================================
