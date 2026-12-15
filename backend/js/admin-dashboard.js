@@ -49,6 +49,100 @@ window.initAdminDashboardPage = async function (root, signal) {
         }) + '%';
 
     }
+    function validateDashboardData(data) {
+
+    const stats = data.statistics;
+
+    const requiredKeys = [
+
+        'total',
+        'pending',
+        'searching',
+        'finding_owner',
+        'returned',
+        'rejected',
+        'processing'
+
+    ];
+
+    if (
+        !stats ||
+        typeof stats !== 'object' ||
+        Array.isArray(stats) ||
+        !requiredKeys.every(function (key) {
+
+            return Number.isSafeInteger(stats[key])
+                && stats[key] >= 0;
+
+        })
+    ) {
+
+        throw new Error(
+            'Dữ liệu thống kê không hợp lệ.'
+        );
+
+    }
+
+    const processing =
+
+        stats.pending
+        + stats.searching
+        + stats.finding_owner;
+
+    if (
+        stats.processing !== processing ||
+        stats.total !== (
+            stats.returned
+            + stats.processing
+            + stats.rejected
+        )
+    ) {
+
+        throw new Error(
+            'Số liệu thống kê không nhất quán.'
+        );
+
+    }
+
+    if (
+        !Array.isArray(data.categories) ||
+        !data.categories.every(function (item) {
+
+            return item
+                && typeof item.name === 'string'
+                && Number.isSafeInteger(item.total)
+                && item.total >= 0;
+
+        })
+    ) {
+
+        throw new Error(
+            'Dữ liệu danh mục không hợp lệ.'
+        );
+
+    }
+
+    if (
+        !Array.isArray(data.priority) ||
+        !data.priority.every(function (item) {
+
+            return item
+                && Number.isSafeInteger(item.id)
+                && item.id > 0
+                && ['post', 'request'].includes(item.kind)
+                && typeof item.title === 'string'
+                && typeof item.subtitle === 'string';
+
+        })
+    ) {
+
+        throw new Error(
+            'Dữ liệu công việc ưu tiên không hợp lệ.'
+        );
+
+    }
+
+}
 
 
     // ==========================================
@@ -432,21 +526,57 @@ window.initAdminDashboardPage = async function (root, signal) {
 
             }
 
-            const data = await response.json();
+            let data;
 
-            if (signal.aborted) return;
+try {
 
-            if (!response.ok || !data.success) {
+    data = await response.json();
 
-                throw new Error(
+} catch (error) {
 
-                    data.message || 'Không thể tải thống kê.'
+    if (
+        signal.aborted ||
+        error.name === 'AbortError'
+    ) {
 
-                );
+        return;
 
-            }
+    }
 
-            renderStatistics(data.statistics);
+    throw new Error(
+        'Máy chủ trả về dữ liệu không hợp lệ. '
+        + 'Vui lòng thử lại.'
+    );
+
+}
+
+if (signal.aborted) return;
+
+if (
+    !data ||
+    typeof data !== 'object' ||
+    Array.isArray(data)
+) {
+
+    throw new Error(
+        'Dữ liệu phản hồi không hợp lệ.'
+    );
+
+}
+
+if (!response.ok || data.success !== true) {
+
+    throw new Error(
+        typeof data.message === 'string' && data.message
+            ? data.message
+            : 'Không thể tải thống kê.'
+    );
+
+}
+
+validateDashboardData(data);
+
+renderStatistics(data.statistics);
 
             renderCategoryChart(data.categories);
 
@@ -464,13 +594,31 @@ window.initAdminDashboardPage = async function (root, signal) {
 
         } catch (error) {
 
-            if (signal.aborted) return;
+    if (signal.aborted) return;
 
-            get('adError').textContent = error.message;
+    const message = error instanceof TypeError
 
-            get('adError').hidden = false;
+        ? 'Không thể kết nối máy chủ. '
+            + 'Vui lòng kiểm tra kết nối và thử lại.'
 
-        } finally {
+        : error.message || 'Không thể tải thống kê.';
+
+    const hasPreviousData =
+        !get('adContent').hidden;
+
+    get('adError').textContent =
+
+        message
+
+        + (
+            hasPreviousData
+                ? ' Đang hiển thị dữ liệu lần cập nhật trước.'
+                : ''
+        );
+
+    get('adError').hidden = false;
+
+} finally {
 
             loading = false;
 
