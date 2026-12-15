@@ -5,11 +5,7 @@
 // 1. KHỞI TẠO SESSION
 // ==========================================
 
-if (session_status() === PHP_SESSION_NONE) {
-
-    session_start();
-
-}
+require_once __DIR__ . '/../../config/config.php';
 
 
 // ==========================================
@@ -131,11 +127,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 try {
 
-    require_once
-    __DIR__ . '/../../config/config.php';
 
-require_once
-    __DIR__ . '/../../config/database.php';
+    require_once
+        __DIR__ . '/../../config/database.php';
 
     if (
         !isset($pdo)
@@ -226,15 +220,15 @@ require_once
                     'Vui lòng truy cập trang quản trị.',
 
                 'redirect' =>
-                    '../admin/dashboard.php'
+                    '/timkiemdothatlac/admin/dashboard.php'
 
             ], 403);
 
         }
 
         header(
-            'Location: ../admin/dashboard.php'
-        );
+                'Location: /timkiemdothatlac/admin/dashboard.php'
+            );
 
         exit;
 
@@ -283,6 +277,11 @@ require_once
         exit;
 
     }
+    // Giải phóng khóa session trước khi truy vấn thống kê.
+
+$csrfToken = $_SESSION['csrf_token'];
+
+session_write_close();
 
 
     // ======================================
@@ -511,7 +510,7 @@ require_once
         'success' => true,
 
         'csrf_token' =>
-            $_SESSION['csrf_token'],
+            $csrfToken,
 
         'user' => [
 

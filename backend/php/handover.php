@@ -1224,9 +1224,63 @@ try {
             }
 
 
-            // ==============================
+                        // ==============================
             // 27. HOÀN TẤT YÊU CẦU
             // ==============================
+
+            // Kiểm tra các yêu cầu có trạng thái
+            // xung đột trên cùng một bài đăng.
+
+            $statement = $pdo->prepare(
+
+                "SELECT id
+
+                 FROM requests
+
+                 WHERE post_id = ?
+
+                 AND id <> ?
+
+                 AND status IN (
+
+                    'confirmed',
+
+                    'disputed',
+
+                    'completed'
+
+                 )
+
+                 ORDER BY id ASC
+
+                 LIMIT 1
+
+                 FOR UPDATE"
+
+            );
+
+            $statement->execute([
+
+                $postId,
+
+                $requestId
+
+            ]);
+
+            if ($statement->fetchColumn() !== false) {
+
+                throw new DomainException(
+
+                    'Đồ vật đang có yêu cầu xác nhận khác hoặc đang xảy ra tranh chấp.',
+
+                    409
+
+                );
+
+            }
+
+
+            // Chỉ hoàn tất khi cả hai bên đã xác nhận.
 
             $statement = $pdo->prepare(
 
@@ -1242,17 +1296,31 @@ try {
 
                  WHERE id = ?
 
-                 AND status = 'confirmed'"
+                 AND post_id = ?
+
+                 AND status = 'confirmed'
+
+                 AND completed_at IS NULL
+
+                 AND requester_handover_confirmed = 1
+
+                 AND owner_handover_confirmed = 1"
 
             );
 
-            $statement->execute([$requestId]);
+            $statement->execute([
+
+                $requestId,
+
+                $postId
+
+            ]);
 
             if ($statement->rowCount() !== 1) {
 
                 throw new DomainException(
 
-                    'Trạng thái yêu cầu đã thay đổi.',
+                    'Trạng thái yêu cầu đã thay đổi hoặc chưa đủ điều kiện hoàn tất.',
 
                     409
 
@@ -1281,7 +1349,15 @@ try {
 
                     'finding_owner'
 
-                 )"
+                 )
+
+                 AND approved_at IS NOT NULL
+
+                 AND returned_at IS NULL
+
+                 AND is_hidden = 0
+
+                 AND deleted_at IS NULL"
 
             );
 
@@ -1291,13 +1367,16 @@ try {
 
                 throw new DomainException(
 
-                    'Không thể cập nhật trạng thái bài đăng.',
+                    'Bài đăng không còn đủ điều kiện để xác nhận trao trả.',
 
                     409
 
                 );
 
             }
+
+
+            // Lưu lịch sử hoàn tất yêu cầu.
 
             saveHistory(
 
@@ -1340,6 +1419,8 @@ try {
 
                  AND status = 'processing'
 
+                 ORDER BY id ASC
+
                  FOR UPDATE"
 
             );
@@ -1371,9 +1452,17 @@ try {
 
                      requester_contact_consent = 0,
 
-                     owner_contact_consent = 0
+                     owner_contact_consent = 0,
 
-                 WHERE id = ?"
+                     requester_handover_confirmed = 0,
+
+                     owner_handover_confirmed = 0
+
+                 WHERE id = ?
+
+                 AND post_id = ?
+
+                 AND status = 'processing'"
 
             );
 
@@ -1389,9 +1478,26 @@ try {
 
                     $closeReason,
 
-                    $otherId
+                    $otherId,
+
+                    $postId
 
                 ]);
+
+                if ($closeStatement->rowCount() !== 1) {
+
+                    throw new DomainException(
+
+                        'Trạng thái yêu cầu liên quan đã thay đổi. Vui lòng thử lại.',
+
+                        409
+
+                    );
+
+                }
+
+
+                // Lưu lịch sử đóng yêu cầu.
 
                 saveHistory(
 
@@ -1410,6 +1516,9 @@ try {
                     $closeReason
 
                 );
+
+
+                // Thông báo cho người gửi yêu cầu.
 
                 sendNotification(
 
