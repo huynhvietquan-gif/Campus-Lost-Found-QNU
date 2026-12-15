@@ -1,0 +1,34 @@
+# ==========================================
+# BAO MAT THU MUC UPLOADS
+# ==========================================
+
+# 1. Khong hien thi danh sach file
+
+Options -Indexes -ExecCGI
+
+
+# 2. Chi cho phep truy cap file hinh anh
+
+<FilesMatch "(?i)^(?!.*\.(jpg|jpeg|png|webp)$).*$">
+
+    Require all denied
+
+</FilesMatch>
+
+
+# 3. Chan cac tep co phan mo rong thuc thi
+
+<FilesMatch "(?i)\.(php[0-9]*|phtml|phar|cgi|pl|py|sh|asp|aspx|jsp)(\.|$)">
+
+    Require all denied
+
+</FilesMatch>
+
+
+# 4. Khong tu dong suy doan MIME
+
+<IfModule mod_headers.c>
+
+    Header always set X-Content-Type-Options "nosniff"
+
+</IfModule>

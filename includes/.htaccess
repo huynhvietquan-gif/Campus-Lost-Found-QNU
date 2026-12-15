@@ -1,0 +1,50 @@
+# ==========================================
+# CAMPUS LOST & FOUND - QNU
+# BAO MAT APACHE
+# ==========================================
+
+# 1. Khong hien thi danh sach thu muc
+
+Options -Indexes
+
+
+# 2. Chan truy cap cac file cau hinh rieng tu
+
+<FilesMatch "(?i)^(\..*|composer\.(json|lock)|README\.md)$">
+
+    Require all denied
+
+</FilesMatch>
+
+
+# 3. Chan truy cap file database va sao luu
+
+<FilesMatch "(?i)\.(sql|log|bak|zip|env|ini)$">
+
+    Require all denied
+
+</FilesMatch>
+
+
+# 4. Chan truy cap file kiem thu email
+
+<FilesMatch "^(test-mail|test-smtp)\.php$">
+
+    Require all denied
+
+</FilesMatch>
+
+
+# 5. Bo sung HTTP Security Headers
+
+<IfModule mod_headers.c>
+
+    Header always set X-Content-Type-Options "nosniff"
+
+    Header always set X-Frame-Options "DENY"
+
+    Header always set Referrer-Policy "no-referrer"
+
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+</IfModule>
