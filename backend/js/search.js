@@ -308,9 +308,22 @@ const limit = 4;
         );
 
         detail.href =
-            BASE_URL
-            + 'backend/php/home.php?page=detail&id='
-            + encodeURIComponent(post.id);
+    BASE_URL
+    + 'backend/php/home.php?page=detail&id='
+    + encodeURIComponent(post.id);
+
+// Lưu bộ lọc trước khi xem chi tiết
+detail.addEventListener('click', function () {
+
+    const savedParams =
+        activeSearchParams || buildParams();
+
+    sessionStorage.setItem(
+        'hao_search_filters',
+        savedParams.toString()
+    );
+
+});
 
         body.append(
             heading,
@@ -802,9 +815,63 @@ const limit = 4;
 
     try {
 
-        await loadFilters();
+    await loadFilters();
 
-    } catch (error) {
+    // Khôi phục bộ lọc khi quay lại từ trang chi tiết
+    const shouldRestore = sessionStorage.getItem(
+        'hao_restore_search'
+    ) === '1';
+
+    const savedFilters = sessionStorage.getItem(
+        'hao_search_filters'
+    );
+
+    // Chỉ khôi phục một lần
+    sessionStorage.removeItem('hao_restore_search');
+
+    sessionStorage.removeItem('hao_search_filters');
+
+    if (
+        !signal.aborted &&
+        shouldRestore &&
+        savedFilters &&
+        !initialParams.has('keyword')
+    ) {
+
+        const saved = new URLSearchParams(
+            savedFilters
+        );
+
+        keyword.value =
+            saved.get('keyword') || '';
+
+        category.value =
+            saved.get('category_id') || '';
+
+        location.value =
+            saved.get('location') || '';
+
+        type.value =
+            saved.get('post_type') || '';
+
+        status.value =
+            saved.get('status') || '';
+
+        time.value =
+            saved.get('time') || '';
+
+        fromDate.value =
+            saved.get('from_date') || '';
+
+        toDate.value =
+            saved.get('to_date') || '';
+
+        dateRange.hidden =
+            time.value !== 'custom';
+
+    }
+
+} catch (error) {
 
         if (!signal.aborted) {
 
