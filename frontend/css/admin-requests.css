@@ -539,6 +539,33 @@
     text-align: center;
     overflow-wrap: anywhere;
 }
+/* Nội dung mô tả bằng chứng */
+
+.ar-page .ar-evidence-card .ar-evidence-description {
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    white-space: pre-wrap;
+}
+
+/* Thông tin dung lượng và thời gian */
+
+.ar-page .ar-evidence-card .ar-evidence-meta {
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Thông báo ảnh bằng chứng bị lỗi */
+
+.ar-page .ar-evidence-card .ar-evidence-error {
+    padding: 20px 5px;
+    background: #fef2f2;
+    color: #dc2626;
+    border-radius: 6px;
+    font-size: 12px;
+}
 
 /* ==========================================
    10. TIẾN TRÌNH TRAO TRẢ

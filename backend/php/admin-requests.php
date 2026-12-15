@@ -95,24 +95,31 @@ function arFilters(): array
 
     if ($keyword !== '') {
 
-        $search = '%' . $keyword . '%';
+    // Xử lý ký tự đặc biệt trong câu lệnh LIKE
+    $escapedKeyword = str_replace(
+        ['!', '%', '_'],
+        ['!!', '!%', '!_'],
+        $keyword
+    );
+
+    $search = '%' . $escapedKeyword . '%';
 
         $where[] = "(
-            CONCAT(
-                'YC',
-                LPAD(
-                    r.id,
-                    GREATEST(
-                        3,
-                        CHAR_LENGTH(CAST(r.id AS CHAR))
-                    ),
-                    '0'
-                )
-            ) LIKE ?
-            OR p.title LIKE ?
-            OR requester.full_name LIKE ?
-            OR owner.full_name LIKE ?
-        )";
+    CONCAT(
+        'YC',
+        LPAD(
+            r.id,
+            GREATEST(
+                3,
+                CHAR_LENGTH(CAST(r.id AS CHAR))
+            ),
+            '0'
+        )
+    ) LIKE ? ESCAPE '!'
+    OR p.title LIKE ? ESCAPE '!'
+    OR requester.full_name LIKE ? ESCAPE '!'
+    OR owner.full_name LIKE ? ESCAPE '!'
+)";
 
         array_push(
 
