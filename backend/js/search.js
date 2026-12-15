@@ -480,32 +480,64 @@ const limit = 4;
 
     function validateDates() {
 
-        if (time.value !== 'custom') {
+    message.textContent = '';
 
-            return true;
+    // Kiểm tra độ dài từ khóa
+    const searchKeyword = keyword.value.trim();
 
-        }
+    if (Array.from(searchKeyword).length > 200) {
 
-        if (!fromDate.value || !toDate.value) {
+        message.textContent =
+            'Từ khóa không được vượt quá 200 ký tự.';
 
-            message.textContent =
-                'Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.';
+        keyword.focus();
 
-            return false;
+        return false;
 
-        }
+    }
 
-        if (fromDate.value > toDate.value) {
-
-            message.textContent =
-                'Ngày bắt đầu không được lớn hơn ngày kết thúc.';
-
-            return false;
-
-        }
+    // Không cần kiểm tra ngày nếu không chọn tùy chỉnh
+    if (time.value !== 'custom') {
 
         return true;
+
     }
+
+    // Kiểm tra ngày không hợp lệ
+    if (
+        fromDate.validity.badInput ||
+        toDate.validity.badInput
+    ) {
+
+        message.textContent =
+            'Ngày tìm kiếm không hợp lệ.';
+
+        return false;
+
+    }
+
+    // Kiểm tra đã nhập đầy đủ ngày hay chưa
+    if (!fromDate.value || !toDate.value) {
+
+        message.textContent =
+            'Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.';
+
+        return false;
+
+    }
+
+    // Kiểm tra thứ tự ngày
+    if (fromDate.value > toDate.value) {
+
+        message.textContent =
+            'Ngày bắt đầu không được lớn hơn ngày kết thúc.';
+
+        return false;
+
+    }
+
+    return true;
+}
 
     // ======================================
     // 13. TÌM KIẾM BÀI ĐĂNG
@@ -677,26 +709,45 @@ const limit = 4;
 
     time.addEventListener('change', function () {
 
-        dateRange.hidden = time.value !== 'custom';
+    const isCustom = time.value === 'custom';
+
+    dateRange.hidden = !isCustom;
+
+    message.textContent = '';
+
+    // Kiểm tra khoảng thời gian trước khi tìm kiếm
+    if (isCustom && !validateDates()) {
+
+        return;
+
+    }
+
+    loadPosts();
+
+});
+
+// Kiểm tra khi người dùng thay đổi ngày
+[fromDate, toDate].forEach(function (element) {
+
+    element.addEventListener('change', function () {
 
         if (time.value !== 'custom') {
 
-            loadPosts();
+            return;
 
         }
+
+        if (!validateDates()) {
+
+            return;
+
+        }
+
+        loadPosts();
+
     });
 
-    [fromDate, toDate].forEach(function (element) {
-
-        element.addEventListener('change', function () {
-
-            if (fromDate.value && toDate.value) {
-
-                loadPosts();
-
-            }
-        });
-    });
+});
 
     // ======================================
     // 16. XÓA BỘ LỌC
