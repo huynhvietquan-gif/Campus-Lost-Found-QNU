@@ -412,109 +412,332 @@ if (($_POST['action'] ?? '') === 'change_password') {
             );
         }
 
+        
         // 9. Xử lý ảnh đại diện
-        $path = $user['avatar'];
 
-        $upload = $_FILES['avatar'] ?? null;
+$path = $user['avatar'];
 
+$upload = $_FILES['avatar'] ?? null;
+
+if ($upload !== null) {
+
+    // Kiểm tra cấu trúc dữ liệu tải lên.
+    if (
+        !is_array($upload)
+        || !is_int($upload['error'] ?? null)
+        || !is_string($upload['tmp_name'] ?? null)
+    ) {
+        fail(
+            'Dữ liệu ảnh đại diện không hợp lệ.',
+            422
+        );
+    }
+
+    if ($upload['error'] !== UPLOAD_ERR_NO_FILE) {
+
+        // Kiểm tra lỗi dung lượng.
         if (
-            $upload
-            && $upload['error'] !== UPLOAD_ERR_NO_FILE
+            $upload['error'] === UPLOAD_ERR_INI_SIZE
+            || $upload['error'] === UPLOAD_ERR_FORM_SIZE
         ) {
 
-            if (
-                $upload['error'] !== UPLOAD_ERR_OK
-                || $upload['size'] > 2097152
-                || !is_uploaded_file($upload['tmp_name'])
-            ) {
-                fail(
-                    'Ảnh không hợp lệ hoặc vượt quá 2MB.',
-                    422
-                );
-            }
-
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-
-            $mime = $finfo->file($upload['tmp_name']);
-
-            $allowedTypes = [
-                'image/jpeg' => 'jpg',
-                'image/png' => 'png'
-            ];
-
-            $ext = $allowedTypes[$mime] ?? null;
-
-            $info = @getimagesize(
-                $upload['tmp_name']
+            fail(
+                'Ảnh đại diện vượt quá giới hạn dung lượng.',
+                422
             );
-
-            if (
-                !$ext
-                || !$info
-                || $info[0] > 4096
-                || $info[1] > 4096
-            ) {
-                fail('Ảnh JPG/PNG không hợp lệ.', 422);
-            }
-
-            // Thư mục lưu ảnh
-            $dir = ROOT_PATH . '/uploads/avatars';
-
-            if (
-                !is_dir($dir)
-                && !mkdir($dir, 0755, true)
-                && !is_dir($dir)
-            ) {
-                throw new RuntimeException(
-                    'Không thể tạo thư mục ảnh.'
-                );
-            }
-
-            $filename =
-                bin2hex(random_bytes(24)) . '.' . $ext;
-
-            $target = $dir . '/' . $filename;
-
-            if (
-                !move_uploaded_file(
-                    $upload['tmp_name'],
-                    $target
-                )
-            ) {
-                throw new RuntimeException(
-                    'Không thể lưu ảnh đại diện.'
-                );
-            }
-
-            $newFile = $target;
-
-            $path = 'uploads/avatars/' . $filename;
         }
 
+        // Kiểm tra lỗi tải lên.
+        if (
+            $upload['error'] !== UPLOAD_ERR_OK
+            || !is_uploaded_file($upload['tmp_name'])
+        ) {
+
+            fail(
+                'Không thể tải ảnh đại diện lên.',
+                422
+            );
+        }
+
+        // Kiểm tra dung lượng thực tế.
+        $actualSize = filesize(
+            $upload['tmp_name']
+        );
+
+        $maxSize = 2 * 1024 * 1024;
+
+        if (
+            $actualSize === false
+            || $actualSize <= 0
+        ) {
+
+            fail(
+                'Tệp ảnh không có dữ liệu.',
+                422
+            );
+        }
+
+        if ($actualSize > $maxSize) {
+
+            fail(
+                'Ảnh đại diện không được vượt quá 2MB.',
+                422
+            );
+        }
+
+        // Kiểm tra MIME thực tế.
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+
+        $mime = $finfo->file(
+            $upload['tmp_name']
+        );
+
+        $allowedTypes = [
+
+            'image/jpeg' => 'jpg',
+
+            'image/png' => 'png'
+
+        ];
+
+        $ext = $allowedTypes[$mime] ?? null;
+
+        // Kiểm tra cấu trúc và kích thước ảnh.
+        $info = @getimagesize(
+            $upload['tmp_name']
+        );
+
+        if (
+            !$ext
+            || !$info
+            || ($info['mime'] ?? '') !== $mime
+            || $info[0] <= 0
+            || $info[1] <= 0
+            || $info[0] > 4096
+            || $info[1] > 4096
+        ) {
+
+            fail(
+                'Ảnh JPG/PNG không hợp lệ.',
+                422
+            );
+        }
+
+        // Kiểm tra thư mục lưu ảnh.
+        $dir = ROOT_PATH . '/uploads/avatars';
+
+        if (
+            !is_dir($dir)
+            && !mkdir($dir, 0755, true)
+            && !is_dir($dir)
+        ) {
+
+            throw new RuntimeException(
+                'Không thể tạo thư mục ảnh.'
+            );
+        }
+
+        if (!is_writable($dir)) {
+
+            throw new RuntimeException(
+                'Thư mục ảnh không có quyền ghi.'
+            );
+        }
+
+        // Tạo tên ảnh ngẫu nhiên.
+        $filename =
+
+            bin2hex(random_bytes(24))
+
+            . '.'
+
+            . $ext;
+
+        $target = $dir . '/' . $filename;
+
+        // Lưu ảnh đại diện.
+        if (
+            !move_uploaded_file(
+                $upload['tmp_name'],
+                $target
+            )
+        ) {
+
+            throw new RuntimeException(
+                'Không thể lưu ảnh đại diện.'
+            );
+        }
+
+        $newFile = $target;
+
+        $path = 'uploads/avatars/' . $filename;
+    }
+}
+
         // 10. Cập nhật database
+
+        $pdo->beginTransaction();
+
+        // Khóa tài khoản để tránh cập nhật đồng thời.
+        $lockStatement = $pdo->prepare(
+
+            "SELECT avatar, status, role
+            FROM users
+            WHERE id = :id
+            FOR UPDATE"
+
+        );
+
+        $lockStatement->execute([
+
+            'id' => $id
+
+        ]);
+
+        $currentUser = $lockStatement->fetch(
+            PDO::FETCH_ASSOC
+        );
+
+        // Kiểm tra lại trạng thái tài khoản.
+        if (
+            !$currentUser
+            || $currentUser['status'] !== 'active'
+            || $currentUser['role'] !== 'user'
+        ) {
+
+            throw new RuntimeException(
+                'Tài khoản không còn quyền cập nhật.'
+            );
+        }
+
+        // Lấy đường dẫn ảnh cũ mới nhất.
+        $oldAvatar = $currentUser['avatar'];
+
+        // Nếu không tải ảnh mới thì giữ ảnh hiện tại.
+        if ($newFile === null) {
+
+            $path = $oldAvatar;
+        }
+
+        // Cập nhật thông tin hồ sơ.
         $sql = "UPDATE users
+
                 SET full_name = :name,
+
                     phone = :phone,
-                    avatar = :avatar
+
+                    avatar = :avatar,
+
+                    updated_at = NOW()
+
                 WHERE id = :id
+
                 AND status = 'active'
+
                 AND role = 'user'";
 
         $update = $pdo->prepare($sql);
 
         $update->execute([
+
             'name' => $name,
+
             'phone' => $phone,
+
             'avatar' => $path,
+
             'id' => $id
+
         ]);
 
+        // Hoàn tất cập nhật database.
+        $pdo->commit();
+
+        // Đánh dấu ảnh mới đã được lưu thành công.
         $newFile = null;
 
+
+        // ==========================================
+        // 10.1. XÓA ẢNH ĐẠI DIỆN CŨ
+        // ==========================================
+
+        if (
+            is_string($oldAvatar)
+            && $oldAvatar !== $path
+            && preg_match(
+                '~^uploads/avatars/[a-f0-9]{48}\.(jpg|png)$~D',
+                $oldAvatar
+            )
+        ) {
+
+            try {
+
+                // Kiểm tra ảnh cũ còn được sử dụng không.
+                $checkAvatar = $pdo->prepare(
+
+                    "SELECT COUNT(*)
+                    FROM users
+                    WHERE avatar = ?"
+
+                );
+
+                $checkAvatar->execute([$oldAvatar]);
+
+                $referenceCount = (int)
+                    $checkAvatar->fetchColumn();
+
+                if ($referenceCount === 0) {
+
+                    $avatarDirectory = realpath(
+                        ROOT_PATH . '/uploads/avatars'
+                    );
+
+                    $oldFile = ROOT_PATH . '/' . $oldAvatar;
+
+                    $realOldFile = realpath($oldFile);
+
+                    if (
+                        $avatarDirectory !== false
+                        && $realOldFile !== false
+                        && dirname($realOldFile) === $avatarDirectory
+                        && is_file($realOldFile)
+                        && !is_link($oldFile)
+                    ) {
+
+                        if (!@unlink($realOldFile)) {
+
+                            error_log(
+                                'PROFILE: Cannot remove old avatar.'
+                            );
+                        }
+                    }
+                }
+
+            } catch (Throwable $cleanupError) {
+
+                // Không báo cập nhật thất bại vì
+                // database đã được cập nhật thành công.
+
+                error_log(
+                    'PROFILE_AVATAR_CLEANUP: '
+                    . $cleanupError->getMessage()
+                );
+            }
+        }
+
+
+        // ==========================================
+        // 10.2. ĐỒNG BỘ THÔNG TIN TRẢ VỀ
+        // ==========================================
+
         $user['full_name'] = $name;
+
         $user['phone'] = $phone;
+
         $user['avatar'] = $path;
-    }
+
+        $_SESSION['full_name'] = $name;
+            }
 
     unset($user['status']);
 
@@ -544,16 +767,44 @@ if (($_POST['action'] ?? '') === 'change_password') {
 
 } catch (Throwable $error) {
 
-    if ($newFile && is_file($newFile)) {
-        unlink($newFile);
+    // Hoàn tác nếu transaction chưa hoàn tất.
+    if (
+        isset($pdo)
+        && $pdo instanceof PDO
+        && $pdo->inTransaction()
+    ) {
+
+        $pdo->rollBack();
+    }
+
+    // Xóa ảnh mới nếu cập nhật thất bại.
+    if (
+        is_string($newFile)
+        && is_file($newFile)
+        && !is_link($newFile)
+    ) {
+
+        if (!@unlink($newFile)) {
+
+            error_log(
+                'PROFILE: Cannot remove temporary avatar.'
+            );
+        }
     }
 
     error_log(
-        'PROFILE: ' . $error->getMessage()
+
+        'PROFILE: '
+
+        . $error->getMessage()
+
     );
 
     fail(
+
         'Không thể xử lý hồ sơ. Vui lòng thử lại.',
+
         500
+
     );
 }
