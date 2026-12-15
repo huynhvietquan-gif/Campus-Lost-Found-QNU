@@ -1,21 +1,18 @@
-
 <?php
 
 // ==========================================
 // 1. KHỞI TẠO SESSION
 // ==========================================
 
-if (session_status() === PHP_SESSION_NONE) {
-
-    session_start();
-
-}
+require_once __DIR__ . '/../../config/config.php';
 
 header(
     'Content-Type: application/json; charset=UTF-8'
 );
 
 header('Cache-Control: no-store');
+
+header('X-Content-Type-Options: nosniff');
 
 
 // ==========================================
@@ -39,10 +36,14 @@ function respond(
 
 
 // ==========================================
-// 3. KIỂM TRA PHƯƠNG THỨC POST
+// 3. KIỂM TRA PHƯƠNG THỨC
 // ==========================================
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (
+    ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+) {
+
+    header('Allow: POST');
 
     respond([
 
@@ -57,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 
 // ==========================================
-// 4. KIỂM TRA TOKEN CSRF
+// 4. KIỂM TRA CSRF TOKEN
 // ==========================================
 
 $csrfToken = $_POST['csrf_token'] ?? '';
@@ -91,84 +92,73 @@ if (
 
 
 // ==========================================
-// 5. XÓA TOKEN GHI NHỚ ĐĂNG NHẬP
+// 5. THU HỒI TOKEN GHI NHỚ ĐĂNG NHẬP
 // ==========================================
-
-// Tên cookie phải trùng với login.php.
 
 $rememberCookieName = 'remember_login';
 
 $rememberCookie =
     $_COOKIE[$rememberCookieName] ?? '';
 
-if (is_string($rememberCookie)
-    && $rememberCookie !== '') {
+$secureCookie =
+
+    !empty($_SERVER['HTTPS'])
+
+    && $_SERVER['HTTPS'] !== 'off';
+
+$revocationFailed = false;
+
+if (
+
+    is_string($rememberCookie)
+
+    && preg_match(
+
+        '/^([a-f0-9]{32}):([a-f0-9]{64})$/D',
+
+        $rememberCookie,
+
+        $matches
+
+    )
+
+) {
 
     try {
 
         require_once
-    __DIR__ . '/../../config/config.php';
+            __DIR__ . '/../../config/database.php';
 
-require_once
-    __DIR__ . '/../../config/database.php';
+        $statement = $pdo->prepare(
 
-        // Token có cấu trúc selector:validator.
+            "DELETE FROM remember_tokens
+             WHERE selector = :selector
+             AND token_hash = :token_hash"
 
-        $parts = explode(
-            ':',
-            $rememberCookie,
-            2
         );
 
-        if (
-            count($parts) === 2
-            && preg_match(
-                '/^[a-f0-9]{32}$/i',
-                $parts[0]
+        $statement->execute([
+
+            'selector' => $matches[1],
+
+            'token_hash' => hash(
+                'sha256',
+                $matches[2]
             )
-            && isset($_SESSION['user_id'])
-        ) {
 
-            $statement = $pdo->prepare(
+        ]);
 
-                "DELETE FROM remember_tokens
+    } catch (Throwable $error) {
 
-                 WHERE selector = :selector
-
-                 AND user_id = :user_id"
-
-            );
-
-            $statement->execute([
-
-                'selector' => $parts[0],
-
-                'user_id' => $_SESSION['user_id']
-
-            ]);
-
-        } else {
-
-            throw new RuntimeException(
-                'Cấu trúc cookie không hợp lệ.'
-            );
-
-        }
-
-    } catch (Throwable $e) {
+        $revocationFailed = true;
 
         error_log(
-            'LOGOUT ERROR: ' . $e->getMessage()
+
+            'LOGOUT_TOKEN_ERROR: '
+
+            . $error->getMessage()
+
         );
-
-        respond([
-
-            'success' => false,
-
-            'message' =>
-                'Không thể thu hồi token đăng nhập.'
-
-        ], 500);
 
     }
 
@@ -178,6 +168,33 @@ require_once
 // ==========================================
 // 6. XÓA COOKIE GHI NHỚ ĐĂNG NHẬP
 // ==========================================
+
+// Đường dẫn phải trùng với login.php.
+
+setcookie(
+
+    $rememberCookieName,
+
+    '',
+
+    [
+
+        'expires' => time() - 3600,
+
+        'path' => '/timkiemdothatlac/',
+
+        'secure' => $secureCookie,
+
+        'httponly' => true,
+
+        'samesite' => 'Lax'
+
+    ]
+
+);
+
+// Xóa thêm Cookie ở đường dẫn cũ
+// để tương thích với phiên bản trước.
 
 setcookie(
 
@@ -191,6 +208,8 @@ setcookie(
 
         'path' => '/',
 
+        'secure' => $secureCookie,
+
         'httponly' => true,
 
         'samesite' => 'Lax'
@@ -198,6 +217,8 @@ setcookie(
     ]
 
 );
+
+unset($_COOKIE[$rememberCookieName]);
 
 
 // ==========================================
@@ -251,13 +272,20 @@ session_destroy();
 
 
 // ==========================================
-// 10. THÔNG BÁO THÀNH CÔNG
+// 10. TRẢ KẾT QUẢ
 // ==========================================
 
 respond([
 
     'success' => true,
 
-    'message' => 'Đăng xuất thành công.'
+    'message' => $revocationFailed
+
+        ? 'Đã đăng xuất khỏi trình duyệt. '
+          . 'Không thể thu hồi token trên máy chủ.'
+
+        : 'Đăng xuất thành công.',
+
+    'token_revoked' => !$revocationFailed
 
 ]);

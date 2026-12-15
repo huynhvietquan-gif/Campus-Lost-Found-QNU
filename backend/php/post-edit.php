@@ -118,9 +118,13 @@ require_once __DIR__ . '/../../config/database.php';
 // 7. CẤU HÌNH HÌNH ẢNH
 // ==========================================
 
+require_once __DIR__ . '/../../includes/system-settings.php';
+
 $maxImages = 5;
 
-$maxSize = 5 * 1024 * 1024;
+$maxSizeMb = 5;
+
+$maxSize = $maxSizeMb * 1024 * 1024;
 
 $uploadDirectory =
 
@@ -332,6 +336,13 @@ function getPostVersion(array $post, array $images): string
 // ==========================================
 
 try {
+    $settings = getSystemSettings($pdo);
+
+$maxImages = (int) $settings['max_post_images'];
+
+$maxSizeMb = (int) $settings['max_image_size_mb'];
+
+$maxSize = $maxSizeMb * 1024 * 1024;
 
     // Kiểm tra tài khoản
 
@@ -477,7 +488,10 @@ try {
 
             'categories' => $categories,
 
-            'images' => $images
+            'images' => $images,
+            'max_images' => $maxImages,
+
+'max_image_size_mb' => $maxSizeMb
 
         ]);
 
@@ -726,7 +740,10 @@ $fileSize = $files['size'][$index];
 
             if ($fileSize <= 0 || $fileSize > $maxSize) {
 
-                fail('Mỗi hình ảnh không được vượt quá 5MB.');
+                fail(
+    'Mỗi hình ảnh không được vượt quá '
+    . $maxSizeMb . ' MB.'
+);
 
             }
 
@@ -802,7 +819,10 @@ if (
 
     if (count($keepIds) + count($newFiles) > $maxImages) {
 
-        fail('Tổng số hình ảnh không được vượt quá 5.');
+        fail(
+    'Tổng số hình ảnh không được vượt quá '
+    . $maxImages . '.'
+);
 
     }
 

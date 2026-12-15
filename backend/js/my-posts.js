@@ -333,10 +333,10 @@ return data;
 
 
     // =========================================
-    // 10. TẠO HÌNH ẢNH BÀI ĐĂNG
-    // =========================================
+// 10. TẠO HÌNH ẢNH BÀI ĐĂNG
+// =========================================
 
-    function createImage(path, title) {
+function createImage(path, title) {
 
     const wrapper = createElement(
         'div',
@@ -381,7 +381,7 @@ return data;
 
     }
 
-    // Kiểm tra an toàn đường dẫn.
+    // Kiểm tra an toàn đường dẫn ảnh.
     if (
         url.origin !== window.location.origin ||
         !url.pathname.startsWith(
@@ -391,31 +391,45 @@ return data;
         return wrapper;
     }
 
+    // Khởi tạo hình ảnh.
     const image = document.createElement('img');
 
     image.alt = title || 'Ảnh đồ vật';
 
     image.loading = 'eager';
 
-    // Chỉ hiển thị ảnh sau khi tải thành công.
-    image.hidden = true;
+    image.decoding = 'async';
 
+    image.hidden = false;
+
+    // Hiển thị ảnh khi tải thành công.
     function showImage() {
 
         image.hidden = false;
 
         placeholder.hidden = true;
 
+        placeholder.style.display = 'none';
+
     }
 
+    // Hiển thị ảnh mặc định khi tải thất bại.
     function showPlaceholder() {
 
         image.hidden = true;
 
         placeholder.hidden = false;
 
+        placeholder.style.display = '';
+
+        console.warn(
+            'Không thể tải ảnh đồ vật:',
+            url.href
+        );
+
     }
 
+    // Đăng ký sự kiện tải ảnh.
     image.addEventListener('load', showImage);
 
     image.addEventListener('error', showPlaceholder);
@@ -424,7 +438,7 @@ return data;
 
     image.src = url.href;
 
-    // Xử lý trường hợp ảnh đã có trong bộ nhớ đệm.
+    // Xử lý ảnh đã có trong bộ nhớ đệm.
     if (image.complete) {
 
         if (image.naturalWidth > 0) {

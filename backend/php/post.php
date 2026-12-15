@@ -104,9 +104,7 @@ if (!$userId) {
 // 5. KHAI BÁO GIỚI HẠN HÌNH ẢNH
 // ==========================================
 
-const MAX_POST_IMAGES = 5;
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const MAX_IMAGE_PIXELS = 25000000;
 
@@ -124,6 +122,15 @@ try {
 
 require_once
     __DIR__ . '/../../config/database.php';
+    require_once __DIR__ . '/../../includes/system-settings.php';
+
+$settings = getSystemSettings($pdo);
+
+$maxImages = (int) $settings['max_post_images'];
+
+$maxSizeMb = (int) $settings['max_image_size_mb'];
+
+$maxSize = $maxSizeMb * 1024 * 1024;
 
     if (
         !isset($pdo) ||
@@ -279,9 +286,9 @@ require_once
 
             'categories' => $categories,
 
-            'max_images' => MAX_POST_IMAGES,
+            'max_images' => $maxImages,
 
-            'max_image_size_mb' => 5
+            'max_image_size_mb' => $maxSizeMb
 
         ]);
 
@@ -665,12 +672,12 @@ foreach ($requiredFields as $field) {
 
         $totalFiles = count($files['name']);
 
-        if ($totalFiles > MAX_POST_IMAGES) {
+        if ($totalFiles > $maxImages) {
 
             respond([
                 'success' => false,
                 'message' =>
-                    'Chỉ được tải tối đa 5 hình ảnh.'
+                    'Chỉ được tải tối đa ' . $maxImages . ' hình ảnh.'
             ], 422);
 
         }
@@ -735,13 +742,14 @@ $error = $files['error'][$i];
             if (
                 $size === false ||
                 $size <= 0 ||
-                $size > MAX_IMAGE_SIZE
+                $size > $maxSize
             ) {
 
                 respond([
                     'success' => false,
                     'message' =>
-                        'Mỗi ảnh không được vượt quá 5 MB.'
+                        'Mỗi ảnh không được vượt quá '
+                        . $maxSizeMb . ' MB.'
                 ], 422);
 
             }

@@ -24,10 +24,13 @@ window.initSearchPage = async function (root, signal) {
     const submit = root.querySelector('#searchSubmit');
 
     let offset = 0;
-    let busy = false;
-    let hasMore = false;
+let busy = false;
+let hasMore = false;
 
-    const limit = 4;
+// Lưu bộ lọc của lần tìm kiếm hiện tại
+let activeSearchParams = null;
+
+const limit = 4;
 
     // ======================================
     // 1. TRẠNG THÁI BÀI ĐĂNG
@@ -305,9 +308,22 @@ window.initSearchPage = async function (root, signal) {
         );
 
         detail.href =
-            BASE_URL
-            + 'backend/php/home.php?page=detail&id='
-            + encodeURIComponent(post.id);
+    BASE_URL
+    + 'backend/php/home.php?page=detail&id='
+    + encodeURIComponent(post.id);
+
+// Lưu bộ lọc trước khi xem chi tiết
+detail.addEventListener('click', function () {
+
+    const savedParams =
+        activeSearchParams || buildParams();
+
+    sessionStorage.setItem(
+        'hao_search_filters',
+        savedParams.toString()
+    );
+
+});
 
         body.append(
             heading,
@@ -477,32 +493,64 @@ window.initSearchPage = async function (root, signal) {
 
     function validateDates() {
 
-        if (time.value !== 'custom') {
+    message.textContent = '';
 
-            return true;
+    // Kiểm tra độ dài từ khóa
+    const searchKeyword = keyword.value.trim();
 
-        }
+    if (Array.from(searchKeyword).length > 200) {
 
-        if (!fromDate.value || !toDate.value) {
+        message.textContent =
+            'Từ khóa không được vượt quá 200 ký tự.';
 
-            message.textContent =
-                'Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.';
+        keyword.focus();
 
-            return false;
+        return false;
 
-        }
+    }
 
-        if (fromDate.value > toDate.value) {
-
-            message.textContent =
-                'Ngày bắt đầu không được lớn hơn ngày kết thúc.';
-
-            return false;
-
-        }
+    // Không cần kiểm tra ngày nếu không chọn tùy chỉnh
+    if (time.value !== 'custom') {
 
         return true;
+
     }
+
+    // Kiểm tra ngày không hợp lệ
+    if (
+        fromDate.validity.badInput ||
+        toDate.validity.badInput
+    ) {
+
+        message.textContent =
+            'Ngày tìm kiếm không hợp lệ.';
+
+        return false;
+
+    }
+
+    // Kiểm tra đã nhập đầy đủ ngày hay chưa
+    if (!fromDate.value || !toDate.value) {
+
+        message.textContent =
+            'Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.';
+
+        return false;
+
+    }
+
+    // Kiểm tra thứ tự ngày
+    if (fromDate.value > toDate.value) {
+
+        message.textContent =
+            'Ngày bắt đầu không được lớn hơn ngày kết thúc.';
+
+        return false;
+
+    }
+
+    return true;
+}
 
     // ======================================
     // 13. TÌM KIẾM BÀI ĐĂNG
@@ -510,115 +558,136 @@ window.initSearchPage = async function (root, signal) {
 
     async function loadPosts(append = false) {
 
-        if (busy || signal.aborted) {
+    if (busy || signal.aborted) {
+        return;
+    }
 
-            return;
-
-        }
+    // Tìm kiếm mới
+    if (!append) {
 
         if (!validateDates()) {
-
             return;
-
         }
 
-        if (!append) {
+        offset = 0;
+        hasMore = false;
 
-            offset = 0;
+        // Lưu bộ lọc của lần tìm kiếm mới
+        activeSearchParams = buildParams();
 
-            hasMore = false;
+        results.replaceChildren();
+
+        count.textContent = 'Đang tìm kiếm...';
+
+        more.hidden = true;
+
+    } else {
+
+        // Chỉ tải thêm khi còn dữ liệu
+        if (!hasMore || !activeSearchParams) {
+            return;
+        }
+
+    }
+
+    message.textContent = '';
+
+    setBusy(true);
+
+    try {
+
+        // Sử dụng bộ lọc đã được lưu
+        const params = new URLSearchParams(
+            activeSearchParams
+        );
+
+        // Cập nhật vị trí phân trang
+        params.set('offset', String(offset));
+
+        params.set('limit', String(limit));
+
+        const data = await request(params);
+
+        if (signal.aborted) {
+            return;
+        }
+
+        count.textContent =
+            'Tìm thấy ' + data.total + ' bài đăng';
+
+        data.posts.forEach(function (post) {
+
+            results.appendChild(
+                createPostCard(post)
+            );
+
+        });
+
+        offset += data.posts.length;
+
+        // Dừng tải thêm nếu API không còn bài đăng
+        hasMore =
+            Boolean(data.has_more)
+            && data.posts.length > 0;
+
+        more.hidden = !hasMore;
+
+        if (data.total === 0) {
 
             results.replaceChildren();
 
-            count.textContent = 'Đang tìm kiếm...';
+            const empty = createElement(
+                'div',
+                'search-empty'
+            );
 
-            more.hidden = true;
+            empty.append(
+                createIcon('search-x'),
+
+                createElement(
+                    'h3',
+                    '',
+                    'Không tìm thấy đồ vật phù hợp'
+                ),
+
+                createElement(
+                    'p',
+                    '',
+                    'Hãy thử từ khóa hoặc bộ lọc khác.'
+                )
+            );
+
+            results.appendChild(empty);
 
         }
 
-        message.textContent = '';
+        initializeIcons();
 
-        setBusy(true);
+    } catch (error) {
 
-        try {
+        if (!signal.aborted) {
 
-            const data = await request(buildParams());
+            message.textContent = error.message;
 
-            if (signal.aborted) {
+            if (!append) {
 
-                return;
-
-            }
-
-            count.textContent =
-                'Tìm thấy ' + data.total + ' bài đăng';
-
-            data.posts.forEach(function (post) {
-
-                results.appendChild(
-                    createPostCard(post)
-                );
-
-            });
-
-            offset += data.posts.length;
-
-            hasMore = data.has_more;
-
-            more.hidden = !hasMore;
-
-            if (data.total === 0) {
-
-                const empty = createElement(
-                    'div',
-                    'search-empty'
-                );
-
-                empty.append(
-                    createIcon('search-x'),
-                    createElement(
-                        'h3',
-                        '',
-                        'Không tìm thấy đồ vật phù hợp'
-                    ),
-                    createElement(
-                        'p',
-                        '',
-                        'Hãy thử từ khóa hoặc bộ lọc khác.'
-                    )
-                );
-
-                results.appendChild(empty);
-
-            }
-
-            initializeIcons();
-
-        } catch (error) {
-
-            if (!signal.aborted) {
-
-                message.textContent = error.message;
-
-                if (!append) {
-
-                    count.textContent =
-                        'Không thể tải kết quả';
-
-                }
-
-            }
-
-        } finally {
-
-            if (!signal.aborted) {
-
-                setBusy(false);
+                count.textContent =
+                    'Không thể tải kết quả';
 
             }
 
         }
+
+    } finally {
+
+        if (!signal.aborted) {
+
+            setBusy(false);
+
+        }
+
     }
+}
 
     // ======================================
     // 14. XỬ LÝ TÌM KIẾM
@@ -653,26 +722,45 @@ window.initSearchPage = async function (root, signal) {
 
     time.addEventListener('change', function () {
 
-        dateRange.hidden = time.value !== 'custom';
+    const isCustom = time.value === 'custom';
+
+    dateRange.hidden = !isCustom;
+
+    message.textContent = '';
+
+    // Kiểm tra khoảng thời gian trước khi tìm kiếm
+    if (isCustom && !validateDates()) {
+
+        return;
+
+    }
+
+    loadPosts();
+
+});
+
+// Kiểm tra khi người dùng thay đổi ngày
+[fromDate, toDate].forEach(function (element) {
+
+    element.addEventListener('change', function () {
 
         if (time.value !== 'custom') {
 
-            loadPosts();
+            return;
 
         }
+
+        if (!validateDates()) {
+
+            return;
+
+        }
+
+        loadPosts();
+
     });
 
-    [fromDate, toDate].forEach(function (element) {
-
-        element.addEventListener('change', function () {
-
-            if (fromDate.value && toDate.value) {
-
-                loadPosts();
-
-            }
-        });
-    });
+});
 
     // ======================================
     // 16. XÓA BỘ LỌC
@@ -727,9 +815,63 @@ window.initSearchPage = async function (root, signal) {
 
     try {
 
-        await loadFilters();
+    await loadFilters();
 
-    } catch (error) {
+    // Khôi phục bộ lọc khi quay lại từ trang chi tiết
+    const shouldRestore = sessionStorage.getItem(
+        'hao_restore_search'
+    ) === '1';
+
+    const savedFilters = sessionStorage.getItem(
+        'hao_search_filters'
+    );
+
+    // Chỉ khôi phục một lần
+    sessionStorage.removeItem('hao_restore_search');
+
+    sessionStorage.removeItem('hao_search_filters');
+
+    if (
+        !signal.aborted &&
+        shouldRestore &&
+        savedFilters &&
+        !initialParams.has('keyword')
+    ) {
+
+        const saved = new URLSearchParams(
+            savedFilters
+        );
+
+        keyword.value =
+            saved.get('keyword') || '';
+
+        category.value =
+            saved.get('category_id') || '';
+
+        location.value =
+            saved.get('location') || '';
+
+        type.value =
+            saved.get('post_type') || '';
+
+        status.value =
+            saved.get('status') || '';
+
+        time.value =
+            saved.get('time') || '';
+
+        fromDate.value =
+            saved.get('from_date') || '';
+
+        toDate.value =
+            saved.get('to_date') || '';
+
+        dateRange.hidden =
+            time.value !== 'custom';
+
+    }
+
+} catch (error) {
 
         if (!signal.aborted) {
 
