@@ -526,22 +526,44 @@ window.initPostPage = function (
 
             // Thêm danh mục từ MySQL
 
-            data.categories.forEach(
-                function (item) {
+            // Đồng bộ giới hạn hình ảnh từ hệ thống.
 
-                    const option =
-                        document.createElement(
-                            "option"
-                        );
+MAX_IMAGES = Math.max(
+  1,
+  Math.min(5, Number(data.max_images) || 5)
+);
 
-                    option.value = item.id;
+MAX_SIZE =
+  Math.max(
+    1,
+    Math.min(5, Number(data.max_image_size_mb) || 5)
+  ) * 1024 * 1024;
 
-                    option.textContent = item.name;
+imageCount.textContent =
+  selectedImages.length + "/" + MAX_IMAGES + " ảnh";
 
-                    category.appendChild(option);
+const uploadLimitText = byId("uploadLimitText");
 
-                }
-            );
+if (uploadLimitText) {
+  uploadLimitText.textContent =
+    "Tối đa " +
+    MAX_IMAGES +
+    " ảnh, " +
+    MAX_SIZE / (1024 * 1024) +
+    " MB mỗi ảnh";
+}
+
+// Thêm danh mục từ hệ thống.
+
+data.categories.forEach(function (item) {
+  const option = document.createElement("option");
+
+  option.value = item.id;
+
+  option.textContent = item.name;
+
+  category.appendChild(option);
+});
 
 
             // Kiểm tra trang còn tồn tại
