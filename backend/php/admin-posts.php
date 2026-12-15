@@ -12,7 +12,10 @@ function apText(array $source, string $key): string
 {
     $value = $source[$key] ?? '';
 
-    if (!is_string($value)) {
+    if (
+        !is_string($value) ||
+        !mb_check_encoding($value, 'UTF-8')
+    ) {
         adminFail('Dữ liệu không hợp lệ.');
     }
 
@@ -729,17 +732,81 @@ try {
 
     if ($action === 'approve') {
 
-        if ($post['status'] !== 'pending') {
+    if ($post['status'] !== 'pending') {
 
-            $pdo->rollBack();
+        $pdo->rollBack();
 
-            adminFail('Chỉ được duyệt tin đang chờ duyệt.');
+        adminFail('Chỉ được duyệt tin đang chờ duyệt.');
 
-        }
+    }
 
-        $newStatus = $post['post_type'] === 'lost'
-            ? 'searching'
-            : 'finding_owner';
+    // Kiểm tra loại tin
+
+    if (!in_array(
+        $post['post_type'],
+        ['lost', 'found'],
+        true
+    )) {
+
+        $pdo->rollBack();
+
+        adminFail('Loại bài đăng không hợp lệ.');
+
+    }
+
+    // Kiểm tra trạng thái tài khoản người đăng
+
+    $statement = $pdo->prepare(
+        "SELECT status
+         FROM users
+         WHERE id = ?
+         FOR UPDATE"
+    );
+
+    $statement->execute([$post['user_id']]);
+
+    $ownerStatus = $statement->fetchColumn();
+
+    if ($ownerStatus !== 'active') {
+
+        $pdo->rollBack();
+
+        adminFail(
+            'Không thể duyệt tin vì tài khoản người đăng '
+            . 'không còn hoạt động.',
+            409
+        );
+
+    }
+
+    // Kiểm tra trạng thái danh mục
+
+    $statement = $pdo->prepare(
+        "SELECT status
+         FROM categories
+         WHERE id = ?
+         FOR UPDATE"
+    );
+
+    $statement->execute([$post['category_id']]);
+
+    $categoryStatus = $statement->fetchColumn();
+
+    if ($categoryStatus !== 'active') {
+
+        $pdo->rollBack();
+
+        adminFail(
+            'Không thể duyệt tin vì danh mục '
+            . 'không còn hoạt động.',
+            409
+        );
+
+    }
+
+    $newStatus = $post['post_type'] === 'lost'
+        ? 'searching'
+        : 'finding_owner';
 
         $statement = $pdo->prepare(
             "UPDATE posts

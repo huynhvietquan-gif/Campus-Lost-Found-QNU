@@ -202,17 +202,49 @@ window.initAdminPostsPage = async function (root, signal) {
 
         }
 
-        const data = await response.json();
+        let data;
 
-        if (!response.ok || !data.success) {
+try {
 
-            throw new Error(
-                data.message || 'Không thể xử lý yêu cầu.'
-            );
+    data = await response.json();
 
-        }
+} catch (error) {
 
-        return data;
+    if (error.name === 'AbortError') {
+
+        throw error;
+
+    }
+
+    throw new Error(
+        'Máy chủ trả về dữ liệu không hợp lệ. Vui lòng thử lại.'
+    );
+
+}
+
+if (
+    !data ||
+    typeof data !== 'object' ||
+    Array.isArray(data)
+) {
+
+    throw new Error(
+        'Dữ liệu phản hồi không hợp lệ.'
+    );
+
+}
+
+if (!response.ok || data.success !== true) {
+
+    throw new Error(
+        typeof data.message === 'string' && data.message
+            ? data.message
+            : 'Không thể xử lý yêu cầu.'
+    );
+
+}
+
+return data;
 
     }
 
@@ -567,20 +599,42 @@ window.initAdminPostsPage = async function (root, signal) {
                 version !== listVersion
             ) return;
 
-            csrfToken = data.csrf_token;
+            if (
+    !Array.isArray(data.posts) ||
+    !Array.isArray(data.categories) ||
+    !data.statistics ||
+    typeof data.statistics !== 'object' ||
+    Array.isArray(data.statistics) ||
+    typeof data.csrf_token !== 'string' ||
+    !data.csrf_token ||
+    !Number.isInteger(data.page) ||
+    data.page < 1 ||
+    !Number.isInteger(data.per_page) ||
+    data.per_page < 1 ||
+    !Number.isInteger(data.total) ||
+    data.total < 0
+) {
 
-            currentPage = data.page;
+    throw new Error(
+        'Dữ liệu danh sách bài đăng không hợp lệ.'
+    );
 
-            renderCategories(data.categories);
+}
 
-            renderStatistics(data.statistics);
+csrfToken = data.csrf_token;
 
-            renderPosts(data.posts);
+currentPage = data.page;
 
-            renderPagination(
-                data.total,
-                data.per_page
-            );
+renderCategories(data.categories);
+
+renderStatistics(data.statistics);
+
+renderPosts(data.posts);
+
+renderPagination(
+    data.total,
+    data.per_page
+);
 
         } catch (error) {
 
@@ -623,11 +677,38 @@ window.initAdminPostsPage = async function (root, signal) {
                 version !== detailVersion
             ) return;
 
-            currentPost = data.post;
+            if (
+    !data.post ||
+    typeof data.post !== 'object' ||
+    Array.isArray(data.post) ||
+    String(data.post.id) !== String(id) ||
+    !['lost', 'found'].includes(data.post.post_type) ||
+    ![
+        'pending',
+        'searching',
+        'finding_owner',
+        'returned',
+        'rejected'
+    ].includes(data.post.status) ||
+    typeof data.post.event_time !== 'string' ||
+    typeof data.post.version !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(data.post.version) ||
+    !Array.isArray(data.images) ||
+    typeof data.csrf_token !== 'string' ||
+    !data.csrf_token
+) {
 
-            csrfToken = data.csrf_token;
+    throw new Error(
+        'Dữ liệu chi tiết bài đăng không hợp lệ.'
+    );
 
-            const post = currentPost;
+}
+
+currentPost = data.post;
+
+csrfToken = data.csrf_token;
+
+const post = currentPost;
 
             get('apDetailTitle').textContent = post.title;
 
