@@ -809,14 +809,14 @@ try {
         : 'finding_owner';
 
         $statement = $pdo->prepare(
-            "UPDATE posts
-             SET status = ?,
-                 approved_by = ?,
-                 approved_at = NOW(),
-                 rejection_reason = NULL,
-                 is_hidden = 0
-             WHERE id = ?"
-        );
+    "UPDATE posts
+     SET status = 'rejected',
+         rejection_reason = ?,
+         approved_by = NULL,
+         approved_at = NULL,
+         is_hidden = 0
+     WHERE id = ?"
+);
 
         $statement->execute([
             $newStatus,
@@ -914,13 +914,26 @@ try {
 
     elseif ($action === 'hide' || $action === 'show') {
 
-        $hidden = $action === 'hide' ? 1 : 0;
+    $hidden = $action === 'hide' ? 1 : 0;
 
-        $statement = $pdo->prepare(
-            "UPDATE posts
-             SET is_hidden = ?
-             WHERE id = ?"
+    if ((int)$post['is_hidden'] === $hidden) {
+
+        $pdo->rollBack();
+
+        adminFail(
+            $hidden === 1
+                ? 'Bài đăng đã được ẩn trước đó.'
+                : 'Bài đăng hiện không bị ẩn.',
+            409
         );
+
+    }
+
+    $statement = $pdo->prepare(
+        "UPDATE posts
+         SET is_hidden = ?
+         WHERE id = ?"
+    );
 
         $statement->execute([$hidden, $id]);
 
@@ -1019,11 +1032,12 @@ try {
         }
 
         $statement = $pdo->prepare(
-            "SELECT id
-             FROM categories
-             WHERE id = ?
-             AND (status = 'active' OR id = ?)"
-        );
+    "SELECT id
+     FROM categories
+     WHERE id = ?
+     AND (status = 'active' OR id = ?)
+     FOR UPDATE"
+);
 
         $statement->execute([
             $categoryId,

@@ -781,16 +781,27 @@ const post = currentPost;
 
             // Chỉ tin chờ duyệt mới được duyệt hoặc từ chối
 
-            get('apApprove').hidden =
-                post.status !== 'pending';
+            // Chỉ tin chờ duyệt mới được duyệt hoặc từ chối
 
-            get('apReject').hidden =
-                post.status !== 'pending';
+get('apApprove').hidden =
+    post.status !== 'pending';
 
-            get('apToggleHidden').textContent =
-                Number(post.is_hidden)
-                    ? 'Hiện lại tin'
-                    : 'Ẩn tin';
+get('apReject').hidden =
+    post.status !== 'pending';
+
+// Không chỉnh sửa hoặc yêu cầu cập nhật
+// đối với tin đã trả lại
+
+get('apEdit').hidden =
+    post.status === 'returned';
+
+get('apRequestUpdate').hidden =
+    post.status === 'returned';
+
+get('apToggleHidden').textContent =
+    Number(post.is_hidden)
+        ? 'Hiện lại tin'
+        : 'Ẩn tin';
 
             get('apActionReason').value = '';
 
@@ -844,18 +855,19 @@ const post = currentPost;
 
         errorBox.hidden = true;
 
-        if (!reason) {
+        if (!reason || Array.from(reason).length > 1000) {
 
-            errorBox.textContent =
-                'Vui lòng nhập lý do thực hiện thao tác.';
+    errorBox.textContent = !reason
+        ? 'Vui lòng nhập lý do thực hiện thao tác.'
+        : 'Lý do không được vượt quá 1000 ký tự.';
 
-            errorBox.hidden = false;
+    errorBox.hidden = false;
 
-            get('apActionReason').focus();
+    get('apActionReason').focus();
 
-            return;
+    return;
 
-        }
+}
 
         const confirmations = {
 
