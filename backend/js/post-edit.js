@@ -357,6 +357,11 @@ window.initPostEditPage = async function (root, signal) {
                 return;
 
             }
+            if (file.size <= 0) {
+  errors.push(file.name + ": Tệp hình ảnh không có dữ liệu.");
+
+  return;
+}
 
             if (file.size > MAX_SIZE) {
 
