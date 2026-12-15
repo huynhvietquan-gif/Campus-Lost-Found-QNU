@@ -127,7 +127,12 @@ window.initRequestsPage = async function (root, signal) {
 
     async function request(options = {}) {
 
-        const response = await fetch(API_URL, {
+    let response;
+
+    // Kiểm tra kết nối đến máy chủ
+    try {
+
+        response = await fetch(API_URL, {
 
             credentials: 'same-origin',
 
@@ -139,33 +144,113 @@ window.initRequestsPage = async function (root, signal) {
 
         });
 
-        if (response.status === 401) {
+    } catch (error) {
 
-            window.location.replace(
+        // Giữ nguyên lỗi khi người dùng chuyển trang
+        if (error.name === 'AbortError' || signal.aborted) {
 
-                BASE_URL + 'frontend/html/login.html'
-
-            );
-
-            throw new Error('Phiên đăng nhập đã hết hạn.');
+            throw error;
 
         }
 
-        const data = await response.json();
+        throw new Error(
 
-        if (!response.ok || !data.success) {
+            'Không thể kết nối đến máy chủ. '
+            + 'Vui lòng kiểm tra kết nối và thử lại.'
+
+        );
+
+    }
+
+    // Kiểm tra phiên đăng nhập
+    if (response.status === 401) {
+
+        window.location.replace(
+
+            BASE_URL + 'frontend/html/login.html'
+
+        );
+
+        throw new Error('Phiên đăng nhập đã hết hạn.');
+
+    }
+
+    let data;
+
+    // Kiểm tra định dạng phản hồi
+    try {
+
+        data = await response.json();
+
+    } catch (error) {
+
+        if (error.name === 'AbortError' || signal.aborted) {
+
+            throw error;
+
+        }
+
+        if (response.status >= 500) {
 
             throw new Error(
 
-                data.message || 'Không thể xử lý yêu cầu.'
+                'Máy chủ đang gặp sự cố. '
+                + 'Vui lòng thử lại sau.'
 
             );
 
         }
 
-        return data;
+        throw new Error(
+
+            'Dữ liệu phản hồi từ máy chủ không hợp lệ.'
+
+        );
 
     }
+
+    // Kiểm tra cấu trúc dữ liệu
+    if (
+
+        !data
+
+        || typeof data !== 'object'
+
+        || Array.isArray(data)
+
+    ) {
+
+        throw new Error(
+
+            'Dữ liệu phản hồi từ máy chủ không hợp lệ.'
+
+        );
+
+    }
+
+    // Kiểm tra kết quả xử lý
+    if (!response.ok || !data.success) {
+
+        const error = new Error(
+
+            typeof data.message === 'string'
+                && data.message.trim()
+
+                ? data.message
+
+                : 'Không thể xử lý yêu cầu.'
+
+        );
+
+        error.status = response.status;
+
+        throw error;
+
+    }
+
+    return data;
+
+}
 
     // ======================================
     // 7. CẬP NHẬT THỐNG KÊ
@@ -428,6 +513,70 @@ window.initRequestsPage = async function (root, signal) {
             )
 
         );
+        // Hiển thị ngày xác nhận yêu cầu
+        if (item.confirmed_at) {
+
+            metadata.appendChild(
+
+                createMeta(
+
+                    'calendar-check',
+
+                    'Ngày xác nhận: '
+                        + formatDate(item.confirmed_at)
+
+                )
+
+            );
+
+        }
+
+        // Hiển thị ngày hoàn tất trao trả đồ vật
+        if (
+
+            item.status === 'completed'
+
+            && item.completed_at
+
+        ) {
+
+            metadata.appendChild(
+
+                createMeta(
+
+                    'circle-check',
+
+                    'Ngày hoàn tất: '
+                        + formatDate(item.completed_at)
+
+                )
+
+            );
+
+        }
+        // Hiển thị ngày cập nhật gần nhất
+        if (
+
+            item.updated_at
+
+            && item.updated_at !== item.created_at
+
+        ) {
+
+            metadata.appendChild(
+
+                createMeta(
+
+                    'clock',
+
+                    'Cập nhật: '
+                        + formatDate(item.updated_at)
+
+                )
+
+            );
+
+        }
 
         // Lời nhắn
 
@@ -601,39 +750,66 @@ window.initRequestsPage = async function (root, signal) {
 
     function filterRequests() {
 
-        const keyword = normalizeText(search.value);
+    const keyword = normalizeText(search.value);
 
-        return requests.filter(function (item) {
+    // Tách từ khóa thành từng cụm tìm kiếm
+    const keywords = keyword
+        .split(/\s+/)
+        .filter(Boolean);
 
-            const matchKeyword =
+    return requests.filter(function (item) {
 
-                normalizeText(item.title).includes(keyword);
+        // Tổng hợp các trường dữ liệu có thể tìm kiếm
+        const searchableText = normalizeText([
 
-            const matchType =
+            item.title,
 
-                selectedType === 'all'
+            item.location,
 
-                || item.request_type === selectedType;
+            item.owner_name,
 
-            const matchStatus =
+            item.message,
 
-                selectedStatus === 'all'
+            statuses[item.status],
 
-                || item.status === selectedStatus
+            item.request_type === 'claim'
+                ? 'Nhận lại đồ'
+                : 'Trả đồ'
 
-                || (
+        ].join(' '));
 
-                    selectedStatus === 'confirmed'
+        // Tất cả từ khóa phải xuất hiện trong dữ liệu
+        const matchKeyword = keywords.every(
 
-                    && item.status === 'completed'
+            word => searchableText.includes(word)
 
-                );
+        );
 
-            return matchKeyword && matchType && matchStatus;
+        const matchType =
 
-        });
+            selectedType === 'all'
 
-    }
+            || item.request_type === selectedType;
+
+        const matchStatus =
+
+            selectedStatus === 'all'
+
+            || item.status === selectedStatus
+
+            || (
+
+                selectedStatus === 'confirmed'
+
+                && item.status === 'completed'
+
+            );
+
+        return matchKeyword && matchType && matchStatus;
+
+    });
+
+}
 
     // ======================================
     // 13. HIỂN THỊ DANH SÁCH

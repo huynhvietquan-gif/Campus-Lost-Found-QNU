@@ -226,6 +226,8 @@ try {
 
                 r.created_at,
 
+                r.updated_at,
+
                 r.confirmed_at,
 
                 r.completed_at,
@@ -510,6 +512,25 @@ try {
     }
 
     $request['post_status'] = $post['status'];
+        if ($request['status'] === 'cancelled') {
+
+        $pdo->rollBack();
+
+        respond([
+
+            'success' => true,
+
+            'message' => 'Yêu cầu này đã được hủy trước đó.',
+
+            'request_id' => $requestId,
+
+            'status' => 'cancelled',
+
+            'already_cancelled' => true
+
+        ]);
+
+    }
 
     if (!canCancelRequest($request)) {
 
@@ -534,29 +555,59 @@ try {
 
     $updateStatement = $pdo->prepare(
 
-        "UPDATE requests
+    "UPDATE requests
 
-         SET status = 'cancelled',
+     SET status = 'cancelled',
 
-             requester_contact_consent = 0,
+         requester_contact_consent = 0,
 
-             owner_contact_consent = 0,
+         owner_contact_consent = 0,
 
-             updated_at = NOW()
+         updated_at = NOW()
 
-         WHERE id = ?
+     WHERE id = ?
 
-         AND requester_id = ?"
+     AND requester_id = ?
 
-    );
+     AND post_id = ?
 
-    $updateStatement->execute([
+     AND status = ?
 
-        $requestId,
+     AND completed_at IS NULL
 
-        $userId
+     AND requester_handover_confirmed = 0
 
-    ]);
+     AND owner_handover_confirmed = 0"
+
+        );
+
+        $updateStatement->execute([
+
+            $requestId,
+
+            $userId,
+
+            $postId,
+
+            $oldStatus
+
+        ]);
+
+        // Chỉ tiếp tục khi cập nhật thành công đúng một yêu cầu.
+        if ($updateStatement->rowCount() !== 1) {
+
+            $pdo->rollBack();
+
+            fail(
+
+                'Trạng thái yêu cầu đã thay đổi. '
+                . 'Vui lòng tải lại trang và thử lại.',
+
+                409
+
+            );
+
+        }
 
 
     // ======================================

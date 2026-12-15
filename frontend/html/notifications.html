@@ -123,18 +123,31 @@
     </button>
 
     <!-- Chi tiết thông báo -->
-    <dialog class="nt-dialog">
+<dialog class="nt-dialog">
 
-        <h3 data-detail-title></h3>
+    <h3 data-detail-title></h3>
 
-        <p data-detail-message></p>
+    <p data-detail-message></p>
 
-        <small data-detail-time></small>
+    <small data-detail-time></small>
 
-        <form method="dialog">
-            <button>Đóng</button>
-        </form>
+    <form method="dialog">
 
-    </dialog>
+        <button
+            type="button"
+            class="nt-detail-open"
+            data-detail-open
+            hidden
+        >
+            Xem chi tiết
+        </button>
+
+        <button type="submit">
+            Đóng
+        </button>
+
+    </form>
+
+</dialog>
 
 </section>

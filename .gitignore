@@ -18,6 +18,7 @@ Thumbs.db
 # 4. Dữ liệu người dùng tải lên
 /uploads/*
 !/uploads/.gitkeep
+!/uploads/.htaccess
 
 # 5. Dữ liệu riêng tư và bằng chứng
 /private/

@@ -39,6 +39,7 @@ window.initRequestCreatePage = async function (root, signal) {
     let previewUrls = [];
     let submitting = false;
     let completed = false;
+    let duplicateBlocked = false;
 
     // ======================================
     // 1. KHỞI TẠO ICON
@@ -168,7 +169,10 @@ window.initRequestCreatePage = async function (root, signal) {
         let filePreview;
 
         // Hiển thị riêng đối với tệp PDF
-        if (file.type === 'application/pdf') {
+        if (
+            file.type === 'application/pdf'
+            || /\.pdf$/i.test(file.name)
+        ) {
 
             filePreview = document.createElement('div');
 
@@ -243,9 +247,13 @@ window.initRequestCreatePage = async function (root, signal) {
     // 7. KIỂM TRA FILE TẢI LÊN
     // ======================================
 
+    
     function addFiles(files) {
 
-        if (submitting || completed) return;
+        if (submitting || completed || duplicateBlocked) return;
+
+        const MAX_FILES = 5;
+        const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
         const allowedTypes = [
             'image/jpeg',
@@ -253,39 +261,80 @@ window.initRequestCreatePage = async function (root, signal) {
             'application/pdf'
         ];
 
-        const incoming = Array.from(files);
+        const allowedExtensions = [
+            'jpg',
+            'jpeg',
+            'png',
+            'pdf'
+        ];
 
-        if (selectedFiles.length + incoming.length > 5) {
+        const incoming = Array.from(files || []);
 
-            notify('Chỉ được tải lên tối đa 5 ảnh.');
+        if (incoming.length === 0) return;
 
-            return;
+        const newFiles = [];
 
-        }
+        let duplicateCount = 0;
 
+        // Kiểm tra từng tệp được chọn
         for (const file of incoming) {
 
-            if (!allowedTypes.includes(file.type)) {
+            const extension = file.name
+                .split('.')
+                .pop()
+                .toLowerCase();
 
-                notify('Chỉ chấp nhận ảnh JPG, PNG hoặc PDF.');
+            const mimeType = (file.type || '')
+                .toLowerCase();
+
+            // Kiểm tra định dạng tệp
+            const validExtension =
+                allowedExtensions.includes(extension);
+
+            const validMime =
+                mimeType === ''
+                || allowedTypes.includes(mimeType);
+
+            if (!validExtension || !validMime) {
+
+                notify(
+                    'Tệp "' + file.name +
+                    '" không hợp lệ. Chỉ chấp nhận JPG, PNG hoặc PDF.'
+                );
 
                 return;
 
             }
 
-            if (file.size > 10 * 1024 * 1024) {
+            // Không chấp nhận tệp rỗng
+            if (file.size === 0) {
 
-                notify('Mỗi ảnh không được vượt quá 10MB.');
+                notify(
+                    'Tệp "' + file.name +
+                    '" không có dữ liệu.'
+                );
 
                 return;
 
             }
 
-        }
+            // Kiểm tra dung lượng từng tệp
+            if (file.size > MAX_FILE_SIZE) {
 
-        incoming.forEach(function (file) {
+                notify(
+                    'Tệp "' + file.name +
+                    '" vượt quá dung lượng cho phép 10MB.'
+                );
 
-            const duplicate = selectedFiles.some(function (old) {
+                return;
+
+            }
+
+            // Kiểm tra tệp đã chọn hoặc trùng trong lần chọn mới
+            const duplicate = [
+                ...selectedFiles,
+                ...newFiles
+            ].some(function (old) {
 
                 return old.name === file.name
                     && old.size === file.size
@@ -293,17 +342,54 @@ window.initRequestCreatePage = async function (root, signal) {
 
             });
 
-            if (!duplicate) {
+            if (duplicate) {
 
-                selectedFiles.push(file);
+                duplicateCount++;
+
+                continue;
 
             }
 
-        });
+            newFiles.push(file);
 
+        }
+
+        // Kiểm tra giới hạn sau khi loại tệp trùng
+        if (
+            selectedFiles.length + newFiles.length
+            > MAX_FILES
+        ) {
+
+            notify(
+                'Chỉ được tải lên tối đa '
+                + MAX_FILES
+                + ' tệp bằng chứng.'
+            );
+
+            return;
+
+        }
+
+        // Thêm các tệp hợp lệ
+        selectedFiles.push(...newFiles);
+
+        // Cập nhật giao diện xem trước
         renderPreviews();
 
-        notify('');
+        // Thông báo kết quả
+        if (duplicateCount > 0) {
+
+            notify(
+                'Đã bỏ qua '
+                + duplicateCount
+                + ' tệp được chọn trùng.'
+            );
+
+        } else {
+
+            notify('');
+
+        }
 
     }
 
@@ -347,25 +433,52 @@ window.initRequestCreatePage = async function (root, signal) {
     // 9. GỌI API
     // ======================================
 
+    
     async function request(options = {}) {
 
-        const response = await fetch(
+        let response;
 
-            API_URL + '?id=' + encodeURIComponent(postId),
+        // ==================================
+        // KIỂM TRA KẾT NỐI MÁY CHỦ
+        // ==================================
 
-            {
+        try {
 
-                credentials: 'same-origin',
+            response = await fetch(
 
-                cache: 'no-store',
+                API_URL + '?id='
+                + encodeURIComponent(postId),
 
-                signal: signal,
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    signal: signal,
+                    ...options
+                }
 
-                ...options
+            );
+
+        } catch (error) {
+
+            if (
+                error.name === 'AbortError'
+                || signal?.aborted
+            ) {
+
+                throw error;
 
             }
 
-        );
+            throw new Error(
+                'Không thể kết nối đến máy chủ. '
+                + 'Vui lòng kiểm tra kết nối và thử lại.'
+            );
+
+        }
+
+        // ==================================
+        // KIỂM TRA PHIÊN ĐĂNG NHẬP
+        // ==================================
 
         if (response.status === 401) {
 
@@ -373,16 +486,123 @@ window.initRequestCreatePage = async function (root, signal) {
                 BASE_URL + 'frontend/html/login.html'
             );
 
-            throw new Error('Phiên đăng nhập đã hết hạn.');
+            throw new Error(
+                'Phiên đăng nhập đã hết hạn.'
+            );
 
         }
 
-        const data = await response.json();
+        // ==================================
+        // ĐỌC DỮ LIỆU JSON AN TOÀN
+        // ==================================
+
+        let data;
+
+        try {
+
+            data = await response.json();
+
+        } catch (error) {
+
+            if (
+                error.name === 'AbortError'
+                || signal?.aborted
+            ) {
+
+                throw error;
+
+            }
+
+            if (response.status === 413) {
+
+                throw new Error(
+                    'Tổng dung lượng bằng chứng vượt quá '
+                    + 'giới hạn của máy chủ. '
+                    + 'Vui lòng giảm dung lượng và thử lại.'
+                );
+
+            }
+
+            if (response.status >= 500) {
+
+                throw new Error(
+                    'Máy chủ đang gặp sự cố. '
+                    + 'Vui lòng thử lại sau.'
+                );
+
+            }
+
+            throw new Error(
+                'Máy chủ trả về dữ liệu không hợp lệ. '
+                + 'Vui lòng thử lại.'
+            );
+
+        }
+
+        // ==================================
+        // KIỂM TRA CẤU TRÚC PHẢN HỒI
+        // ==================================
+
+        if (
+            !data
+            || typeof data !== 'object'
+            || Array.isArray(data)
+        ) {
+
+            throw new Error(
+                'Dữ liệu phản hồi không hợp lệ.'
+            );
+
+        }
+
+        // ==================================
+        // KIỂM TRA KẾT QUẢ XỬ LÝ
+        // ==================================
+        // Nhận diện lỗi gửi trùng yêu cầu
+        if (
+            response.status === 409
+            && data.code === 'DUPLICATE_REQUEST'
+        ) {
+
+            const duplicateError = new Error(
+
+                data.message
+                || 'Bạn đã có yêu cầu đối với đồ vật này.'
+
+            );
+
+            duplicateError.code = 'DUPLICATE_REQUEST';
+
+            duplicateError.requestId = data.request_id;
+
+            duplicateError.requestStatus = data.request_status;
+
+            throw duplicateError;
+
+        }
 
         if (!response.ok || !data.success) {
 
+            if (
+                typeof data.message === 'string'
+                && data.message.trim()
+            ) {
+
+                throw new Error(data.message);
+
+            }
+
+            if (response.status === 413) {
+
+                throw new Error(
+                    'Dung lượng dữ liệu gửi lên quá lớn.'
+                );
+
+            }
+
             throw new Error(
-                data.message || 'Không thể xử lý yêu cầu.'
+                'Không thể xử lý yêu cầu. '
+                + 'Vui lòng thử lại.'
             );
 
         }
@@ -390,6 +610,7 @@ window.initRequestCreatePage = async function (root, signal) {
         return data;
 
     }
+
 
     // ======================================
     // 10. HIỂN THỊ THÔNG TIN BIỂU MẪU
@@ -574,7 +795,13 @@ window.initRequestCreatePage = async function (root, signal) {
 
         event.preventDefault();
 
-        if (submitting || completed) return;
+        // Không gửi khi đang xử lý, đã hoàn tất
+        // hoặc đã phát hiện yêu cầu trùng.
+        if (submitting || completed || duplicateBlocked) {
+
+            return;
+
+        }
 
         const details = identification.value.trim();
 
@@ -685,6 +912,13 @@ window.initRequestCreatePage = async function (root, signal) {
 
             if (!signal.aborted) {
 
+                // Khóa biểu mẫu nếu đã tồn tại yêu cầu
+                if (error.code === 'DUPLICATE_REQUEST') {
+
+                    duplicateBlocked = true;
+
+                }
+
                 notify(error.message);
 
             }
@@ -693,16 +927,32 @@ window.initRequestCreatePage = async function (root, signal) {
 
             submitting = false;
 
-            submit.disabled = completed;
+            // Xác định trạng thái khóa biểu mẫu
+            const formLocked =
+                completed || duplicateBlocked;
 
-            evidence.disabled = completed;
+            submit.disabled = formLocked;
 
-            identification.disabled = completed;
+            evidence.disabled = formLocked;
 
-            root.querySelector('#rcNote').disabled = completed;
+            identification.disabled = formLocked;
 
-            submit.textContent =
-                completed ? 'Đã gửi yêu cầu' : 'Gửi yêu cầu';
+            root.querySelector('#rcNote').disabled = formLocked;
+
+            // Cập nhật nội dung nút gửi
+            if (completed) {
+
+                submit.textContent = 'Đã gửi yêu cầu';
+
+            } else if (duplicateBlocked) {
+
+                submit.textContent = 'Đã có yêu cầu';
+
+            } else {
+
+                submit.textContent = 'Gửi yêu cầu';
+
+            }
 
         }
 

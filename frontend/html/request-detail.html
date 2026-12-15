@@ -325,10 +325,105 @@
 
                 <h3>Bằng chứng xác minh</h3>
 
-                <div class="rd-evidence-list"
-                     id="rdEvidenceList">
+                <div class="rd-evidence-list" 
+                     id="rdEvidenceList"> </div>
+                     <!-- BỔ SUNG BẰNG CHỨNG XÁC MINH -->
 
-                </div>
+                    <section class="rd-supplement" id="rdSupplement" hidden>
+
+                        <div class="rd-supplement-heading">
+
+                            <i data-lucide="file-up"></i>
+
+                            <h3>Bổ sung bằng chứng xác minh</h3>
+
+                        </div>
+
+                        <p class="rd-supplement-message"
+                        id="rdSupplementMessage">
+                        </p>
+
+                        <form id="rdSupplementForm">
+
+                            <label for="rdSupplementNote">
+
+                                Nội dung bổ sung
+
+                            </label>
+
+                            <textarea
+
+                                id="rdSupplementNote"
+
+                                name="note"
+
+                                maxlength="1000"
+
+                                rows="4"
+
+                                placeholder="Nhập thông tin xác minh bổ sung..."
+
+                            ></textarea>
+
+                            <label for="rdSupplementFiles">
+
+                                Tệp bằng chứng
+
+                            </label>
+
+                            <input
+
+                                type="file"
+
+                                id="rdSupplementFiles"
+
+                                name="evidence[]"
+
+                                accept=".jpg,.jpeg,.png,.pdf"
+
+                                multiple
+
+                                required
+
+                            >
+
+                            <p class="rd-supplement-hint">
+
+                                Tối đa 5 tệp mỗi lần.
+
+                                Định dạng JPG, PNG hoặc PDF.
+
+                                Mỗi tệp không vượt quá 10MB.
+
+                            </p>
+
+                            <p id="rdSupplementResult"
+
+                            role="status"
+
+                            aria-live="polite">
+
+                            </p>
+
+                            <button
+
+                                type="submit"
+
+                                class="rd-supplement-submit"
+
+                                id="rdSupplementSubmit"
+
+                            >
+
+                                Gửi bổ sung bằng chứng
+
+                            </button>
+
+                        </form>
+
+                    </section>
+
+                
 
                 <p class="rd-no-evidence"
                    id="rdNoEvidence"

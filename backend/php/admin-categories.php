@@ -12,9 +12,16 @@ function acText(array $source, string $key): string
 {
     $value = $source[$key] ?? '';
 
-    if (!is_string($value)) {
+    if (
+        !is_string($value)
+        || !mb_check_encoding($value, 'UTF-8')
+        || strpos($value, "\0") !== false
+    ) {
 
-        adminFail('Dữ liệu không hợp lệ.');
+        adminFail(
+            'Dữ liệu không hợp lệ.',
+            422
+        );
 
     }
 
@@ -347,32 +354,37 @@ try {
             'description'
         );
 
-        // Chuẩn hóa khoảng trắng trong tên
+        // Chuẩn hóa khoảng trắng trong tên danh mục.
 
-        $name = preg_replace('/\s+/u', ' ', $name);
+$name = trim(
+    preg_replace('/\s+/u', ' ', $name) ?? ''
+);
 
-        if (
-            !$name ||
-            mb_strlen($name) > 100
-        ) {
+// Kiểm tra tên danh mục.
 
-            adminFail(
+if (
+    $name === ''
+    || mb_strlen($name, 'UTF-8') > 100
+    || preg_match('/[\x00-\x1F\x7F]/u', $name)
+) {
 
-                'Tên danh mục phải từ 1 đến 100 ký tự.'
+    adminFail(
+        'Tên danh mục phải từ 1 đến 100 ký tự hợp lệ.',
+        422
+    );
 
-            );
+}
 
-        }
+// Kiểm tra mô tả theo cấu trúc database.
 
-        if (mb_strlen($description) > 500) {
+if (mb_strlen($description, 'UTF-8') > 255) {
 
-            adminFail(
+    adminFail(
+        'Mô tả không được vượt quá 255 ký tự.',
+        422
+    );
 
-                'Mô tả không được vượt quá 500 ký tự.'
-
-            );
-
-        }
+}
 
         $id = $action === 'update_category'
             ? acId()
@@ -455,6 +467,26 @@ try {
             $statement->execute([$id]);
 
             $old = $statement->fetch(PDO::FETCH_ASSOC);
+            // Kiểm tra danh mục có thực sự thay đổi không.
+
+            if (
+                $old['name'] === $name
+                && ($old['description'] ?? '') === $description
+            ) {
+
+                $pdo->rollBack();
+
+                adminRespond([
+
+                    'success' => true,
+
+                    'message' => 'Thông tin danh mục không thay đổi.',
+
+                    'unchanged' => true
+
+                ]);
+
+            }
 
             if (!$old) {
 
@@ -611,9 +643,13 @@ try {
 
             "UPDATE categories
 
-             SET status = ?
+            SET status = ?,
 
-             WHERE id = ?"
+                updated_at = NOW()
+
+            WHERE id = ?
+
+            AND status = ?"
 
         );
 
@@ -621,9 +657,26 @@ try {
 
             $status,
 
-            $id
+            $id,
+
+            $category['status']
 
         ]);
+
+        if ($statement->rowCount() !== 1) {
+
+            $pdo->rollBack();
+
+            adminFail(
+
+                'Trạng thái danh mục đã thay đổi. '
+                . 'Vui lòng tải lại dữ liệu.',
+
+                409
+
+            );
+
+        }
 
         acLog(
 
@@ -964,8 +1017,19 @@ try {
     // quản trị viên thao tác cùng lúc.
 
     if (
-        $error instanceof PDOException &&
-        (int)($error->errorInfo[1] ?? 0) === 1062
+        $error instanceof PDOException
+
+        && (int)($error->errorInfo[1] ?? 0) === 1062
+
+        && in_array(
+
+            $action ?? '',
+
+            ['create_category', 'update_category'],
+
+            true
+
+        )
     ) {
 
         adminFail(

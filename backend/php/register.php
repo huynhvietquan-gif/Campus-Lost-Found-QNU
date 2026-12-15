@@ -136,6 +136,17 @@ $fullName = trim(
     getPostString('full_name')
 );
 
+// Chuẩn hóa khoảng trắng trong họ tên.
+if (mb_check_encoding($fullName, 'UTF-8')) {
+
+    $fullName = preg_replace(
+        '/\s+/u',
+        ' ',
+        $fullName
+    ) ?? $fullName;
+
+}
+
 $studentCode = trim(
     getPostString('student_code')
 );
@@ -310,23 +321,42 @@ if (!empty($errors)) {
 // 17. GIỚI HẠN TẦN SUẤT ĐĂNG KÝ
 // ==========================================
 
-$lastAttempt =
-    $_SESSION['last_register_attempt'] ?? 0;
+// ==========================================
+// 17. GIỚI HẠN TẦN SUẤT ĐĂNG KÝ
+// ==========================================
 
-if (time() - $lastAttempt < 3) {
+$registerCooldown = 3;
+
+$currentTime = time();
+
+$lastAttempt = (int) (
+    $_SESSION['last_register_attempt'] ?? 0
+);
+
+$elapsedTime = $currentTime - $lastAttempt;
+
+if ($elapsedTime < $registerCooldown) {
+
+    $retryAfter = $registerCooldown - $elapsedTime;
+
+    header('Retry-After: ' . $retryAfter);
 
     respond([
 
         'success' => false,
 
         'message' =>
-            'Vui lòng chờ vài giây trước khi thử lại.'
+            'Vui lòng chờ '
+            . $retryAfter
+            . ' giây trước khi thử lại.',
+
+        'retry_after' => $retryAfter
 
     ], 429);
 
 }
 
-$_SESSION['last_register_attempt'] = time();
+$_SESSION['last_register_attempt'] = $currentTime;
 
 
 // ==========================================
@@ -523,25 +553,92 @@ require_once __DIR__ . '/../../config/database.php';
 // 19. XỬ LÝ LỖI MYSQL
 // ==========================================
 
+// ==========================================
+// 19. XỬ LÝ LỖI MYSQL
+// ==========================================
+
 } catch (PDOException $e) {
 
-    if (
-        isset($e->errorInfo[1]) &&
-        (int) $e->errorInfo[1] === 1062
-    ) {
+    $mysqlErrorCode = (int) (
+        $e->errorInfo[1] ?? 0
+    );
+
+    if ($mysqlErrorCode === 1062) {
+
+        $duplicateErrors = [];
+
+        try {
+
+            // Kiểm tra lại mã số sinh viên.
+            $statement = $pdo->prepare(
+
+                "SELECT id
+                 FROM users
+                 WHERE student_code = ?
+                 LIMIT 1"
+
+            );
+
+            $statement->execute([
+                $studentCode
+            ]);
+
+            if ($statement->fetchColumn()) {
+
+                $duplicateErrors['student_code'] =
+                    'Mã số sinh viên đã được đăng ký.';
+
+            }
+
+            // Kiểm tra lại email.
+            $statement = $pdo->prepare(
+
+                "SELECT id
+                 FROM users
+                 WHERE email = ?
+                 LIMIT 1"
+
+            );
+
+            $statement->execute([
+                $email
+            ]);
+
+            if ($statement->fetchColumn()) {
+
+                $duplicateErrors['email'] =
+                    'Email này đã được đăng ký.';
+
+            }
+
+        } catch (Throwable $checkError) {
+
+            error_log(
+                'REGISTER_DUPLICATE_CHECK: '
+                . $checkError->getMessage()
+            );
+
+        }
 
         respond([
 
             'success' => false,
 
             'message' =>
-                'Email hoặc mã số sinh viên đã tồn tại.'
+                'Email hoặc mã số sinh viên đã tồn tại.',
+
+            'errors' => $duplicateErrors
 
         ], 409);
 
     }
 
-    error_log($e->getMessage());
+    error_log(
+
+        'REGISTER_DATABASE_ERROR: '
+        . $e->getMessage()
+
+    );
 
     respond([
 

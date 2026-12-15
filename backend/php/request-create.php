@@ -45,8 +45,84 @@ function fail(string $message, int $status = 400): void
     ], $status);
 }
 
-
 // ==========================================
+// CHUYỂN ĐỔI DUNG LƯỢNG PHP SANG BYTE
+// ==========================================
+
+function iniSizeToBytes(string $value): int
+{
+    $value = trim($value);
+
+    if ($value === '') {
+        return 0;
+    }
+
+    $unit = strtolower(substr($value, -1));
+    $number = (float) $value;
+
+    switch ($unit) {
+
+        case 'g':
+            return (int) ($number * 1024 * 1024 * 1024);
+
+        case 'm':
+            return (int) ($number * 1024 * 1024);
+
+        case 'k':
+            return (int) ($number * 1024);
+
+        default:
+            return (int) $number;
+
+    }
+}
+// ==========================================
+// PHÂN LOẠI LỖI TẢI TỆP BẰNG CHỨNG
+// ==========================================
+
+function evidenceUploadError(int $error): string
+{
+    switch ($error) {
+
+        case UPLOAD_ERR_INI_SIZE:
+
+            return 'Dung lượng tệp vượt quá giới hạn '
+                . 'tải lên của máy chủ ('
+                . ini_get('upload_max_filesize')
+                . ').';
+
+        case UPLOAD_ERR_FORM_SIZE:
+
+            return 'Dung lượng tệp vượt quá giới hạn '
+                . 'cho phép của biểu mẫu.';
+
+        case UPLOAD_ERR_PARTIAL:
+
+            return 'Tệp chưa được tải lên hoàn chỉnh. '
+                . 'Vui lòng kiểm tra kết nối và thử lại.';
+
+        case UPLOAD_ERR_NO_FILE:
+
+            return 'Chưa chọn tệp bằng chứng.';
+
+        case UPLOAD_ERR_NO_TMP_DIR:
+        case UPLOAD_ERR_CANT_WRITE:
+        case UPLOAD_ERR_EXTENSION:
+
+            error_log(
+                'REQUEST_CREATE_UPLOAD_ERROR: ' . $error
+            );
+
+            return 'Máy chủ chưa thể tiếp nhận tệp. '
+                . 'Vui lòng thử lại hoặc liên hệ quản trị viên.';
+
+        default:
+
+            return 'Đã xảy ra lỗi khi tải tệp bằng chứng.';
+
+    }
+}
+//===================================
 // 3. KIỂM TRA PHƯƠNG THỨC
 // ==========================================
 
@@ -78,11 +154,39 @@ if (!$userId) {
     fail('Bạn cần đăng nhập.', 401);
 
 }
+// ==========================================
+// KIỂM TRA GIỚI HẠN DUNG LƯỢNG POST
+// ==========================================
+
+if ($method === 'POST') {
+
+    $postMaxSize = iniSizeToBytes(
+        (string) ini_get('post_max_size')
+    );
+
+    $contentLength = (int) (
+        $_SERVER['CONTENT_LENGTH'] ?? 0
+    );
+
+    if (
+        $postMaxSize > 0
+        && $contentLength > $postMaxSize
+    ) {
+
+        fail(
+            'Tổng dung lượng dữ liệu gửi lên vượt quá '
+            . 'giới hạn của máy chủ ('
+            . ini_get('post_max_size')
+            . '). Vui lòng giảm dung lượng bằng chứng '
+            . 'và thử lại.',
+            413
+        );
+
+    }
+
+}
 
 
-// ==========================================
-// 5. KIỂM TRA ID BÀI ĐĂNG
-// ==========================================
 
 $postId = filter_var(
 
@@ -367,26 +471,37 @@ try {
     // 14. KIỂM TRA YÊU CẦU TRÙNG
     // ======================================
 
-    $duplicateStatement = $pdo->prepare(
+    // Kiểm tra yêu cầu chưa hoàn tất của người dùng
+    $duplicateSql = "
 
-        "SELECT id
+        SELECT id, status
 
-         FROM requests
+        FROM requests
 
-         WHERE post_id = ?
+        WHERE post_id = ?
 
-         AND requester_id = ?
+        AND requester_id = ?
 
-         AND status IN (
+        AND status IN (
             'processing',
             'confirmed',
             'disputed'
-         )
+        )
 
-         LIMIT 1"
+        ORDER BY id DESC
 
-    );
+        LIMIT 1
 
+    ";
+
+    // Đọc dữ liệu hiện tại trong transaction khi gửi yêu cầu
+    if ($method === 'POST') {
+
+        $duplicateSql .= " FOR UPDATE";
+
+    }
+
+    $duplicateStatement = $pdo->prepare($duplicateSql);
     $duplicateStatement->execute([
 
         $postId,
@@ -395,7 +510,11 @@ try {
 
     ]);
 
-    if ($duplicateStatement->fetch()) {
+    $existingRequest = $duplicateStatement->fetch(
+    PDO::FETCH_ASSOC
+);
+
+    if ($existingRequest) {
 
         if ($pdo->inTransaction()) {
 
@@ -403,13 +522,54 @@ try {
 
         }
 
-        fail(
+        // Xác định thông báo theo trạng thái yêu cầu
+        switch ($existingRequest['status']) {
 
-            'Bạn đã có yêu cầu chưa hoàn tất đối với đồ vật này.',
+            case 'processing':
 
-            409
+                $duplicateMessage =
+                    'Bạn đã có yêu cầu đang xử lý đối với đồ vật này. '
+                    . 'Vui lòng theo dõi tại mục Yêu cầu của tôi.';
 
-        );
+                break;
+
+            case 'confirmed':
+
+                $duplicateMessage =
+                    'Yêu cầu của bạn đã được xác nhận. '
+                    . 'Vui lòng tiếp tục thực hiện quy trình trao trả.';
+
+                break;
+
+            case 'disputed':
+
+                $duplicateMessage =
+                    'Yêu cầu của bạn đang trong quá trình tranh chấp. '
+                    . 'Vui lòng chờ kết quả xử lý.';
+
+                break;
+
+            default:
+
+                $duplicateMessage =
+                    'Bạn đã có yêu cầu chưa hoàn tất '
+                    . 'đối với đồ vật này.';
+
+        }
+
+        respond([
+
+            'success' => false,
+
+            'code' => 'DUPLICATE_REQUEST',
+
+            'message' => $duplicateMessage,
+
+            'request_id' => (int) $existingRequest['id'],
+
+            'request_status' => $existingRequest['status']
+
+        ], 409);
 
     }
 
@@ -523,7 +683,7 @@ try {
 
         'image/png' => 'png',
 
-        'image/webp' => 'pdf'
+        'application/pdf' => 'pdf'
 
     ];
 
@@ -534,7 +694,7 @@ try {
             if (!isset($files[$key]) || !is_array($files[$key])) {
 
                 throw new InvalidArgumentException(
-                    'Dữ liệu hình ảnh không hợp lệ.'
+                    'Dữ liệu bằng chứng không hợp lệ.'
                 );
 
             }
@@ -544,7 +704,7 @@ try {
         if (count($files['name']) > 5) {
 
             throw new InvalidArgumentException(
-                'Chỉ được tải lên tối đa 5 ảnh.'
+                'Chỉ được tải lên tối đa 5 tệp bằng chứng.'
             );
 
         }
@@ -563,8 +723,16 @@ try {
 
             if ($error !== UPLOAD_ERR_OK) {
 
+                $fileLabel = is_string($name)
+                    ? mb_substr(basename($name), 0, 100)
+                    : 'Không xác định';
+
+                $errorMessage = evidenceUploadError(
+                    is_int($error) ? $error : -1
+                );
+
                 throw new InvalidArgumentException(
-                    'Không thể tải ảnh bằng chứng lên.'
+                    'Tệp "' . $fileLabel . '": ' . $errorMessage
                 );
 
             }
@@ -587,12 +755,46 @@ try {
 
             }
 
+            // ==========================================
+// KIỂM TRA DUNG LƯỢNG THỰC TẾ CỦA TỆP
+// ==========================================
+
             $size = filesize($tmpName);
 
-            if ($size === false || $size <= 0 || $size > 10 * 1024 * 1024) {
+            $fileLabel = mb_substr(
+                basename($name),
+                0,
+                100
+            );
+
+            $maxEvidenceSize = 10 * 1024 * 1024;
+
+            // Không thể xác định dung lượng
+            if ($size === false) {
 
                 throw new InvalidArgumentException(
-                    'Mỗi ảnh không được vượt quá 10MB.'
+                    'Không thể xác định dung lượng tệp "'
+                    . $fileLabel . '".'
+                );
+
+            }
+
+            // Không chấp nhận tệp rỗng
+            if ($size <= 0) {
+
+                throw new InvalidArgumentException(
+                    'Tệp "' . $fileLabel
+                    . '" không có dữ liệu.'
+                );
+
+            }
+
+            // Kiểm tra giới hạn dung lượng
+            if ($size > $maxEvidenceSize) {
+
+                throw new InvalidArgumentException(
+                    'Tệp "' . $fileLabel
+                    . '" vượt quá dung lượng cho phép 10MB.'
                 );
 
             }
