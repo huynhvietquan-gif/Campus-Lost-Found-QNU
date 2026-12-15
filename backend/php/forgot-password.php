@@ -7,81 +7,7 @@ error_reporting(E_ALL);
 require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 
-// ========================================
-// CẤU HÌNH GỬI EMAIL SMTP
-// ========================================
-
-define('SMTP_HOST', 'smtp.gmail.com');
-
-define('SMTP_PORT', 587);
-
-define('SMTP_USERNAME', getenv('SMTP_USERNAME') ?: '');
-
-define('SMTP_PASSWORD', getenv('SMTP_PASSWORD') ?: '');
-
-
-// ========================================
-// HÀM GỬI EMAIL KHÔI PHỤC MẬT KHẨU
-// ========================================
-
-function sendResetEmail(
-    string $email,
-    string $resetLink
-): bool
-{
-    try {
-
-        require_once ROOT_PATH . '/vendor/autoload.php';
-
-        $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
-
-        $mail->isSMTP();
-
-        $mail->Host = SMTP_HOST;
-
-        $mail->SMTPAuth = true;
-
-        $mail->Username = SMTP_USERNAME;
-
-        $mail->Password = SMTP_PASSWORD;
-
-        $mail->SMTPSecure =
-            \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-
-        $mail->Port = SMTP_PORT;
-
-        $mail->CharSet = 'UTF-8';
-
-        $mail->setFrom(
-            SMTP_USERNAME,
-            APP_NAME
-        );
-
-        $mail->addAddress($email);
-
-        $mail->isHTML(false);
-
-        $mail->Subject =
-            'Khôi phục mật khẩu Campus Lost & Found';
-
-        $mail->Body =
-            "Bạn đã yêu cầu đặt lại mật khẩu.\n\n"
-            . "Truy cập liên kết sau:\n"
-            . $resetLink
-            . "\n\nLiên kết có hiệu lực trong 30 phút."
-            . "\nNếu không yêu cầu, hãy bỏ qua email này.";
-
-        return $mail->send();
-
-    } catch (Throwable $e) {
-
-        error_log($e->getMessage());
-
-        return false;
-
-    }
-}
-
+require_once __DIR__ . '/../../config/mail.php';
 // ========================================
 // KHỞI TẠO PHIÊN LÀM VIỆC
 // ========================================
@@ -177,7 +103,13 @@ if (
 // TIẾP NHẬN EMAIL
 // ========================================
 
-$email = trim((string) ($_POST['email'] ?? ''));
+$rawEmail = $_POST['email'] ?? '';
+
+$email = is_string($rawEmail)
+
+    ? trim($rawEmail)
+
+    : '';
 
 
 // ========================================
@@ -185,8 +117,16 @@ $email = trim((string) ($_POST['email'] ?? ''));
 // ========================================
 
 if (
-    empty($email) ||
-    !filter_var($email, FILTER_VALIDATE_EMAIL)
+
+    empty($email)
+
+    || strlen($email) > 150
+
+    || !filter_var(
+        $email,
+        FILTER_VALIDATE_EMAIL
+    )
+
 ) {
 
     http_response_code(400);
@@ -199,7 +139,61 @@ if (
     exit;
 
 }
+// ========================================
+// GIỚI HẠN TẦN SUẤT KHÔI PHỤC MẬT KHẨU
+// ========================================
 
+$resetCooldown = 60;
+
+$currentTime = time();
+
+$lastResetAttempt = (int) (
+
+    $_SESSION['last_reset_attempt'] ?? 0
+
+);
+
+$elapsedTime =
+
+    $currentTime - $lastResetAttempt;
+
+if ($elapsedTime < $resetCooldown) {
+
+    $retryAfter =
+
+        $resetCooldown - $elapsedTime;
+
+    header(
+        'Retry-After: ' . $retryAfter
+    );
+
+    http_response_code(429);
+
+    echo json_encode([
+
+        'success' => false,
+
+        'message' =>
+
+            'Vui lòng chờ '
+
+            . $retryAfter
+
+            . ' giây trước khi gửi lại yêu cầu.',
+
+        'retry_after' => $retryAfter
+
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
+$_SESSION['last_reset_attempt'] =
+    $currentTime;
+
+// Giải phóng khóa Session trước khi gửi email.
+
+session_write_close();
 
 // ========================================
 // XỬ LÝ KHÔI PHỤC MẬT KHẨU
@@ -252,6 +246,25 @@ try {
         exit;
 
     }
+    // Kiểm tra cấu hình gửi email trước
+// khi vô hiệu hóa token cũ và tạo token mới.
+
+if (!isSmtpConfigured()) {
+
+    error_log(
+        'FORGOT_PASSWORD: SMTP configuration missing.'
+    );
+
+    echo json_encode([
+
+        'success' => true,
+
+        'message' => $successMessage
+
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
 
 
     // ====================================
