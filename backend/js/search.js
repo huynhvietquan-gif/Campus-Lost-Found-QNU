@@ -24,10 +24,13 @@ window.initSearchPage = async function (root, signal) {
     const submit = root.querySelector('#searchSubmit');
 
     let offset = 0;
-    let busy = false;
-    let hasMore = false;
+let busy = false;
+let hasMore = false;
 
-    const limit = 4;
+// Lưu bộ lọc của lần tìm kiếm hiện tại
+let activeSearchParams = null;
+
+const limit = 4;
 
     // ======================================
     // 1. TRẠNG THÁI BÀI ĐĂNG
@@ -510,115 +513,136 @@ window.initSearchPage = async function (root, signal) {
 
     async function loadPosts(append = false) {
 
-        if (busy || signal.aborted) {
+    if (busy || signal.aborted) {
+        return;
+    }
 
-            return;
-
-        }
+    // Tìm kiếm mới
+    if (!append) {
 
         if (!validateDates()) {
-
             return;
-
         }
 
-        if (!append) {
+        offset = 0;
+        hasMore = false;
 
-            offset = 0;
+        // Lưu bộ lọc của lần tìm kiếm mới
+        activeSearchParams = buildParams();
 
-            hasMore = false;
+        results.replaceChildren();
+
+        count.textContent = 'Đang tìm kiếm...';
+
+        more.hidden = true;
+
+    } else {
+
+        // Chỉ tải thêm khi còn dữ liệu
+        if (!hasMore || !activeSearchParams) {
+            return;
+        }
+
+    }
+
+    message.textContent = '';
+
+    setBusy(true);
+
+    try {
+
+        // Sử dụng bộ lọc đã được lưu
+        const params = new URLSearchParams(
+            activeSearchParams
+        );
+
+        // Cập nhật vị trí phân trang
+        params.set('offset', String(offset));
+
+        params.set('limit', String(limit));
+
+        const data = await request(params);
+
+        if (signal.aborted) {
+            return;
+        }
+
+        count.textContent =
+            'Tìm thấy ' + data.total + ' bài đăng';
+
+        data.posts.forEach(function (post) {
+
+            results.appendChild(
+                createPostCard(post)
+            );
+
+        });
+
+        offset += data.posts.length;
+
+        // Dừng tải thêm nếu API không còn bài đăng
+        hasMore =
+            Boolean(data.has_more)
+            && data.posts.length > 0;
+
+        more.hidden = !hasMore;
+
+        if (data.total === 0) {
 
             results.replaceChildren();
 
-            count.textContent = 'Đang tìm kiếm...';
+            const empty = createElement(
+                'div',
+                'search-empty'
+            );
 
-            more.hidden = true;
+            empty.append(
+                createIcon('search-x'),
+
+                createElement(
+                    'h3',
+                    '',
+                    'Không tìm thấy đồ vật phù hợp'
+                ),
+
+                createElement(
+                    'p',
+                    '',
+                    'Hãy thử từ khóa hoặc bộ lọc khác.'
+                )
+            );
+
+            results.appendChild(empty);
 
         }
 
-        message.textContent = '';
+        initializeIcons();
 
-        setBusy(true);
+    } catch (error) {
 
-        try {
+        if (!signal.aborted) {
 
-            const data = await request(buildParams());
+            message.textContent = error.message;
 
-            if (signal.aborted) {
+            if (!append) {
 
-                return;
-
-            }
-
-            count.textContent =
-                'Tìm thấy ' + data.total + ' bài đăng';
-
-            data.posts.forEach(function (post) {
-
-                results.appendChild(
-                    createPostCard(post)
-                );
-
-            });
-
-            offset += data.posts.length;
-
-            hasMore = data.has_more;
-
-            more.hidden = !hasMore;
-
-            if (data.total === 0) {
-
-                const empty = createElement(
-                    'div',
-                    'search-empty'
-                );
-
-                empty.append(
-                    createIcon('search-x'),
-                    createElement(
-                        'h3',
-                        '',
-                        'Không tìm thấy đồ vật phù hợp'
-                    ),
-                    createElement(
-                        'p',
-                        '',
-                        'Hãy thử từ khóa hoặc bộ lọc khác.'
-                    )
-                );
-
-                results.appendChild(empty);
-
-            }
-
-            initializeIcons();
-
-        } catch (error) {
-
-            if (!signal.aborted) {
-
-                message.textContent = error.message;
-
-                if (!append) {
-
-                    count.textContent =
-                        'Không thể tải kết quả';
-
-                }
-
-            }
-
-        } finally {
-
-            if (!signal.aborted) {
-
-                setBusy(false);
+                count.textContent =
+                    'Không thể tải kết quả';
 
             }
 
         }
+
+    } finally {
+
+        if (!signal.aborted) {
+
+            setBusy(false);
+
+        }
+
     }
+}
 
     // ======================================
     // 14. XỬ LÝ TÌM KIẾM
