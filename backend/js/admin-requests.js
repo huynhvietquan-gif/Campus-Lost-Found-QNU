@@ -866,40 +866,55 @@ window.initAdminRequestsPage = async function (root, signal) {
 
     function renderActions(item) {
 
-        const active = [
+    // Kiểm tra đồ vật đã được trao trả chưa
+    const canManage =
+        item.post_status !== 'returned';
 
-            'processing',
-            'confirmed',
-            'disputed'
+    const active = canManage && [
 
-        ].includes(item.status);
+        'processing',
+        'confirmed',
+        'disputed'
 
-        get('arEvidenceAction').hidden = !active;
+    ].includes(item.status);
 
-        get('arDisputeAction').hidden =
+    // Yêu cầu bổ sung bằng chứng
+    get('arEvidenceAction').hidden = !active;
 
-            !['processing', 'confirmed']
-                .includes(item.status);
+    // Chuyển sang tranh chấp
+    get('arDisputeAction').hidden =
 
-        get('arResumeAction').hidden =
+        !canManage ||
+        !['processing', 'confirmed']
+            .includes(item.status);
 
-            item.status !== 'disputed';
+    // Tiếp tục xử lý
+    get('arResumeAction').hidden =
 
-        get('arConfirmAction').hidden =
+        !canManage ||
+        item.status !== 'disputed';
 
-            item.status !== 'disputed';
+    // Xác nhận kết quả xác minh
+    get('arConfirmAction').hidden =
 
-        get('arRejectAction').hidden =
+        !canManage ||
+        item.status !== 'disputed';
 
-            item.status !== 'disputed';
+    // Từ chối yêu cầu
+    get('arRejectAction').hidden =
 
-        get('arEvidenceTargetField').hidden = !active;
+        !canManage ||
+        item.status !== 'disputed';
 
-        get('arActionNote').value = '';
+    // Hiển thị đối tượng cần bổ sung bằng chứng
+    get('arEvidenceTargetField').hidden = !active;
 
-        get('arActionError').hidden = true;
+    // Đặt lại nội dung xử lý
+    get('arActionNote').value = '';
 
-    }
+    get('arActionError').hidden = true;
+
+}
 
     // ==========================================
     // 13. XEM CHI TIẾT YÊU CẦU
@@ -1020,20 +1035,53 @@ window.initAdminRequestsPage = async function (root, signal) {
 
         errorBox.hidden = true;
 
-        if (!note) {
+        // Kiểm tra nội dung xử lý không được để trống
+if (!note) {
 
-            errorBox.textContent =
+    errorBox.textContent =
 
-                'Vui lòng nhập nội dung hoặc lý do xử lý.';
+        'Vui lòng nhập nội dung hoặc lý do xử lý.';
 
-            errorBox.hidden = false;
+    errorBox.hidden = false;
 
-            get('arActionNote').focus();
+    get('arActionNote').focus();
 
-            return;
+    return;
 
-        }
+}
 
+// Kiểm tra độ dài nội dung xử lý
+if (Array.from(note).length > 2000) {
+
+    errorBox.textContent =
+
+        'Nội dung xử lý không được vượt quá 2000 ký tự.';
+
+    errorBox.hidden = false;
+
+    get('arActionNote').focus();
+
+    return;
+
+}
+
+// Kiểm tra đối tượng nhận yêu cầu bổ sung
+if (
+    action === 'evidence' &&
+    !['requester', 'owner', 'both'].includes(
+        get('arEvidenceTarget').value
+    )
+) {
+
+    errorBox.textContent =
+
+        'Vui lòng chọn đối tượng cần bổ sung bằng chứng.';
+
+    errorBox.hidden = false;
+
+    return;
+
+}
         const confirmations = {
 
             note: 'Lưu nội dung xác minh này?',
