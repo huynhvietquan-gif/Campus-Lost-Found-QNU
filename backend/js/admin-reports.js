@@ -166,6 +166,208 @@ window.initAdminReportsPage = async function (root, signal) {
         return true;
 
     }
+    function validateReportData(data) {
+
+    const isObject = value =>
+        value !== null &&
+        typeof value === 'object' &&
+        !Array.isArray(value);
+
+    const isCount = value =>
+        Number.isSafeInteger(value) &&
+        value >= 0;
+
+    const isRate = (rate, count, total) => {
+
+        const expected = total > 0
+            ? count / total * 100
+            : 0;
+
+        return Number.isFinite(rate)
+            && rate >= 0
+            && rate <= 100
+            && Math.abs(rate - expected) <= 0.005001;
+
+    };
+
+    const summary = data.summary;
+
+    const statuses = data.statuses;
+
+    const statusKeys = [
+        'pending',
+        'searching',
+        'finding_owner',
+        'returned',
+        'rejected'
+    ];
+
+    const summaryKeys = [
+        'total',
+        'returned',
+        'processing',
+        'rejected',
+        'pending'
+    ];
+
+    // 1. Kiểm tra cấu trúc dữ liệu
+
+    if (
+        !isObject(summary) ||
+        !isObject(statuses) ||
+        !summaryKeys.every(
+            key => isCount(summary[key])
+        ) ||
+        !statusKeys.every(
+            key => isCount(statuses[key])
+        )
+    ) {
+
+        throw new Error(
+            'Dữ liệu thống kê không hợp lệ.'
+        );
+
+    }
+
+    // 2. Kiểm tra tổng số tin
+
+    const total = statusKeys.reduce(
+        (sum, key) => sum + statuses[key],
+        0
+    );
+
+    const processing =
+        statuses.pending +
+        statuses.searching +
+        statuses.finding_owner;
+
+    if (
+        summary.total !== total ||
+        summary.processing !== processing ||
+        summary.returned !== statuses.returned ||
+        summary.rejected !== statuses.rejected ||
+        summary.pending !== statuses.pending
+    ) {
+
+        throw new Error(
+            'Số liệu báo cáo không nhất quán.'
+        );
+
+    }
+
+    // 3. Kiểm tra tỷ lệ tìm lại đồ
+
+    if (!isRate(
+        summary.return_rate,
+        summary.returned,
+        summary.total
+    )) {
+
+        throw new Error(
+            'Tỷ lệ tìm lại đồ không hợp lệ.'
+        );
+
+    }
+
+    // 4. Kiểm tra biểu đồ theo danh mục
+
+    if (
+        !Array.isArray(data.category_chart) ||
+        data.category_chart.length !== 5 ||
+        !data.category_chart.every(item =>
+
+            isObject(item) &&
+            typeof item.label === 'string' &&
+            isCount(item.count) &&
+            isCount(item.returned) &&
+            isCount(item.processing) &&
+            isCount(item.rejected) &&
+
+            item.count === (
+                item.returned +
+                item.processing +
+                item.rejected
+            ) &&
+
+            isRate(
+                item.return_rate,
+                item.returned,
+                item.count
+            )
+
+        )
+    ) {
+
+        throw new Error(
+            'Dữ liệu biểu đồ danh mục không hợp lệ.'
+        );
+
+    }
+
+    // 5. Đối chiếu biểu đồ với thống kê tổng quan
+
+    const groupFields = [
+        ['count', 'total'],
+        ['returned', 'returned'],
+        ['processing', 'processing'],
+        ['rejected', 'rejected']
+    ];
+
+    if (!groupFields.every(([groupKey, summaryKey]) =>
+
+        data.category_chart.reduce(
+            (sum, item) => sum + item[groupKey],
+            0
+        ) === summary[summaryKey]
+
+    )) {
+
+        throw new Error(
+            'Số liệu danh mục không khớp tổng quan.'
+        );
+
+    }
+
+    // 6. Kiểm tra danh sách bộ lọc
+
+    if (
+        !Array.isArray(data.categories) ||
+        !data.categories.every(category =>
+
+            isObject(category) &&
+            Number.isSafeInteger(Number(category.id)) &&
+            Number(category.id) > 0 &&
+            typeof category.name === 'string' &&
+            ['active', 'inactive'].includes(
+                category.status
+            )
+
+        )
+    ) {
+
+        throw new Error(
+            'Danh sách danh mục không hợp lệ.'
+        );
+
+    }
+
+    // 7. Kiểm tra phạm vi báo cáo
+
+    if (
+        !isObject(data.filters) ||
+        typeof data.filters.from !== 'string' ||
+        typeof data.filters.to !== 'string' ||
+        typeof data.filters.category_name !== 'string' ||
+        typeof data.updated_at !== 'string'
+    ) {
+
+        throw new Error(
+            'Thông tin báo cáo không hợp lệ.'
+        );
+
+    }
+
+}
 
     // ==========================================
     // 4. HIỂN THỊ DANH MỤC TRONG BỘ LỌC
@@ -680,30 +882,74 @@ window.initAdminReportsPage = async function (root, signal) {
 
             }
 
-            const data = await response.json();
+            let data;
 
-            if (!response.ok || !data.success) {
+try {
 
-                throw new Error(
+    data = await response.json();
 
-                    data.message ||
+} catch (error) {
 
-                    'Không thể tải báo cáo.'
+    if (
+        signal.aborted ||
+        version !== requestVersion ||
+        error.name === 'AbortError'
+    ) {
 
-                );
+        return;
 
-            }
+    }
 
-            // Không hiển thị dữ liệu của yêu cầu cũ
-            // nếu người dùng đã gửi yêu cầu mới.
+    throw new Error(
+        'Máy chủ trả về dữ liệu không hợp lệ. '
+        + 'Vui lòng thử lại.'
+    );
 
-            if (signal.aborted || version !== requestVersion) {
+}
 
-                return;
+// Không hiển thị dữ liệu của yêu cầu cũ.
 
-            }
+if (
+    signal.aborted ||
+    version !== requestVersion
+) {
 
-            currentData = data;
+    return;
+
+}
+
+if (
+    !data ||
+    typeof data !== 'object' ||
+    Array.isArray(data)
+) {
+
+    throw new Error(
+        'Dữ liệu phản hồi không hợp lệ.'
+    );
+
+}
+
+if (!response.ok || data.success !== true) {
+
+    throw new Error(
+
+        typeof data.message === 'string' &&
+        data.message
+
+            ? data.message
+
+            : 'Không thể tải báo cáo.'
+
+    );
+
+}
+
+// Kiểm tra toàn bộ dữ liệu trước khi hiển thị.
+
+validateReportData(data);
+
+currentData = data;
 
             renderCategoryOptions(data.categories);
 
@@ -733,7 +979,16 @@ window.initAdminReportsPage = async function (root, signal) {
 
             ) {
 
-                showMessage(error.message);
+               showMessage(
+
+    error instanceof TypeError
+
+        ? 'Không thể tải báo cáo. '
+            + 'Vui lòng kiểm tra kết nối và thử lại.'
+
+        : error.message || 'Không thể tải báo cáo.'
+
+);
 
             }
 

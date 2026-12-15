@@ -1,7 +1,6 @@
 <?php
 
-// ==========================================
-// CAMPUS LOST & FOUND - QNU
+
 // CHỨC NĂNG ĐĂNG TIN
 // ==========================================
 
@@ -311,8 +310,7 @@ $maxSize = $maxSizeMb * 1024 * 1024;
     }
 
 
-    // ======================================
-    // 12. KIỂM TRA DUNG LƯỢNG REQUEST
+    // ====================================== 
     // ======================================
 
     if (
@@ -628,18 +626,49 @@ $maxSize = $maxSizeMb * 1024 * 1024;
 
         $files = $_FILES['images'];
 
-        if (
-            !isset($files['name']) ||
-            !is_array($files['name'])
-        ) {
+       $requiredFields = [
+    'name',
+    'type',
+    'tmp_name',
+    'error',
+    'size'
+];
 
-            respond([
-                'success' => false,
-                'message' =>
-                    'Dữ liệu hình ảnh không hợp lệ.'
-            ], 422);
+foreach ($requiredFields as $field) {
 
-        }
+    if (
+        !isset($files[$field]) ||
+        !is_array($files[$field])
+    ) {
+
+        respond([
+            'success' => false,
+            'message' =>
+                'Dữ liệu hình ảnh không hợp lệ.'
+        ], 422);
+
+    }
+
+}
+
+$expectedKeys = array_keys($files['name']);
+
+foreach ($requiredFields as $field) {
+
+    if (
+        array_keys($files[$field]) !== $expectedKeys ||
+        array_values($files[$field]) !== $files[$field]
+    ) {
+
+        respond([
+            'success' => false,
+            'message' =>
+                'Cấu trúc dữ liệu hình ảnh không hợp lệ.'
+        ], 422);
+
+    }
+
+}
 
         $totalFiles = count($files['name']);
 
@@ -659,10 +688,24 @@ $maxSize = $maxSizeMb * 1024 * 1024;
 
         for ($i = 0; $i < $totalFiles; $i++) {
 
-            $error =
-                $files['error'][$i]
-                ?? UPLOAD_ERR_NO_FILE;
+           if (
+    !is_string($files['name'][$i]) ||
+    !is_string($files['type'][$i]) ||
+    !is_string($files['tmp_name'][$i]) ||
+    !is_int($files['error'][$i]) ||
+    !is_int($files['size'][$i]) ||
+    $files['size'][$i] < 0
+) {
 
+    respond([
+        'success' => false,
+        'message' =>
+            'Thông tin tệp tải lên không hợp lệ.'
+    ], 422);
+
+}
+
+$error = $files['error'][$i];
             if ($error === UPLOAD_ERR_NO_FILE) {
 
                 continue;
@@ -753,24 +796,38 @@ $maxSize = $maxSizeMb * 1024 * 1024;
 
             }
 
-            $originalName = basename(
+           $originalName = $files['name'][$i];
 
-                str_replace(
-                    '\\',
-                    '/',
-                    $files['name'][$i]
-                )
+if (!mb_check_encoding(
+    $originalName,
+    'UTF-8'
+)) {
 
-            );
+    $originalName = 'image';
 
-            if (!mb_check_encoding(
-                $originalName,
-                'UTF-8'
-            )) {
+}
 
-                $originalName = 'image';
+$originalName = basename(
+    str_replace('\\', '/', $originalName)
+);
 
-            }
+$originalName = preg_replace(
+    '/\p{C}/u',
+    '',
+    $originalName
+) ?? '';
+
+$originalName = trim($originalName);
+
+if (
+    $originalName === '' ||
+    $originalName === '.' ||
+    $originalName === '..'
+) {
+
+    $originalName = 'image';
+
+}
 
             $validatedImages[] = [
 

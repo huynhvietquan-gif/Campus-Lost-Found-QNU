@@ -12,11 +12,15 @@ function arReadDate(string $key): string
 {
     $value = $_GET[$key] ?? '';
 
-    if (!is_string($value)) {
+if (
+    !is_string($value) ||
+    !mb_check_encoding($value, 'UTF-8') ||
+    strpos($value, "\0") !== false
+) {
 
-        adminFail('Tham số ngày không hợp lệ.');
+    adminFail('Tham số ngày không hợp lệ.');
 
-    }
+}
 
     $value = trim($value);
 
@@ -419,11 +423,13 @@ try {
 
         $id = (int)$row['category_id'];
 
-        if (!array_key_exists($status, $statuses)) {
+       if (!array_key_exists($status, $statuses)) {
 
-            continue;
+    throw new RuntimeException(
+        'Phát hiện trạng thái bài đăng không hợp lệ.'
+    );
 
-        }
+}
 
         // Tổng số tin theo từng trạng thái.
 

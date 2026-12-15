@@ -228,17 +228,49 @@ window.initAdminUsersPage = async function (root, signal) {
 
         }
 
-        const data = await response.json();
+        let data;
 
-        if (!response.ok || !data.success) {
+try {
 
-            throw new Error(
-                data.message || 'Không thể xử lý yêu cầu.'
-            );
+    data = await response.json();
 
-        }
+} catch (error) {
 
-        return data;
+    if (error.name === 'AbortError') {
+
+        throw error;
+
+    }
+
+    throw new Error(
+        'Máy chủ trả về dữ liệu không hợp lệ. Vui lòng thử lại.'
+    );
+
+}
+
+if (
+    !data ||
+    typeof data !== 'object' ||
+    Array.isArray(data)
+) {
+
+    throw new Error(
+        'Dữ liệu phản hồi không hợp lệ.'
+    );
+
+}
+
+if (!response.ok || data.success !== true) {
+
+    throw new Error(
+        typeof data.message === 'string' && data.message
+            ? data.message
+            : 'Không thể xử lý yêu cầu.'
+    );
+
+}
+
+return data;
 
     }
 
@@ -595,18 +627,39 @@ window.initAdminUsersPage = async function (root, signal) {
                 version !== listVersion
             ) return;
 
-            csrfToken = data.csrf_token;
+            if (
+    !Array.isArray(data.users) ||
+    !data.statistics ||
+    typeof data.statistics !== 'object' ||
+    Array.isArray(data.statistics) ||
+    typeof data.csrf_token !== 'string' ||
+    !data.csrf_token ||
+    !Number.isInteger(data.page) ||
+    data.page < 1 ||
+    !Number.isInteger(data.per_page) ||
+    data.per_page < 1 ||
+    !Number.isInteger(data.total) ||
+    data.total < 0
+) {
 
-            currentPage = data.page;
+    throw new Error(
+        'Dữ liệu danh sách người dùng không hợp lệ.'
+    );
 
-            renderStatistics(data.statistics);
+}
 
-            renderUsers(data.users, data.per_page);
+csrfToken = data.csrf_token;
 
-            renderPagination(
-                data.total,
-                data.per_page
-            );
+currentPage = data.page;
+
+renderStatistics(data.statistics);
+
+renderUsers(data.users, data.per_page);
+
+renderPagination(
+    data.total,
+    data.per_page
+);
 
         } catch (error) {
 
@@ -655,11 +708,33 @@ window.initAdminUsersPage = async function (root, signal) {
                 version !== detailVersion
             ) return;
 
-            currentUser = data.user;
+            if (
+    !data.user ||
+    typeof data.user !== 'object' ||
+    Array.isArray(data.user) ||
+    String(data.user.id) !== String(id) ||
+    !['user', 'admin'].includes(data.user.role) ||
+    !['active', 'locked', 'deleted'].includes(
+        data.user.status
+    ) ||
+    !data.statistics ||
+    typeof data.statistics !== 'object' ||
+    Array.isArray(data.statistics) ||
+    typeof data.csrf_token !== 'string' ||
+    !data.csrf_token
+) {
 
-            csrfToken = data.csrf_token;
+    throw new Error(
+        'Dữ liệu chi tiết tài khoản không hợp lệ.'
+    );
 
-            const user = currentUser;
+}
+
+currentUser = data.user;
+
+csrfToken = data.csrf_token;
+
+const user = currentUser;
 
             get('auDetailAvatar').replaceChildren(
                 createAvatar(user)
@@ -767,18 +842,19 @@ window.initAdminUsersPage = async function (root, signal) {
 
         errorBox.hidden = true;
 
-        if (!reason) {
+        if (!reason || Array.from(reason).length > 1000) {
 
-            errorBox.textContent =
-                'Vui lòng nhập lý do thực hiện thao tác.';
+    errorBox.textContent = !reason
+        ? 'Vui lòng nhập lý do thực hiện thao tác.'
+        : 'Lý do không được vượt quá 1000 ký tự.';
 
-            errorBox.hidden = false;
+    errorBox.hidden = false;
 
-            get('auReason').focus();
+    get('auReason').focus();
 
-            return;
+    return;
 
-        }
+}
 
         const confirmations = {
 

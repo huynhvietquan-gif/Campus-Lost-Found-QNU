@@ -412,7 +412,7 @@ if (($_POST['action'] ?? '') === 'change_password') {
             );
         }
 
-        
+
         // 9. Xử lý ảnh đại diện
 
 $path = $user['avatar'];

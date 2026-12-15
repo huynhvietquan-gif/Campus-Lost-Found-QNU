@@ -657,21 +657,64 @@ $maxSize = $maxSizeMb * 1024 * 1024;
 
         $files = $_FILES['images'];
 
-        if (!is_array($files['error'] ?? null)) {
+        $requiredFields = [
+    'name',
+    'type',
+    'tmp_name',
+    'error',
+    'size'
+];
 
-            fail('Dữ liệu tải ảnh không hợp lệ.');
+foreach ($requiredFields as $field) {
 
-        }
+    if (
+        !isset($files[$field]) ||
+        !is_array($files[$field])
+    ) {
+
+        fail('Dữ liệu tải ảnh không hợp lệ.');
+
+    }
+
+}
+
+$expectedKeys = array_keys($files['name']);
+
+foreach ($requiredFields as $field) {
+
+    if (
+        array_keys($files[$field]) !== $expectedKeys ||
+        array_values($files[$field]) !== $files[$field]
+    ) {
+
+        fail('Cấu trúc dữ liệu hình ảnh không hợp lệ.');
+
+    }
+
+}
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
 
         foreach ($files['error'] as $index => $error) {
 
-            if ($error === UPLOAD_ERR_NO_FILE) {
+    if (
+        !is_string($files['name'][$index]) ||
+        !is_string($files['type'][$index]) ||
+        !is_string($files['tmp_name'][$index]) ||
+        !is_int($error) ||
+        !is_int($files['size'][$index]) ||
+        $files['size'][$index] < 0
+    ) {
 
-                continue;
+        fail('Thông tin tệp tải lên không hợp lệ.');
 
-            }
+    }
+
+    if ($error === UPLOAD_ERR_NO_FILE) {
+
+        continue;
+
+    }
 
             if ($error !== UPLOAD_ERR_OK) {
 
@@ -679,9 +722,9 @@ $maxSize = $maxSizeMb * 1024 * 1024;
 
             }
 
-            $temporaryPath = $files['tmp_name'][$index] ?? '';
+            $temporaryPath = $files['tmp_name'][$index];
 
-            $fileSize = (int) ($files['size'][$index] ?? 0);
+$fileSize = $files['size'][$index];
 
             if (
 
@@ -728,11 +771,35 @@ $maxSize = $maxSizeMb * 1024 * 1024;
 
             }
 
-            $originalName = basename(
+            $originalName = $files['name'][$index];
 
-                (string) ($files['name'][$index] ?? 'image')
+if (!mb_check_encoding($originalName, 'UTF-8')) {
 
-            );
+    $originalName = 'image';
+
+}
+
+$originalName = basename(
+    str_replace('\\', '/', $originalName)
+);
+
+$originalName = preg_replace(
+    '/\p{C}/u',
+    '',
+    $originalName
+) ?? '';
+
+$originalName = trim($originalName);
+
+if (
+    $originalName === '' ||
+    $originalName === '.' ||
+    $originalName === '..'
+) {
+
+    $originalName = 'image';
+
+}
 
             $newFiles[] = [
 

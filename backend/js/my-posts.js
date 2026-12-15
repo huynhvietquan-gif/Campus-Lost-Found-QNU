@@ -281,19 +281,53 @@ window.initMyPostsPage = async function (root, signal) {
 
         }
 
-        const data = await response.json();
+        let data;
 
-        if (!response.ok || !data.success) {
+try {
 
-            throw new Error(
+    data = await response.json();
 
-                data.message || 'Không thể xử lý dữ liệu.'
+} catch (error) {
 
-            );
+    if (error.name === 'AbortError') {
 
-        }
+        throw error;
 
-        return data;
+    }
+
+    throw new Error(
+        'Máy chủ trả về dữ liệu không hợp lệ. Vui lòng thử lại.'
+    );
+
+}
+
+if (
+    !data ||
+    typeof data !== 'object' ||
+    Array.isArray(data)
+) {
+
+    throw new Error(
+        'Dữ liệu phản hồi không hợp lệ.'
+    );
+
+}
+
+if (!response.ok || data.success !== true) {
+
+    throw new Error(
+
+        typeof data.message === 'string'
+
+            ? data.message
+
+            : 'Không thể xử lý dữ liệu.'
+
+    );
+
+}
+
+return data;
 
     }
 
@@ -321,7 +355,7 @@ function createImage(path, title) {
 
     wrapper.appendChild(placeholder);
 
-    // Kiểm tra đường dẫn ảnh
+    // Kiểm tra đường dẫn ảnh.
     if (typeof path !== 'string') {
         return wrapper;
     }
@@ -332,33 +366,44 @@ function createImage(path, title) {
         return wrapper;
     }
 
-    const url = new URL(
-        path,
-        window.location.origin + BASE_URL
-    );
+    let url;
 
-    // Kiểm tra an toàn đường dẫn
+    try {
+
+        url = new URL(
+            path,
+            window.location.origin + BASE_URL
+        );
+
+    } catch (error) {
+
+        return wrapper;
+
+    }
+
+    // Kiểm tra an toàn đường dẫn ảnh.
     if (
-        url.origin !== window.location.origin
-        || !url.pathname.startsWith(
+        url.origin !== window.location.origin ||
+        !url.pathname.startsWith(
             BASE_URL + 'uploads/posts/'
         )
     ) {
         return wrapper;
     }
 
+    // Khởi tạo hình ảnh.
     const image = document.createElement('img');
 
     image.alt = title || 'Ảnh đồ vật';
 
     image.loading = 'eager';
 
-image.decoding = 'async';
+    image.decoding = 'async';
 
-image.hidden = false;
+    image.hidden = false;
 
-    // Hiển thị khi tải ảnh thành công
-    image.addEventListener('load', function () {
+    // Hiển thị ảnh khi tải thành công.
+    function showImage() {
 
         image.hidden = false;
 
@@ -366,10 +411,10 @@ image.hidden = false;
 
         placeholder.style.display = 'none';
 
-    });
+    }
 
-    // Hiển thị ảnh mặc định khi tải thất bại
-    image.addEventListener('error', function () {
+    // Hiển thị ảnh mặc định khi tải thất bại.
+    function showPlaceholder() {
 
         image.hidden = true;
 
@@ -382,13 +427,34 @@ image.hidden = false;
             url.href
         );
 
-    });
+    }
+
+    // Đăng ký sự kiện tải ảnh.
+    image.addEventListener('load', showImage);
+
+    image.addEventListener('error', showPlaceholder);
 
     wrapper.appendChild(image);
 
     image.src = url.href;
 
+    // Xử lý ảnh đã có trong bộ nhớ đệm.
+    if (image.complete) {
+
+        if (image.naturalWidth > 0) {
+
+            showImage();
+
+        } else {
+
+            showPlaceholder();
+
+        }
+
+    }
+
     return wrapper;
+
 }
 
 
@@ -1121,19 +1187,23 @@ image.hidden = false;
     // 19. TÌM KIẾM VÀ LỌC
     // =========================================
 
-    function normalize(value) {
+   function normalize(value) {
 
-        return String(value || '')
+    return String(value ?? '')
 
-            .toLowerCase()
+        .toLowerCase()
 
-            .normalize('NFD')
+        .normalize('NFD')
 
-            .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
 
-            .replace(/đ/g, 'd');
+        .replace(/đ/g, 'd')
 
-    }
+        .replace(/\s+/g, ' ')
+
+        .trim();
+
+}
 
     function renderResults() {
 
@@ -1153,11 +1223,19 @@ image.hidden = false;
 
         const filtered = source.filter(function (item) {
 
-            const matchesKeyword = normalize(
+            const searchableTitle = normalize(item.title);
 
-                item.title
+const keywords = keyword
+    .split(' ')
+    .filter(Boolean);
 
-            ).includes(keyword);
+const matchesKeyword = keywords.every(
+    function (word) {
+
+        return searchableTitle.includes(word);
+
+    }
+);
 
             const value = currentTab === 'posts'
 
@@ -1314,15 +1392,30 @@ image.hidden = false;
 
             const data = await request();
 
-            if (signal.aborted) return;
+if (signal.aborted) return;
 
-            csrfToken = data.csrf_token;
+if (
+    !Array.isArray(data.posts) ||
+    !Array.isArray(data.requests) ||
+    !data.statistics ||
+    typeof data.statistics !== 'object' ||
+    Array.isArray(data.statistics) ||
+    typeof data.csrf_token !== 'string'
+) {
 
-            posts = data.posts;
+    throw new Error(
+        'Dữ liệu danh sách bài đăng không hợp lệ.'
+    );
 
-            requests = data.requests;
+}
 
-            renderStatistics(data.statistics);
+csrfToken = data.csrf_token;
+
+posts = data.posts;
+
+requests = data.requests;
+
+renderStatistics(data.statistics);
 
             renderFilters();
 

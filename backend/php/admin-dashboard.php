@@ -29,6 +29,19 @@ try {
 
     $action = $_GET['action'] ?? 'statistics';
 
+if (
+    !is_string($action) ||
+    !in_array(
+        $action,
+        ['profile', 'statistics'],
+        true
+    )
+) {
+
+    adminFail('Chức năng không hợp lệ.');
+
+}
+
 
     // ======================================
     // 3. LẤY THÔNG TIN ADMIN

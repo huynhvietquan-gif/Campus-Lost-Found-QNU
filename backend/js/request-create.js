@@ -247,7 +247,7 @@ window.initRequestCreatePage = async function (root, signal) {
     // 7. KIỂM TRA FILE TẢI LÊN
     // ======================================
 
-    
+
     function addFiles(files) {
 
         if (submitting || completed || duplicateBlocked) return;
@@ -433,7 +433,7 @@ window.initRequestCreatePage = async function (root, signal) {
     // 9. GỌI API
     // ======================================
 
-    
+
     async function request(options = {}) {
 
         let response;

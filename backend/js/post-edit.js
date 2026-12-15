@@ -241,6 +241,7 @@ window.initPostEditPage = async function (root, signal) {
   // 8. THÊM ẢNH MỚI
   // =====================================
 
+
   function addImages(files) {
     if (saving || saved) return;
 
@@ -249,24 +250,40 @@ window.initPostEditPage = async function (root, signal) {
     Array.from(files).forEach(function (file) {
       const total = oldImages.length + newImages.length;
 
+      // Kiểm tra số lượng ảnh theo cài đặt hệ thống.
       if (total >= MAX_IMAGES) {
-        errors.push("Chỉ được tải tối đa " + MAX_IMAGES + " ảnh.");
+        errors.push(
+          "Chỉ được tải tối đa " + MAX_IMAGES + " ảnh."
+        );
 
         return;
       }
 
+      // Kiểm tra định dạng hình ảnh.
       if (!allowedTypes.includes(file.type)) {
-        errors.push(file.name + ": Định dạng không hợp lệ.");
+        errors.push(
+          file.name + ": Định dạng không hợp lệ."
+        );
 
         return;
       }
 
+      // Kiểm tra tệp hình ảnh rỗng.
+      if (file.size <= 0) {
+        errors.push(
+          file.name + ": Tệp hình ảnh không có dữ liệu."
+        );
+
+        return;
+      }
+
+      // Kiểm tra dung lượng theo cài đặt hệ thống.
       if (file.size > MAX_SIZE) {
         errors.push(
           file.name +
             ": Dung lượng vượt quá " +
             MAX_SIZE / 1024 / 1024 +
-            " MB.",
+            " MB."
         );
 
         return;
@@ -274,7 +291,6 @@ window.initPostEditPage = async function (root, signal) {
 
       newImages.push({
         file: file,
-
         url: URL.createObjectURL(file),
       });
     });
@@ -285,10 +301,10 @@ window.initPostEditPage = async function (root, signal) {
 
     notify(
       [...new Set(errors)].join(" "),
-
-      errors.length > 0,
+      errors.length > 0
     );
   }
+
 
   // =====================================
   // 9. GIẢI PHÓNG URL ẢNH
