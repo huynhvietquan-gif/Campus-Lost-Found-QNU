@@ -103,6 +103,255 @@ try {
         ) {
             fail('Token CSRF không hợp lệ.', 403);
         }
+        // ==========================================
+// 7.1. XỬ LÝ ĐỔI MẬT KHẨU
+// ==========================================
+
+if (($_POST['action'] ?? '') === 'change_password') {
+
+    $currentPassword =
+        $_POST['current_password'] ?? '';
+
+    $newPassword =
+        $_POST['new_password'] ?? '';
+
+    $confirmPassword =
+        $_POST['confirm_password'] ?? '';
+
+    // Kiểm tra kiểu dữ liệu.
+
+    if (
+        !is_string($currentPassword)
+        || !is_string($newPassword)
+        || !is_string($confirmPassword)
+    ) {
+        fail('Dữ liệu không hợp lệ.', 422);
+    }
+
+    // Kiểm tra mật khẩu hiện tại.
+
+    if (
+        $currentPassword === ''
+        || strlen($currentPassword) > 72
+        || strpos($currentPassword, "\0") !== false
+    ) {
+        fail(
+            'Vui lòng nhập mật khẩu hiện tại hợp lệ.',
+            422
+        );
+    }
+
+    // Kiểm tra mật khẩu mới.
+
+    if (
+        !mb_check_encoding($newPassword, 'UTF-8')
+        || mb_strlen($newPassword, 'UTF-8') < 8
+        || strlen($newPassword) > 72
+        || strpos($newPassword, "\0") !== false
+    ) {
+        fail(
+            'Mật khẩu mới phải có ít nhất 8 ký tự '
+            . 'và không vượt quá 72 byte.',
+            422
+        );
+    }
+
+    if ($newPassword !== $confirmPassword) {
+        fail(
+            'Mật khẩu xác nhận không khớp.',
+            422
+        );
+    }
+
+    // Giới hạn thao tác đổi mật khẩu liên tục.
+
+    $now = time();
+
+    $lastAttempt = (int) (
+        $_SESSION['last_password_change_attempt'] ?? 0
+    );
+
+    if ($now - $lastAttempt < 3) {
+
+        header('Retry-After: 3');
+
+        fail(
+            'Vui lòng chờ vài giây trước khi thử lại.',
+            429
+        );
+    }
+
+    $_SESSION['last_password_change_attempt'] = $now;
+
+    try {
+
+        $pdo->beginTransaction();
+
+        // Khóa tài khoản trước khi cập nhật.
+
+        $statement = $pdo->prepare(
+            "SELECT password
+             FROM users
+             WHERE id = ?
+               AND status = 'active'
+               AND role = 'user'
+             FOR UPDATE"
+        );
+
+        $statement->execute([$id]);
+
+        $account = $statement->fetch(
+            PDO::FETCH_ASSOC
+        );
+
+        if (!$account) {
+
+            $pdo->rollBack();
+
+            fail(
+                'Tài khoản không còn hoạt động.',
+                401
+            );
+        }
+
+        // Xác minh mật khẩu hiện tại.
+
+        if (
+            !password_verify(
+                $currentPassword,
+                $account['password']
+            )
+        ) {
+
+            $pdo->rollBack();
+
+            fail(
+                'Mật khẩu hiện tại không chính xác.',
+                422
+            );
+        }
+
+        // Không sử dụng lại mật khẩu hiện tại.
+
+        if (
+            password_verify(
+                $newPassword,
+                $account['password']
+            )
+        ) {
+
+            $pdo->rollBack();
+
+            fail(
+                'Mật khẩu mới phải khác mật khẩu hiện tại.',
+                422
+            );
+        }
+
+        // Băm mật khẩu mới.
+
+        $passwordHash = password_hash(
+            $newPassword,
+            PASSWORD_DEFAULT
+        );
+
+        // Cập nhật mật khẩu.
+
+        $statement = $pdo->prepare(
+            "UPDATE users
+             SET password = ?,
+                 updated_at = NOW()
+             WHERE id = ?
+               AND status = 'active'"
+        );
+
+        $statement->execute([
+            $passwordHash,
+            $id
+        ]);
+
+        if ($statement->rowCount() !== 1) {
+
+            throw new RuntimeException(
+                'Password update failed.'
+            );
+        }
+
+        // Vô hiệu hóa liên kết khôi phục mật khẩu cũ.
+
+        $statement = $pdo->prepare(
+            "UPDATE password_resets
+             SET used_at = NOW()
+             WHERE user_id = ?
+               AND used_at IS NULL"
+        );
+
+        $statement->execute([$id]);
+
+        // Thu hồi toàn bộ Remember Token.
+
+        $statement = $pdo->prepare(
+            "DELETE FROM remember_tokens
+             WHERE user_id = ?"
+        );
+
+        $statement->execute([$id]);
+
+        $pdo->commit();
+
+        // Tạo lại Session ID.
+
+        session_regenerate_id(true);
+
+        // Tạo CSRF Token mới.
+
+        $_SESSION['csrf_token'] =
+            bin2hex(random_bytes(32));
+
+        // Xóa Cookie ghi nhớ đăng nhập.
+
+        foreach (['/timkiemdothatlac/', '/'] as $cookiePath) {
+
+            setcookie(
+                'remember_login',
+                '',
+                [
+                    'expires' => time() - 3600,
+                    'path' => $cookiePath,
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                    'secure' =>
+                        !empty($_SERVER['HTTPS'])
+                        && $_SERVER['HTTPS'] !== 'off'
+                ]
+            );
+        }
+
+        unset($_COOKIE['remember_login']);
+
+        reply([
+            'success' => true,
+            'message' => 'Đổi mật khẩu thành công.',
+            'csrf_token' => $_SESSION['csrf_token']
+        ]);
+
+    } catch (Throwable $error) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        error_log(
+            'CHANGE_PASSWORD: '
+            . $error->getMessage()
+        );
+
+        fail(
+            'Không thể đổi mật khẩu. Vui lòng thử lại.',
+            500
+        );
+    }
+}
 
         if (
             !is_string($_POST['full_name'] ?? null)
@@ -112,12 +361,39 @@ try {
         }
 
         $name = trim($_POST['full_name']);
+
         $phone = trim($_POST['phone']);
 
+        // Kiểm tra dữ liệu UTF-8.
+        if (
+            !mb_check_encoding($name, 'UTF-8')
+            || !mb_check_encoding($phone, 'UTF-8')
+        ) {
+            fail('Dữ liệu không hợp lệ.', 422);
+        }
+
+        // Chuẩn hóa khoảng trắng trong họ tên.
+        $name = trim(
+            preg_replace('/\s+/u', ' ', $name) ?? $name
+        );
+
+        // Chuẩn hóa số điện thoại.
+        $phone = preg_replace(
+            '/[ .-]+/',
+            '',
+            $phone
+        ) ?? $phone;
+
         // 8. Kiểm tra dữ liệu
-        if ($name === '' || mb_strlen($name) > 100) {
+
+        if (
+            $name === ''
+            || mb_strlen($name, 'UTF-8') > 100
+            || preg_match('/[\x00-\x1F\x7F]/u', $name)
+        ) {
+
             fail(
-                'Họ tên phải từ 1 đến 100 ký tự.',
+                'Họ tên phải từ 1 đến 100 ký tự hợp lệ.',
                 422
             );
         }
@@ -125,11 +401,15 @@ try {
         if (
             $phone !== ''
             && !preg_match(
-                '/^\+?[0-9][0-9 .-]{7,18}[0-9]$/D',
+                '/^\+?[0-9]{9,15}$/D',
                 $phone
             )
         ) {
-            fail('Số điện thoại không hợp lệ.', 422);
+
+            fail(
+                'Số điện thoại không hợp lệ.',
+                422
+            );
         }
 
         // 9. Xử lý ảnh đại diện
