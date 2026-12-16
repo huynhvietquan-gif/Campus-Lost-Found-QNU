@@ -118,9 +118,13 @@ require_once __DIR__ . '/../../config/database.php';
 // 7. CẤU HÌNH HÌNH ẢNH
 // ==========================================
 
+require_once __DIR__ . '/../../includes/system-settings.php';
+
 $maxImages = 5;
 
-$maxSize = 5 * 1024 * 1024;
+$maxSizeMb = 5;
+
+$maxSize = $maxSizeMb * 1024 * 1024;
 
 $uploadDirectory =
 
@@ -332,6 +336,13 @@ function getPostVersion(array $post, array $images): string
 // ==========================================
 
 try {
+    $settings = getSystemSettings($pdo);
+
+$maxImages = (int) $settings['max_post_images'];
+
+$maxSizeMb = (int) $settings['max_image_size_mb'];
+
+$maxSize = $maxSizeMb * 1024 * 1024;
 
     // Kiểm tra tài khoản
 
@@ -477,7 +488,10 @@ try {
 
             'categories' => $categories,
 
-            'images' => $images
+            'images' => $images,
+            'max_images' => $maxImages,
+
+'max_image_size_mb' => $maxSizeMb
 
         ]);
 
@@ -643,21 +657,64 @@ try {
 
         $files = $_FILES['images'];
 
-        if (!is_array($files['error'] ?? null)) {
+        $requiredFields = [
+    'name',
+    'type',
+    'tmp_name',
+    'error',
+    'size'
+];
 
-            fail('Dữ liệu tải ảnh không hợp lệ.');
+foreach ($requiredFields as $field) {
 
-        }
+    if (
+        !isset($files[$field]) ||
+        !is_array($files[$field])
+    ) {
+
+        fail('Dữ liệu tải ảnh không hợp lệ.');
+
+    }
+
+}
+
+$expectedKeys = array_keys($files['name']);
+
+foreach ($requiredFields as $field) {
+
+    if (
+        array_keys($files[$field]) !== $expectedKeys ||
+        array_values($files[$field]) !== $files[$field]
+    ) {
+
+        fail('Cấu trúc dữ liệu hình ảnh không hợp lệ.');
+
+    }
+
+}
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
 
         foreach ($files['error'] as $index => $error) {
 
-            if ($error === UPLOAD_ERR_NO_FILE) {
+    if (
+        !is_string($files['name'][$index]) ||
+        !is_string($files['type'][$index]) ||
+        !is_string($files['tmp_name'][$index]) ||
+        !is_int($error) ||
+        !is_int($files['size'][$index]) ||
+        $files['size'][$index] < 0
+    ) {
 
-                continue;
+        fail('Thông tin tệp tải lên không hợp lệ.');
 
-            }
+    }
+
+    if ($error === UPLOAD_ERR_NO_FILE) {
+
+        continue;
+
+    }
 
             if ($error !== UPLOAD_ERR_OK) {
 
@@ -665,9 +722,9 @@ try {
 
             }
 
-            $temporaryPath = $files['tmp_name'][$index] ?? '';
+            $temporaryPath = $files['tmp_name'][$index];
 
-            $fileSize = (int) ($files['size'][$index] ?? 0);
+$fileSize = $files['size'][$index];
 
             if (
 
@@ -683,7 +740,10 @@ try {
 
             if ($fileSize <= 0 || $fileSize > $maxSize) {
 
-                fail('Mỗi hình ảnh không được vượt quá 5MB.');
+                fail(
+    'Mỗi hình ảnh không được vượt quá '
+    . $maxSizeMb . ' MB.'
+);
 
             }
 
@@ -711,11 +771,35 @@ try {
 
             }
 
-            $originalName = basename(
+            $originalName = $files['name'][$index];
 
-                (string) ($files['name'][$index] ?? 'image')
+if (!mb_check_encoding($originalName, 'UTF-8')) {
 
-            );
+    $originalName = 'image';
+
+}
+
+$originalName = basename(
+    str_replace('\\', '/', $originalName)
+);
+
+$originalName = preg_replace(
+    '/\p{C}/u',
+    '',
+    $originalName
+) ?? '';
+
+$originalName = trim($originalName);
+
+if (
+    $originalName === '' ||
+    $originalName === '.' ||
+    $originalName === '..'
+) {
+
+    $originalName = 'image';
+
+}
 
             $newFiles[] = [
 
@@ -735,7 +819,10 @@ try {
 
     if (count($keepIds) + count($newFiles) > $maxImages) {
 
-        fail('Tổng số hình ảnh không được vượt quá 5.');
+        fail(
+    'Tổng số hình ảnh không được vượt quá '
+    . $maxImages . '.'
+);
 
     }
 

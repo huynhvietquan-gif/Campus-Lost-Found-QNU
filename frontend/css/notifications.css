@@ -343,3 +343,50 @@
     }
 
 }
+/* ========================================
+   16. ĐIỀU HƯỚNG CHI TIẾT THÔNG BÁO
+======================================== */
+
+.nt-dialog form {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nt-dialog .nt-detail-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 10px 16px;
+
+    background: #2563eb;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.nt-dialog .nt-detail-open:hover {
+    background: #1d4ed8;
+}
+
+.nt-dialog .nt-detail-open[hidden] {
+    display: none !important;
+}
+
+.nt-page button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.nt-page [data-more][hidden] {
+    display: none !important;
+}

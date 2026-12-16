@@ -560,77 +560,139 @@ window.initAdminRequestsPage = async function (root, signal) {
 
     function renderEvidence(items, requestId) {
 
-        const container = get('arEvidenceList');
+    const container = get('arEvidenceList');
 
-        container.replaceChildren();
+    container.replaceChildren();
 
-        get('arNoEvidence').hidden =
-            items.length > 0;
+    get('arNoEvidence').hidden =
+        items.length > 0;
 
-        items.forEach(function (item) {
+    items.forEach(function (item) {
 
-            const link = document.createElement('a');
+        const link = document.createElement('a');
 
-            link.className = 'ar-evidence-card';
+        link.className = 'ar-evidence-card';
 
-            link.href = API_URL
-                + '?action=evidence'
-                + '&id=' + encodeURIComponent(requestId)
-                + '&evidence_id='
-                + encodeURIComponent(item.id);
+        // Truy cập bằng chứng thông qua API có phân quyền
+        link.href = API_URL
+            + '?action=evidence'
+            + '&id=' + encodeURIComponent(requestId)
+            + '&evidence_id='
+            + encodeURIComponent(item.id);
 
-            link.target = '_blank';
+        link.target = '_blank';
 
-            link.rel = 'noopener noreferrer';
+        link.rel = 'noopener noreferrer';
 
-            if (item.mime_type.startsWith('image/')) {
+        // Hiển thị hình ảnh bằng chứng
+        if (item.mime_type.startsWith('image/')) {
 
-                const image = document.createElement('img');
+            const image = document.createElement('img');
 
-                image.src = link.href;
+            image.alt = 'Bằng chứng xác minh';
 
-                image.alt = 'Bằng chứng xác minh';
+            image.loading = 'lazy';
 
-                image.loading = 'lazy';
+            // Xử lý ảnh không tồn tại hoặc bị lỗi
+            image.addEventListener('error', function () {
 
-                image.addEventListener('error', function () {
+                image.hidden = true;
 
-                    image.hidden = true;
-
-                });
-
-                link.appendChild(image);
-
-            } else {
-
-                const icon = document.createElement('i');
-
-                icon.setAttribute(
-                    'data-lucide',
-                    'file-text'
+                const fallback = createElement(
+                    'span',
+                    'ar-evidence-error',
+                    'Không thể tải ảnh'
                 );
 
-                link.appendChild(icon);
+                link.prepend(fallback);
 
-            }
+            }, { once: true });
+
+            image.src = link.href;
+
+            link.appendChild(image);
+
+        } else {
+
+            // Hiển thị biểu tượng tệp tài liệu
+            const icon = document.createElement('i');
+
+            icon.setAttribute(
+                'data-lucide',
+                'file-text'
+            );
+
+            link.appendChild(icon);
+
+        }
+
+        // Hiển thị tên tệp
+        link.appendChild(
+
+            createElement(
+                'span',
+                '',
+                item.original_name || 'Bằng chứng'
+            )
+
+        );
+
+        // Hiển thị nội dung mô tả bằng chứng
+        link.appendChild(
+
+            createElement(
+                'span',
+                'ar-evidence-description',
+                'Mô tả: ' +
+                (item.description || 'Không có mô tả')
+            )
+
+        );
+
+        // Hiển thị dung lượng tệp
+        const fileSize = Number(item.file_size);
+
+        if (
+            Number.isFinite(fileSize) &&
+            fileSize > 0
+        ) {
+
+            const sizeText = fileSize >= 1048576
+
+                ? (fileSize / 1048576).toFixed(2) + ' MB'
+
+                : (fileSize / 1024).toFixed(2) + ' KB';
 
             link.appendChild(
 
                 createElement(
                     'span',
-                    '',
-                    item.original_name
+                    'ar-evidence-meta',
+                    'Dung lượng: ' + sizeText
                 )
 
             );
 
-            container.appendChild(link);
+        }
 
-        });
+        // Hiển thị thời gian gửi bằng chứng
+        link.appendChild(
 
-        initializeIcons();
+            createElement(
+                'span',
+                'ar-evidence-meta',
+                'Ngày gửi: ' + formatDate(item.created_at)
+            )
 
-    }
+        );
+
+        container.appendChild(link);
+
+    });
+
+    initializeIcons();
+
+}
 
     // ==========================================
     // 10. HIỂN THỊ LỊCH SỬ XỬ LÝ
@@ -804,40 +866,55 @@ window.initAdminRequestsPage = async function (root, signal) {
 
     function renderActions(item) {
 
-        const active = [
+    // Kiểm tra đồ vật đã được trao trả chưa
+    const canManage =
+        item.post_status !== 'returned';
 
-            'processing',
-            'confirmed',
-            'disputed'
+    const active = canManage && [
 
-        ].includes(item.status);
+        'processing',
+        'confirmed',
+        'disputed'
 
-        get('arEvidenceAction').hidden = !active;
+    ].includes(item.status);
 
-        get('arDisputeAction').hidden =
+    // Yêu cầu bổ sung bằng chứng
+    get('arEvidenceAction').hidden = !active;
 
-            !['processing', 'confirmed']
-                .includes(item.status);
+    // Chuyển sang tranh chấp
+    get('arDisputeAction').hidden =
 
-        get('arResumeAction').hidden =
+        !canManage ||
+        !['processing', 'confirmed']
+            .includes(item.status);
 
-            item.status !== 'disputed';
+    // Tiếp tục xử lý
+    get('arResumeAction').hidden =
 
-        get('arConfirmAction').hidden =
+        !canManage ||
+        item.status !== 'disputed';
 
-            item.status !== 'disputed';
+    // Xác nhận kết quả xác minh
+    get('arConfirmAction').hidden =
 
-        get('arRejectAction').hidden =
+        !canManage ||
+        item.status !== 'disputed';
 
-            item.status !== 'disputed';
+    // Từ chối yêu cầu
+    get('arRejectAction').hidden =
 
-        get('arEvidenceTargetField').hidden = !active;
+        !canManage ||
+        item.status !== 'disputed';
 
-        get('arActionNote').value = '';
+    // Hiển thị đối tượng cần bổ sung bằng chứng
+    get('arEvidenceTargetField').hidden = !active;
 
-        get('arActionError').hidden = true;
+    // Đặt lại nội dung xử lý
+    get('arActionNote').value = '';
 
-    }
+    get('arActionError').hidden = true;
+
+}
 
     // ==========================================
     // 13. XEM CHI TIẾT YÊU CẦU
@@ -931,13 +1008,16 @@ window.initAdminRequestsPage = async function (root, signal) {
 
         } catch (error) {
 
-            if (!signal.aborted) {
+    if (
+        !signal.aborted &&
+        version === detailVersion
+    ) {
 
-                notify(error.message, true);
+        notify(error.message, true);
 
-            }
+    }
 
-        }
+}
 
     }
 
@@ -955,20 +1035,53 @@ window.initAdminRequestsPage = async function (root, signal) {
 
         errorBox.hidden = true;
 
-        if (!note) {
+        // Kiểm tra nội dung xử lý không được để trống
+if (!note) {
 
-            errorBox.textContent =
+    errorBox.textContent =
 
-                'Vui lòng nhập nội dung hoặc lý do xử lý.';
+        'Vui lòng nhập nội dung hoặc lý do xử lý.';
 
-            errorBox.hidden = false;
+    errorBox.hidden = false;
 
-            get('arActionNote').focus();
+    get('arActionNote').focus();
 
-            return;
+    return;
 
-        }
+}
 
+// Kiểm tra độ dài nội dung xử lý
+if (Array.from(note).length > 2000) {
+
+    errorBox.textContent =
+
+        'Nội dung xử lý không được vượt quá 2000 ký tự.';
+
+    errorBox.hidden = false;
+
+    get('arActionNote').focus();
+
+    return;
+
+}
+
+// Kiểm tra đối tượng nhận yêu cầu bổ sung
+if (
+    action === 'evidence' &&
+    !['requester', 'owner', 'both'].includes(
+        get('arEvidenceTarget').value
+    )
+) {
+
+    errorBox.textContent =
+
+        'Vui lòng chọn đối tượng cần bổ sung bằng chứng.';
+
+    errorBox.hidden = false;
+
+    return;
+
+}
         const confirmations = {
 
             note: 'Lưu nội dung xác minh này?',

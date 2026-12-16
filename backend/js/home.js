@@ -54,6 +54,11 @@ document.addEventListener("DOMContentLoaded", function () {
     let navigationVersion = 0;
 
     let navigationController = null;
+    // Quản lý quá trình tải dữ liệu dashboard.
+
+    let dashboardController = null;
+
+    let dashboardVersion = 0;
 
 
     // ======================================
@@ -635,104 +640,228 @@ if (
 
 
     // ======================================
-    // 16. LẤY DỮ LIỆU TRANG CHỦ TỪ PHP
-    // ======================================
+// 16. LẤY DỮ LIỆU TRANG CHỦ TỪ PHP
+// ======================================
 
-    async function loadDashboard() {
+async function loadDashboard() {
 
-        loadingState.hidden = false;
+    // Hủy yêu cầu tải dashboard trước đó.
 
-        systemMessage.hidden = true;
+    if (dashboardController) {
+
+        dashboardController.abort();
+
+    }
+
+    const controller = new AbortController();
+
+    dashboardController = controller;
+
+    const version = ++dashboardVersion;
+
+    loadingState.hidden = false;
+
+    systemMessage.hidden = true;
+
+    try {
+
+        const response = await fetch(
+
+            "/timkiemdothatlac/backend/php/home.php?action=dashboard",
+
+            {
+
+                method: "GET",
+
+                credentials: "same-origin",
+
+                cache: "no-store",
+
+                signal: controller.signal
+
+            }
+
+        );
+
+        // Bỏ qua phản hồi của yêu cầu cũ.
+
+        if (
+            controller.signal.aborted
+            || version !== dashboardVersion
+        ) {
+
+            return;
+
+        }
+
+        // Kiểm tra phiên đăng nhập.
+
+        if (response.status === 401) {
+
+            window.location.replace(
+
+                "/timkiemdothatlac/frontend/html/login.html"
+
+            );
+
+            return;
+
+        }
+
+        // Kiểm tra dữ liệu JSON.
+
+        let result;
 
         try {
 
-            const response = await fetch(
-
-                "/timkiemdothatlac/backend/php/home.php?action=dashboard",
-
-                {
-
-                    method: "GET",
-
-                    credentials: "same-origin",
-
-                    cache: "no-store"
-
-                }
-
-            );
-
-
-            // Phiên đăng nhập đã hết hạn
-
-            if (response.status === 401) {
-
-                window.location.replace(
-                    "/timkiemdothatlac/frontend/html/login.html"
-                );
-
-                return;
-
-            }
-
-            const result = await response.json();
-
-
-            // Tài khoản không có quyền truy cập
-
-            if (
-                response.status === 403
-                && result.redirect
-            ) {
-
-                window.location.replace(
-                    result.redirect
-                );
-
-                return;
-
-            }
-
-
-            // Kiểm tra kết quả từ PHP
-
-            if (!response.ok || !result.success) {
-
-                throw new Error(
-                    result.message
-                    || "Không thể tải dữ liệu."
-                );
-
-            }
-
-            csrfToken = result.csrf_token;
-
-            renderUser(result.user);
-
-            renderStatistics(result.statistics);
-
-            renderNotifications(
-                result.unread_notifications
-            );
-
-            renderPosts(result.recent_posts);
+            result = await response.json();
 
         } catch (error) {
 
-            console.error(error);
+            if (controller.signal.aborted) {
 
-            showError(
-                "Không thể tải dữ liệu trang chủ. "
-                + "Vui lòng tải lại trang."
+                return;
+
+            }
+
+            throw new Error(
+
+                "Phản hồi máy chủ không hợp lệ."
+
             );
 
-        } finally {
+        }
+
+        if (
+            controller.signal.aborted
+            || version !== dashboardVersion
+        ) {
+
+            return;
+
+        }
+
+        // Chuyển hướng tài khoản Admin.
+
+        if (
+            response.status === 403
+            && result.redirect
+        ) {
+
+            window.location.replace(
+
+                result.redirect
+
+            );
+
+            return;
+
+        }
+
+        // Kiểm tra kết quả từ API.
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+
+                result.message
+
+                || "Không thể tải dữ liệu."
+
+            );
+
+        }
+
+        // Kiểm tra cấu trúc dữ liệu.
+
+        if (
+
+            !result.user
+
+            || !result.statistics
+
+            || !Array.isArray(result.recent_posts)
+
+            || typeof result.csrf_token !== "string"
+
+        ) {
+
+            throw new Error(
+
+                "Dữ liệu trang chủ không hợp lệ."
+
+            );
+
+        }
+
+        // Cập nhật token CSRF.
+
+        csrfToken = result.csrf_token;
+
+        // Cập nhật thông tin người dùng.
+
+        renderUser(result.user);
+
+        // Cập nhật thống kê cá nhân.
+
+        renderStatistics(result.statistics);
+
+        // Cập nhật thông báo chưa đọc.
+
+        renderNotifications(
+
+            result.unread_notifications
+
+        );
+
+        // Cập nhật bài đăng gần đây.
+
+        renderPosts(result.recent_posts);
+
+    } catch (error) {
+
+        // Không hiển thị lỗi khi chủ động hủy request.
+
+        if (
+
+            controller.signal.aborted
+
+            || version !== dashboardVersion
+
+            || error.name === "AbortError"
+
+        ) {
+
+            return;
+
+        }
+
+        console.error(error);
+
+        showError(
+
+            "Không thể tải dữ liệu trang chủ. "
+
+            + "Vui lòng tải lại trang."
+
+        );
+
+    } finally {
+
+        // Chỉ yêu cầu mới nhất được thay đổi
+        // trạng thái tải dữ liệu.
+
+        if (version === dashboardVersion) {
 
             loadingState.hidden = true;
+
+            dashboardController = null;
 
         }
 
     }
+
+}
 
 
     // ======================================
@@ -746,6 +875,19 @@ if (
         document.getElementById(
             "quickSearchInput"
         );
+        searchInput.maxLength = 200;
+
+searchInput.addEventListener(
+
+    "input",
+
+    function () {
+
+        searchInput.setCustomValidity("");
+
+    }
+
+);
 
     searchForm.addEventListener(
 
@@ -755,17 +897,49 @@ if (
 
         event.preventDefault();
 
-        const keyword = searchInput.value.trim();
+        const keyword = searchInput.value
 
-        if (keyword === "") {
+    .trim()
 
-            searchInput.focus();
+    .replace(/\s+/gu, " ");
 
-            return;
+searchInput.setCustomValidity("");
 
-        }
+// Kiểm tra từ khóa rỗng.
 
-        searchInput.value = keyword;
+if (keyword === "") {
+
+    searchInput.setCustomValidity(
+
+        "Vui lòng nhập từ khóa tìm kiếm."
+
+    );
+
+    searchInput.reportValidity();
+
+    searchInput.focus();
+
+    return;
+
+}
+
+// Kiểm tra độ dài từ khóa.
+
+if (Array.from(keyword).length > 200) {
+
+    searchInput.setCustomValidity(
+
+        "Từ khóa tìm kiếm không được vượt quá 200 ký tự."
+
+    );
+
+    searchInput.reportValidity();
+
+    return;
+
+}
+
+searchInput.value = keyword;
 
         const url = new URL(
 
@@ -1816,7 +1990,55 @@ window.addEventListener(
     }
 
 );
+// ======================================
+// 29.1. ĐỒNG BỘ KHI QUAY LẠI TRANG CHỦ
+// ======================================
 
+document.addEventListener(
+
+    "visibilitychange",
+
+    function () {
+
+        if (
+
+            document.visibilityState === "visible"
+
+            && currentPage === "home"
+
+        ) {
+
+            loadDashboard();
+
+        }
+
+    }
+
+);
+
+// Cập nhật khi trình duyệt khôi phục trang từ bộ nhớ.
+
+window.addEventListener(
+
+    "pageshow",
+
+    function (event) {
+
+        if (
+
+            event.persisted
+
+            && currentPage === "home"
+
+        ) {
+
+            loadDashboard();
+
+        }
+
+    }
+
+);
 
 // ======================================
 // 30. KHỞI CHẠY GIAO DIỆN CHÍNH

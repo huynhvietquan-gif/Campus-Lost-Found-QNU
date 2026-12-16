@@ -249,12 +249,28 @@ window.initDetailPage = async function (root, signal) {
 
             const thumbnail = document.createElement('img');
 
-            thumbnail.src = url;
+thumbnail.alt = 'Ảnh đồ vật ' + (index + 1);
 
-            thumbnail.alt = 'Ảnh đồ vật ' + (index + 1);
+thumbnail.loading = 'lazy';
 
-            button.appendChild(thumbnail);
+// Xử lý trường hợp ảnh không tồn tại
+thumbnail.addEventListener('error', function () {
 
+    thumbnail.hidden = true;
+
+    const fallback = document.createElement('span');
+
+    fallback.textContent = 'Ảnh lỗi';
+
+    fallback.style.fontSize = '11px';
+
+    button.appendChild(fallback);
+
+}, { once: true });
+
+thumbnail.src = url;
+
+button.appendChild(thumbnail);
             button.addEventListener('click', function () {
 
                 currentImage = index;
@@ -532,11 +548,40 @@ window.initDetailPage = async function (root, signal) {
     }
 
     // ======================================
-    // 12. KHỞI TẠO TRANG
-    // ======================================
+// 12. KHỞI TẠO TRANG
+// ======================================
 
-    initializeIcons();
+// Khôi phục bộ lọc khi quay lại tìm kiếm
+const backToSearch = root.querySelector(
+    '.detail-breadcrumb a[data-page="search"]'
+);
 
-    await loadDetail();
+if (backToSearch) {
+
+    backToSearch.addEventListener(
+        'click',
+        function () {
+
+            if (
+                sessionStorage.getItem(
+                    'hao_search_filters'
+                ) !== null
+            ) {
+
+                sessionStorage.setItem(
+                    'hao_restore_search',
+                    '1'
+                );
+
+            }
+
+        }
+    );
+
+}
+
+initializeIcons();
+
+await loadDetail();
 
 };

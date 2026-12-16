@@ -95,24 +95,31 @@ function arFilters(): array
 
     if ($keyword !== '') {
 
-        $search = '%' . $keyword . '%';
+    // Xử lý ký tự đặc biệt trong câu lệnh LIKE
+    $escapedKeyword = str_replace(
+        ['!', '%', '_'],
+        ['!!', '!%', '!_'],
+        $keyword
+    );
+
+    $search = '%' . $escapedKeyword . '%';
 
         $where[] = "(
-            CONCAT(
-                'YC',
-                LPAD(
-                    r.id,
-                    GREATEST(
-                        3,
-                        CHAR_LENGTH(CAST(r.id AS CHAR))
-                    ),
-                    '0'
-                )
-            ) LIKE ?
-            OR p.title LIKE ?
-            OR requester.full_name LIKE ?
-            OR owner.full_name LIKE ?
-        )";
+    CONCAT(
+        'YC',
+        LPAD(
+            r.id,
+            GREATEST(
+                3,
+                CHAR_LENGTH(CAST(r.id AS CHAR))
+            ),
+            '0'
+        )
+    ) LIKE ? ESCAPE '!'
+    OR p.title LIKE ? ESCAPE '!'
+    OR requester.full_name LIKE ? ESCAPE '!'
+    OR owner.full_name LIKE ? ESCAPE '!'
+)";
 
         array_push(
 
@@ -742,10 +749,7 @@ try {
 
             // Thư mục bằng chứng nằm ngoài htdocs
 
-            $directory =
-
-                '/Applications/XAMPP/xamppfiles/private/'
-                . 'campus_lost_found/evidence';
+            $directory = EVIDENCE_PATH;
 
             $filename = $evidence['file_path'];
 
@@ -1268,15 +1272,36 @@ try {
 
     elseif ($action === 'evidence') {
 
-        if (!in_array(
-
-            $target,
-
-            ['requester', 'owner', 'both'],
-
+    // Kiểm tra bài đăng còn đủ điều kiện xác minh
+    if (
+        (int)$post['is_hidden'] === 1 ||
+        $post['deleted_at'] !== null ||
+        !$post['approved_at'] ||
+        !in_array(
+            $post['status'],
+            ['searching', 'finding_owner'],
             true
+        )
+    ) {
 
-        )) {
+        $pdo->rollBack();
+
+        adminFail(
+            'Bài đăng không còn đủ điều kiện bổ sung bằng chứng.',
+            409
+        );
+
+    }
+
+    if (!in_array(
+
+        $target,
+
+        ['requester', 'owner', 'both'],
+
+        true
+
+    )) {
 
             $pdo->rollBack();
 
@@ -1306,13 +1331,108 @@ try {
 
         }
 
-        // Tạm dừng trao trả nếu yêu cầu đã xác nhận
+       // Kiểm tra yêu cầu bổ sung trùng lặp
 
-        if ($oldStatus === 'confirmed') {
+foreach (array_unique($recipients) as $recipientId) {
 
-            $newStatus = 'disputed';
+    // Lấy thông báo bổ sung bằng chứng gần nhất
+    $statement = $pdo->prepare(
+
+        "SELECT id, message
+
+         FROM notifications
+
+         WHERE request_id = ?
+
+         AND user_id = ?
+
+         AND notification_type = 'evidence_required'
+
+         ORDER BY id DESC
+
+         LIMIT 1"
+
+    );
+
+    $statement->execute([
+        $id,
+        $recipientId
+    ]);
+
+    $latestNotification =
+        $statement->fetch(PDO::FETCH_ASSOC);
+
+    $newMessage =
+
+        'Quản trị viên yêu cầu bổ sung bằng chứng '
+        . 'cho đồ vật "' . $post['title'] . '". '
+        . 'Nội dung: ' . $note;
+
+    // Kiểm tra thông báo có nội dung giống nhau
+    if (
+        $latestNotification &&
+        $latestNotification['message'] === $newMessage
+    ) {
+
+        $marker = '[supplement:'
+            . (int)$latestNotification['id']
+            . ']';
+
+        $statement = $pdo->prepare(
+
+            "SELECT id
+
+             FROM request_history
+
+             WHERE request_id = ?
+
+             AND actor_id = ?
+
+             AND action = 'supplement_evidence'
+
+             AND note LIKE ?
+
+             LIMIT 1"
+
+        );
+
+        $statement->execute([
+
+            $id,
+
+            $recipientId,
+
+            $marker . '%'
+
+        ]);
+
+        // Chặn gửi trùng nếu người dùng chưa bổ sung
+        if (!$statement->fetchColumn()) {
+
+            $pdo->rollBack();
+
+            adminFail(
+
+                'Đã có yêu cầu bổ sung bằng chứng '
+                . 'với nội dung này chưa được thực hiện.',
+
+                409
+
+            );
 
         }
+
+    }
+
+}
+
+// Tạm dừng trao trả nếu yêu cầu đã xác nhận
+
+if ($oldStatus === 'confirmed') {
+
+    $newStatus = 'disputed';
+
+}
 
         $historyAction = 'admin_evidence';
 

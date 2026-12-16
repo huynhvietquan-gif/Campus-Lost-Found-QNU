@@ -104,7 +104,7 @@ $token = $_POST['token'] ?? '';
 
 if (
     !is_string($token) ||
-    !preg_match('/^[a-f0-9]{64}$/', $token)
+    !preg_match('/^[a-f0-9]{64}$/D', $token)
 ) {
 
     respond([
@@ -245,42 +245,63 @@ try {
 
     // 10. Đánh dấu token đã sử dụng
 
-    $consume = $pdo->prepare(
-        "UPDATE password_resets
-         SET used_at = NOW()
-         WHERE id = :id
-           AND used_at IS NULL
-           AND expires_at > NOW()"
-    );
+    // 10. Đánh dấu token đã sử dụng
 
-    $consume->execute([
-        'id' => $reset['id']
-    ]);
+$consume = $pdo->prepare(
+    "UPDATE password_resets
+     SET used_at = NOW()
+     WHERE id = :id
+       AND user_id = :user_id
+       AND token_hash = :token_hash
+       AND used_at IS NULL
+       AND expires_at > NOW()"
+);
 
-    if ($consume->rowCount() !== 1) {
+$consume->execute([
+    'id' => $reset['id'],
+    'user_id' => $reset['user_id'],
+    'token_hash' => $tokenHash
+]);
 
-        $pdo->rollBack();
+if ($consume->rowCount() !== 1) {
 
-        respond([
-            'success' => false,
-            'message' => 'Liên kết không còn hiệu lực.'
-        ], 410);
+    $pdo->rollBack();
 
-    }
+    respond([
+        'success' => false,
+        'message' =>
+            'Liên kết không còn hiệu lực.'
+    ], 410);
+}
 
 
     // 11. Cập nhật mật khẩu
 
-    $update = $pdo->prepare(
-        "UPDATE users
-         SET password = :password
-         WHERE id = :id"
-    );
+    // 11. Cập nhật mật khẩu
 
-    $update->execute([
-        'password' => $passwordHash,
-        'id' => $reset['user_id']
-    ]);
+$update = $pdo->prepare(
+    "UPDATE users
+     SET password = :password,
+         updated_at = NOW()
+     WHERE id = :id
+       AND status = 'active'"
+);
+
+$update->execute([
+    'password' => $passwordHash,
+    'id' => $reset['user_id']
+]);
+
+if ($update->rowCount() !== 1) {
+
+    $pdo->rollBack();
+
+    respond([
+        'success' => false,
+        'message' =>
+            'Không thể cập nhật mật khẩu.'
+    ], 409);
+}
 
 
     // 12. Vô hiệu hóa token khôi phục còn lại

@@ -12,7 +12,10 @@ function apText(array $source, string $key): string
 {
     $value = $source[$key] ?? '';
 
-    if (!is_string($value)) {
+    if (
+        !is_string($value) ||
+        !mb_check_encoding($value, 'UTF-8')
+    ) {
         adminFail('Dữ liệu không hợp lệ.');
     }
 
@@ -729,27 +732,91 @@ try {
 
     if ($action === 'approve') {
 
-        if ($post['status'] !== 'pending') {
+    if ($post['status'] !== 'pending') {
 
-            $pdo->rollBack();
+        $pdo->rollBack();
 
-            adminFail('Chỉ được duyệt tin đang chờ duyệt.');
+        adminFail('Chỉ được duyệt tin đang chờ duyệt.');
 
-        }
+    }
 
-        $newStatus = $post['post_type'] === 'lost'
-            ? 'searching'
-            : 'finding_owner';
+    // Kiểm tra loại tin
+
+    if (!in_array(
+        $post['post_type'],
+        ['lost', 'found'],
+        true
+    )) {
+
+        $pdo->rollBack();
+
+        adminFail('Loại bài đăng không hợp lệ.');
+
+    }
+
+    // Kiểm tra trạng thái tài khoản người đăng
+
+    $statement = $pdo->prepare(
+        "SELECT status
+         FROM users
+         WHERE id = ?
+         FOR UPDATE"
+    );
+
+    $statement->execute([$post['user_id']]);
+
+    $ownerStatus = $statement->fetchColumn();
+
+    if ($ownerStatus !== 'active') {
+
+        $pdo->rollBack();
+
+        adminFail(
+            'Không thể duyệt tin vì tài khoản người đăng '
+            . 'không còn hoạt động.',
+            409
+        );
+
+    }
+
+    // Kiểm tra trạng thái danh mục
+
+    $statement = $pdo->prepare(
+        "SELECT status
+         FROM categories
+         WHERE id = ?
+         FOR UPDATE"
+    );
+
+    $statement->execute([$post['category_id']]);
+
+    $categoryStatus = $statement->fetchColumn();
+
+    if ($categoryStatus !== 'active') {
+
+        $pdo->rollBack();
+
+        adminFail(
+            'Không thể duyệt tin vì danh mục '
+            . 'không còn hoạt động.',
+            409
+        );
+
+    }
+
+    $newStatus = $post['post_type'] === 'lost'
+        ? 'searching'
+        : 'finding_owner';
 
         $statement = $pdo->prepare(
-            "UPDATE posts
-             SET status = ?,
-                 approved_by = ?,
-                 approved_at = NOW(),
-                 rejection_reason = NULL,
-                 is_hidden = 0
-             WHERE id = ?"
-        );
+    "UPDATE posts
+     SET status = 'rejected',
+         rejection_reason = ?,
+         approved_by = NULL,
+         approved_at = NULL,
+         is_hidden = 0
+     WHERE id = ?"
+);
 
         $statement->execute([
             $newStatus,
@@ -847,13 +914,26 @@ try {
 
     elseif ($action === 'hide' || $action === 'show') {
 
-        $hidden = $action === 'hide' ? 1 : 0;
+    $hidden = $action === 'hide' ? 1 : 0;
 
-        $statement = $pdo->prepare(
-            "UPDATE posts
-             SET is_hidden = ?
-             WHERE id = ?"
+    if ((int)$post['is_hidden'] === $hidden) {
+
+        $pdo->rollBack();
+
+        adminFail(
+            $hidden === 1
+                ? 'Bài đăng đã được ẩn trước đó.'
+                : 'Bài đăng hiện không bị ẩn.',
+            409
         );
+
+    }
+
+    $statement = $pdo->prepare(
+        "UPDATE posts
+         SET is_hidden = ?
+         WHERE id = ?"
+    );
 
         $statement->execute([$hidden, $id]);
 
@@ -952,11 +1032,12 @@ try {
         }
 
         $statement = $pdo->prepare(
-            "SELECT id
-             FROM categories
-             WHERE id = ?
-             AND (status = 'active' OR id = ?)"
-        );
+    "SELECT id
+     FROM categories
+     WHERE id = ?
+     AND (status = 'active' OR id = ?)
+     FOR UPDATE"
+);
 
         $statement->execute([
             $categoryId,

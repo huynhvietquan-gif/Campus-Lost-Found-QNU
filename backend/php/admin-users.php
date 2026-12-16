@@ -12,7 +12,10 @@ function auText(array $source, string $key): string
 {
     $value = $source[$key] ?? '';
 
-    if (!is_string($value)) {
+    if (
+        !is_string($value) ||
+        !mb_check_encoding($value, 'UTF-8')
+    ) {
 
         adminFail('Dữ liệu không hợp lệ.');
 
@@ -583,17 +586,27 @@ try {
     );
 
     if (
-        !$id ||
-        !in_array(
-            $action,
-            ['lock', 'unlock', 'delete'],
-            true
-        )
-    ) {
+    !$id ||
+    !in_array(
+        $action,
+        ['lock', 'unlock', 'delete'],
+        true
+    )
+) {
 
-        adminFail('Thao tác không hợp lệ.');
+    adminFail('Thao tác không hợp lệ.');
 
-    }
+}
+
+if (!in_array(
+    $expectedStatus,
+    ['active', 'locked', 'deleted'],
+    true
+)) {
+
+    adminFail('Trạng thái tài khoản không hợp lệ.');
+
+}
 
     if ($reason === '' || mb_strlen($reason) > 1000) {
 

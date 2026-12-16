@@ -1,7 +1,6 @@
 <?php
 
-// ==========================================
-// CAMPUS LOST & FOUND - QNU
+
 // CHỨC NĂNG ĐĂNG TIN
 // ==========================================
 
@@ -105,9 +104,7 @@ if (!$userId) {
 // 5. KHAI BÁO GIỚI HẠN HÌNH ẢNH
 // ==========================================
 
-const MAX_POST_IMAGES = 5;
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const MAX_IMAGE_PIXELS = 25000000;
 
@@ -125,6 +122,15 @@ try {
 
 require_once
     __DIR__ . '/../../config/database.php';
+    require_once __DIR__ . '/../../includes/system-settings.php';
+
+$settings = getSystemSettings($pdo);
+
+$maxImages = (int) $settings['max_post_images'];
+
+$maxSizeMb = (int) $settings['max_image_size_mb'];
+
+$maxSize = $maxSizeMb * 1024 * 1024;
 
     if (
         !isset($pdo) ||
@@ -280,9 +286,9 @@ require_once
 
             'categories' => $categories,
 
-            'max_images' => MAX_POST_IMAGES,
+            'max_images' => $maxImages,
 
-            'max_image_size_mb' => 5
+            'max_image_size_mb' => $maxSizeMb
 
         ]);
 
@@ -304,8 +310,7 @@ require_once
     }
 
 
-    // ======================================
-    // 12. KIỂM TRA DUNG LƯỢNG REQUEST
+    // ====================================== 
     // ======================================
 
     if (
@@ -621,27 +626,58 @@ require_once
 
         $files = $_FILES['images'];
 
-        if (
-            !isset($files['name']) ||
-            !is_array($files['name'])
-        ) {
+       $requiredFields = [
+    'name',
+    'type',
+    'tmp_name',
+    'error',
+    'size'
+];
 
-            respond([
-                'success' => false,
-                'message' =>
-                    'Dữ liệu hình ảnh không hợp lệ.'
-            ], 422);
+foreach ($requiredFields as $field) {
 
-        }
+    if (
+        !isset($files[$field]) ||
+        !is_array($files[$field])
+    ) {
+
+        respond([
+            'success' => false,
+            'message' =>
+                'Dữ liệu hình ảnh không hợp lệ.'
+        ], 422);
+
+    }
+
+}
+
+$expectedKeys = array_keys($files['name']);
+
+foreach ($requiredFields as $field) {
+
+    if (
+        array_keys($files[$field]) !== $expectedKeys ||
+        array_values($files[$field]) !== $files[$field]
+    ) {
+
+        respond([
+            'success' => false,
+            'message' =>
+                'Cấu trúc dữ liệu hình ảnh không hợp lệ.'
+        ], 422);
+
+    }
+
+}
 
         $totalFiles = count($files['name']);
 
-        if ($totalFiles > MAX_POST_IMAGES) {
+        if ($totalFiles > $maxImages) {
 
             respond([
                 'success' => false,
                 'message' =>
-                    'Chỉ được tải tối đa 5 hình ảnh.'
+                    'Chỉ được tải tối đa ' . $maxImages . ' hình ảnh.'
             ], 422);
 
         }
@@ -652,10 +688,24 @@ require_once
 
         for ($i = 0; $i < $totalFiles; $i++) {
 
-            $error =
-                $files['error'][$i]
-                ?? UPLOAD_ERR_NO_FILE;
+           if (
+    !is_string($files['name'][$i]) ||
+    !is_string($files['type'][$i]) ||
+    !is_string($files['tmp_name'][$i]) ||
+    !is_int($files['error'][$i]) ||
+    !is_int($files['size'][$i]) ||
+    $files['size'][$i] < 0
+) {
 
+    respond([
+        'success' => false,
+        'message' =>
+            'Thông tin tệp tải lên không hợp lệ.'
+    ], 422);
+
+}
+
+$error = $files['error'][$i];
             if ($error === UPLOAD_ERR_NO_FILE) {
 
                 continue;
@@ -692,13 +742,14 @@ require_once
             if (
                 $size === false ||
                 $size <= 0 ||
-                $size > MAX_IMAGE_SIZE
+                $size > $maxSize
             ) {
 
                 respond([
                     'success' => false,
                     'message' =>
-                        'Mỗi ảnh không được vượt quá 5 MB.'
+                        'Mỗi ảnh không được vượt quá '
+                        . $maxSizeMb . ' MB.'
                 ], 422);
 
             }
@@ -745,24 +796,38 @@ require_once
 
             }
 
-            $originalName = basename(
+           $originalName = $files['name'][$i];
 
-                str_replace(
-                    '\\',
-                    '/',
-                    $files['name'][$i]
-                )
+if (!mb_check_encoding(
+    $originalName,
+    'UTF-8'
+)) {
 
-            );
+    $originalName = 'image';
 
-            if (!mb_check_encoding(
-                $originalName,
-                'UTF-8'
-            )) {
+}
 
-                $originalName = 'image';
+$originalName = basename(
+    str_replace('\\', '/', $originalName)
+);
 
-            }
+$originalName = preg_replace(
+    '/\p{C}/u',
+    '',
+    $originalName
+) ?? '';
+
+$originalName = trim($originalName);
+
+if (
+    $originalName === '' ||
+    $originalName === '.' ||
+    $originalName === '..'
+) {
+
+    $originalName = 'image';
+
+}
 
             $validatedImages[] = [
 

@@ -961,3 +961,68 @@ a {
     }
 
 }
+/* =========================================
+   17. HIEU UNG ANH NEN TRUONG DAI HOC QUY NHON
+========================================= */
+
+.banner-section::before {
+    inset: 0;
+    background-image: url("../../assets/images/campus-qnu.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: none;
+    z-index: -3;
+}
+
+/* Lam mo vung ria, giu ro trung tam */
+.banner-section::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image: url("../../assets/images/campus-qnu.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    filter: blur(6px);
+
+    -webkit-mask-image: radial-gradient(
+        ellipse at center,
+        transparent 30%,
+        #000 85%
+    );
+
+    mask-image: radial-gradient(
+        ellipse at center,
+        transparent 30%,
+        #000 85%
+    );
+
+    z-index: -2;
+    pointer-events: none;
+}
+
+/* Lop phu toi */
+.banner-overlay {
+    background: rgba(15, 23, 42, 0.35);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Giu chu ro net */
+.banner-content {
+    position: relative;
+    z-index: 1;
+}
+
+.banner-title {
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.banner-description {
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}

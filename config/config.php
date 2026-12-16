@@ -14,6 +14,23 @@ define('BASE_URL', 'http://localhost/timkiemdothatlac');
 
 // Đường dẫn thư mục gốc
 define('ROOT_PATH', dirname(__DIR__));
+// ==========================================
+// CẤU HÌNH THƯ MỤC BẰNG CHỨNG RIÊNG TƯ
+// ==========================================
+
+// Tự động xác định thư mục cài đặt XAMPP.
+// Tương thích Windows và macOS khi dự án
+// được đặt trực tiếp trong thư mục htdocs.
+
+define('XAMPP_ROOT', dirname(ROOT_PATH, 2));
+
+// Thư mục lưu bằng chứng nằm ngoài htdocs.
+// Không cho phép truy cập trực tiếp qua URL.
+
+define(
+    'EVIDENCE_PATH',
+    XAMPP_ROOT . '/private/campus_lost_found/evidence'
+);
 
 
 // ==========================================
@@ -52,23 +69,42 @@ date_default_timezone_set('Asia/Ho_Chi_Minh');
 
 
 // ==========================================
-// 5. CHẾ ĐỘ PHÁT TRIỂN
+// 5. CẤU HÌNH HIỂN THỊ LỖI HỆ THỐNG
 // ==========================================
 
-define('APP_DEBUG', true);
+define(
+    'APP_DEBUG',
+    getenv('APP_DEBUG') === '1'
+);
+
+error_reporting(E_ALL);
+
+ini_set('log_errors', '1');
+
+ini_set(
+    'display_errors',
+    '0'
+);
 
 
 // ==========================================
 // 6. KHỞI TẠO SESSION
 // ==========================================
 
-if (session_status() === PHP_SESSION_NONE) {
+if (
+    PHP_SAPI !== 'cli'
+    && session_status() === PHP_SESSION_NONE
+) {
 
     ini_set('session.use_strict_mode', '1');
 
-    ini_set('session.use_only_cookies', '1');
+ini_set('session.use_only_cookies', '1');
 
-    session_set_cookie_params([
+ini_set('session.use_trans_sid', '0');
+
+ini_set('session.cookie_httponly', '1');
+
+session_set_cookie_params([
 
         'lifetime' => 0,
 

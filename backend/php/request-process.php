@@ -809,337 +809,545 @@ try {
 
 
     // ======================================
-    // 17. CHẤP THUẬN YÊU CẦU
-    // ======================================
+// 17. CHẤP THUẬN YÊU CẦU
+// ======================================
 
-    if ($action === 'confirm') {
+if ($action === 'confirm') {
 
-        // Kiểm tra yêu cầu khác đã được xác nhận
-        // hoặc bài đăng đang có tranh chấp.
+    // Kiểm tra các yêu cầu khác của cùng bài đăng.
+    $statement = $pdo->prepare(
 
-        $statement = $pdo->prepare(
+        "SELECT id, status
+         FROM requests
+         WHERE post_id = ?
+         AND id <> ?
+         AND status IN (
+             'confirmed',
+             'disputed',
+             'completed'
+         )
+         LIMIT 1
+         FOR UPDATE"
 
-            "SELECT id
+    );
 
-             FROM requests
+    $statement->execute([
+        $postId,
+        $requestId
+    ]);
 
-             WHERE post_id = ?
+    $conflictingRequest = $statement->fetch(
+        PDO::FETCH_ASSOC
+    );
 
-             AND id <> ?
+    if ($conflictingRequest) {
 
-             AND status IN ('confirmed', 'disputed')
+        switch ($conflictingRequest['status']) {
 
-             LIMIT 1
+            case 'confirmed':
 
-             FOR UPDATE"
+                $conflictMessage =
+                    'Bài đăng đã có yêu cầu được xác nhận.';
 
-        );
+                break;
 
-        $statement->execute([$postId, $requestId]);
+            case 'disputed':
 
-        if ($statement->fetch()) {
+                $conflictMessage =
+                    'Bài đăng đang có yêu cầu tranh chấp. '
+                    . 'Vui lòng chờ quản trị viên xử lý.';
 
-            throw new DomainException(
+                break;
 
-                'Bài đăng đã có yêu cầu được xác nhận hoặc đang tranh chấp.',
+            case 'completed':
 
-                409
+                $conflictMessage =
+                    'Đồ vật đã hoàn tất quá trình trao trả.';
 
-            );
+                break;
 
-        }
+            default:
 
-
-        // Kiểm tra tài khoản người yêu cầu.
-
-        $statement = $pdo->prepare(
-
-            "SELECT id
-
-             FROM users
-
-             WHERE id = ?
-
-             AND status = 'active'
-
-             AND role = 'user'
-
-             LIMIT 1"
-
-        );
-
-        $statement->execute([$requesterId]);
-
-        if (!$statement->fetch()) {
-
-            throw new DomainException(
-
-                'Tài khoản người yêu cầu không còn hoạt động.',
-
-                409
-
-            );
+                $conflictMessage =
+                    'Bài đăng không đủ điều kiện xác nhận.';
 
         }
 
-        $newStatus = 'confirmed';
-
-        $statement = $pdo->prepare(
-
-            "UPDATE requests
-
-             SET status = 'confirmed',
-
-                 response_message = ?,
-
-                 confirmed_at = NOW(),
-
-                 requester_contact_consent = 0,
-
-                 owner_contact_consent = 0,
-
-                 requester_handover_confirmed = 0,
-
-                 owner_handover_confirmed = 0
-
-             WHERE id = ?"
-
+        throw new DomainException(
+            $conflictMessage,
+            409
         );
-
-        $statement->execute([
-
-            $reason !== '' ? $reason : null,
-
-            $requestId
-
-        ]);
-
-        $notificationType = 'request_confirmed';
-
-        $notificationTitle = 'Yêu cầu đã được xác nhận';
-
-        $notificationMessage =
-
-            'Yêu cầu liên quan đến đồ vật "'
-
-            . $post['title']
-
-            . '" đã được người đăng chấp thuận.';
-
-        $resultMessage = 'Chấp thuận yêu cầu thành công.';
 
     }
 
+    // Kiểm tra tài khoản người yêu cầu.
+    $statement = $pdo->prepare(
 
-    // ======================================
-    // 18. TỪ CHỐI YÊU CẦU
-    // ======================================
+        "SELECT id
+         FROM users
+         WHERE id = ?
+         AND status = 'active'
+         AND role = 'user'
+         LIMIT 1"
 
-    elseif ($action === 'reject') {
+    );
 
-        $newStatus = 'rejected';
+    $statement->execute([$requesterId]);
 
-        $statement = $pdo->prepare(
+    if (!$statement->fetch()) {
 
-            "UPDATE requests
+        throw new DomainException(
 
-             SET status = 'rejected',
+            'Tài khoản người yêu cầu không còn hoạt động.',
 
-                 response_message = ?
-
-             WHERE id = ?"
+            409
 
         );
-
-        $statement->execute([
-
-            $reason,
-
-            $requestId
-
-        ]);
-
-        $notificationType = 'request_rejected';
-
-        $notificationTitle = 'Yêu cầu bị từ chối';
-
-        $notificationMessage =
-
-            'Yêu cầu liên quan đến đồ vật "'
-
-            . $post['title']
-
-            . '" đã bị từ chối. Lý do: '
-
-            . $reason;
-
-        $resultMessage = 'Từ chối yêu cầu thành công.';
 
     }
 
+    $newStatus = 'confirmed';
 
-    // ======================================
-    // 19. YÊU CẦU BỔ SUNG THÔNG TIN
-    // ======================================
+    // Cập nhật trạng thái có điều kiện.
+    $statement = $pdo->prepare(
 
-    elseif ($action === 'supplement') {
+        "UPDATE requests
 
-        // Không tạo trạng thái mới.
-        // Yêu cầu vẫn giữ trạng thái Đang xử lý.
+         SET status = 'confirmed',
 
-        $statement = $pdo->prepare(
+             response_message = ?,
 
-            "UPDATE requests
+             confirmed_at = NOW(),
 
-             SET response_message = ?
+             requester_contact_consent = 0,
 
-             WHERE id = ?"
+             owner_contact_consent = 0,
+
+             requester_handover_confirmed = 0,
+
+             owner_handover_confirmed = 0,
+
+             updated_at = NOW()
+
+         WHERE id = ?
+
+         AND post_id = ?
+
+         AND requester_id = ?
+
+         AND status = 'processing'
+
+         AND completed_at IS NULL"
+
+    );
+
+    $statement->execute([
+
+        $reason !== '' ? $reason : null,
+
+        $requestId,
+
+        $postId,
+
+        $requesterId
+
+    ]);
+
+    // Không lưu lịch sử nếu cập nhật thất bại.
+    if ($statement->rowCount() !== 1) {
+
+        throw new DomainException(
+
+            'Trạng thái yêu cầu đã thay đổi. '
+            . 'Vui lòng tải lại trang.',
+
+            409
 
         );
-
-        $statement->execute([
-
-            'Yêu cầu bổ sung: ' . $reason,
-
-            $requestId
-
-        ]);
-
-        $notificationType = 'evidence_required';
-
-        $notificationTitle = 'Cần bổ sung bằng chứng';
-
-        $notificationMessage =
-
-            'Người đăng đồ vật "'
-
-            . $post['title']
-
-            . '" yêu cầu bổ sung thông tin: '
-
-            . $reason;
-
-        $resultMessage =
-
-            'Đã gửi yêu cầu bổ sung thông tin.';
 
     }
 
+    $notificationType = 'request_confirmed';
 
-    // ======================================
-    // 20. BÁO CÁO TRANH CHẤP
-    // ======================================
+    $notificationTitle = 'Yêu cầu đã được xác nhận';
 
-    elseif ($action === 'dispute') {
+    $notificationMessage =
 
-        $newStatus = 'disputed';
+        'Yêu cầu liên quan đến đồ vật "'
 
-        $statement = $pdo->prepare(
+        . $post['title']
 
-            "UPDATE requests
+        . '" đã được người đăng chấp thuận. '
+        . 'Bạn có thể tiếp tục quy trình trao trả.';
 
-             SET status = 'disputed',
+    $resultMessage = 'Chấp thuận yêu cầu thành công.';
 
-                 response_message = ?,
-
-                 requester_contact_consent = 0,
-
-                 owner_contact_consent = 0,
-
-                 requester_handover_confirmed = 0,
-
-                 owner_handover_confirmed = 0
-
-             WHERE id = ?"
-
-        );
-
-        $statement->execute([
-
-            $reason,
-
-            $requestId
-
-        ]);
-
-        $notificationType = 'request_disputed';
-
-        $notificationTitle = 'Yêu cầu đang tranh chấp';
-
-        $notificationMessage =
-
-            'Yêu cầu liên quan đến đồ vật "'
-
-            . $post['title']
-
-            . '" đang được báo cáo tranh chấp. '
-
-            . 'Quản trị viên sẽ hỗ trợ xử lý.';
-
-        $resultMessage =
-
-            'Đã gửi báo cáo tranh chấp đến quản trị viên.';
+}
 
 
-        // Thông báo cho tất cả Admin đang hoạt động.
+// ======================================
+// 18. TỪ CHỐI YÊU CẦU
+// ======================================
 
-        $statement = $pdo->prepare(
+elseif ($action === 'reject') {
 
-            "INSERT INTO notifications (
+    $newStatus = 'rejected';
 
-                user_id,
+    $statement = $pdo->prepare(
 
-                title,
+        "UPDATE requests
 
-                message,
+         SET status = 'rejected',
 
-                notification_type,
+             response_message = ?,
 
-                post_id,
+             requester_contact_consent = 0,
 
-                request_id
+             owner_contact_consent = 0,
 
-            )
+             requester_handover_confirmed = 0,
 
-            SELECT
+             owner_handover_confirmed = 0,
 
-                id,
+             updated_at = NOW()
 
-                ?,
+         WHERE id = ?
 
-                ?,
+         AND post_id = ?
 
-                'request_disputed',
+         AND requester_id = ?
 
-                ?,
+         AND status = 'processing'
 
-                ?
+         AND completed_at IS NULL"
 
-            FROM users
+    );
 
-            WHERE role = 'admin'
+    $statement->execute([
 
-            AND status = 'active'"
+        $reason,
+
+        $requestId,
+
+        $postId,
+
+        $requesterId
+
+    ]);
+
+    if ($statement->rowCount() !== 1) {
+
+        throw new DomainException(
+
+            'Không thể từ chối do trạng thái '
+            . 'yêu cầu đã thay đổi.',
+
+            409
 
         );
-
-        $statement->execute([
-
-            'Có yêu cầu cần giải quyết tranh chấp',
-
-            'Bài đăng "' . $post['title']
-
-                . '" có yêu cầu tranh chấp. Nội dung: '
-
-                . $reason,
-
-            $postId,
-
-            $requestId
-
-        ]);
 
     }
+
+    $notificationType = 'request_rejected';
+
+    $notificationTitle = 'Yêu cầu bị từ chối';
+
+    $notificationMessage =
+
+        'Yêu cầu liên quan đến đồ vật "'
+
+        . $post['title']
+
+        . '" đã bị từ chối. Lý do: '
+
+        . $reason;
+
+    $resultMessage = 'Từ chối yêu cầu thành công.';
+
+}
+
+
+// ======================================
+// 19. YÊU CẦU BỔ SUNG THÔNG TIN
+// ======================================
+
+elseif ($action === 'supplement') {
+
+    // Tích hợp với chức năng bổ sung bằng chứng
+    // đã xây dựng trong Update 2.6.
+
+    require_once __DIR__
+        . '/../../includes/request-supplement.php';
+
+    $supplementPermission = getSupplementPermission(
+
+        $pdo,
+
+        $requestId,
+
+        $requesterId
+
+    );
+
+    // Không gửi thêm thông báo khi người dùng
+    // chưa phản hồi yêu cầu bổ sung trước đó.
+    if ($supplementPermission['allowed']) {
+
+        throw new DomainException(
+
+            'Đã có yêu cầu bổ sung bằng chứng chưa được phản hồi. '
+            . 'Vui lòng chờ người yêu cầu cung cấp thông tin.',
+
+            409
+
+        );
+
+    }
+
+    // Giữ nguyên trạng thái Đang xử lý.
+    $statement = $pdo->prepare(
+
+        "UPDATE requests
+
+         SET response_message = ?,
+
+             updated_at = NOW()
+
+         WHERE id = ?
+
+         AND post_id = ?
+
+         AND requester_id = ?
+
+         AND status = 'processing'
+
+         AND completed_at IS NULL"
+
+    );
+
+    $statement->execute([
+
+        'Yêu cầu bổ sung: ' . $reason,
+
+        $requestId,
+
+        $postId,
+
+        $requesterId
+
+    ]);
+
+    // Không sử dụng rowCount tại đây vì nội dung
+    // bổ sung có thể giống nội dung trước đó.
+
+    $notificationType = 'evidence_required';
+
+    $notificationTitle = 'Cần bổ sung bằng chứng';
+
+    $notificationMessage =
+
+        'Người đăng đồ vật "'
+
+        . $post['title']
+
+        . '" yêu cầu bổ sung thông tin: '
+
+        . $reason
+
+        . '. Vui lòng truy cập chi tiết yêu cầu '
+        . 'để bổ sung bằng chứng.';
+
+    $resultMessage =
+
+        'Đã gửi yêu cầu bổ sung thông tin.';
+
+}
+
+
+// ======================================
+// 20. BÁO CÁO TRANH CHẤP
+// ======================================
+
+elseif ($action === 'dispute') {
+
+    // Kiểm tra có Admin đang hoạt động để xử lý.
+    $statement = $pdo->query(
+
+        "SELECT COUNT(*)
+
+         FROM users
+
+         WHERE role = 'admin'
+
+         AND status = 'active'"
+
+    );
+
+    if ((int) $statement->fetchColumn() === 0) {
+
+        throw new DomainException(
+
+            'Hiện chưa có quản trị viên hoạt động. '
+            . 'Vui lòng liên hệ quản trị hệ thống.',
+
+            409
+
+        );
+
+    }
+
+    $newStatus = 'disputed';
+
+    // Tạm dừng toàn bộ quá trình trao trả.
+    $statement = $pdo->prepare(
+
+        "UPDATE requests
+
+         SET status = 'disputed',
+
+             response_message = ?,
+
+             requester_contact_consent = 0,
+
+             owner_contact_consent = 0,
+
+             requester_handover_confirmed = 0,
+
+             owner_handover_confirmed = 0,
+
+             updated_at = NOW()
+
+         WHERE id = ?
+
+         AND post_id = ?
+
+         AND requester_id = ?
+
+         AND status = ?
+
+         AND status IN ('processing', 'confirmed')
+
+         AND completed_at IS NULL"
+
+    );
+
+    $statement->execute([
+
+        $reason,
+
+        $requestId,
+
+        $postId,
+
+        $requesterId,
+
+        $oldStatus
+
+    ]);
+
+    if ($statement->rowCount() !== 1) {
+
+        throw new DomainException(
+
+            'Không thể báo cáo tranh chấp '
+            . 'do trạng thái yêu cầu đã thay đổi.',
+
+            409
+
+        );
+
+    }
+
+    $notificationType = 'request_disputed';
+
+    $notificationTitle = 'Yêu cầu đang tranh chấp';
+
+    $notificationMessage =
+
+        'Yêu cầu liên quan đến đồ vật "'
+
+        . $post['title']
+
+        . '" đang được báo cáo tranh chấp. '
+        . 'Quá trình trao trả được tạm dừng '
+        . 'để quản trị viên hỗ trợ xử lý.';
+
+    $resultMessage =
+
+        'Đã gửi báo cáo tranh chấp đến quản trị viên.';
+
+
+    // Thông báo cho tất cả Admin đang hoạt động.
+    $statement = $pdo->prepare(
+
+        "INSERT INTO notifications (
+
+            user_id,
+
+            title,
+
+            message,
+
+            notification_type,
+
+            post_id,
+
+            request_id
+
+        )
+
+        SELECT
+
+            id,
+
+            ?,
+
+            ?,
+
+            'request_disputed',
+
+            ?,
+
+            ?
+
+        FROM users
+
+        WHERE role = 'admin'
+
+        AND status = 'active'"
+
+    );
+
+    $statement->execute([
+
+        'Có yêu cầu cần giải quyết tranh chấp',
+
+        'Bài đăng "' . $post['title']
+
+            . '" có yêu cầu tranh chấp. Nội dung: '
+
+            . $reason,
+
+        $postId,
+
+        $requestId
+
+    ]);
+
+    // Đảm bảo thông báo tranh chấp được tạo.
+    if ($statement->rowCount() < 1) {
+
+        throw new DomainException(
+
+            'Không thể chuyển báo cáo đến quản trị viên.',
+
+            409
+
+        );
+
+    }
+
+}
 
 
     // ======================================

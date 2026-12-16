@@ -27,7 +27,7 @@
 
 <link
     rel="stylesheet"
-    href="/timkiemdothatlac/frontend/css/profile.css"
+    href="/timkiemdothatlac/frontend/css/profile.css?v=8"
 >
 
 <link
@@ -54,7 +54,7 @@
         <script src="/timkiemdothatlac/backend/js/post-edit.js?v=7" defer></script>
         <script src="/timkiemdothatlac/backend/js/request-process.js?v=7" defer></script>
         <script src="/timkiemdothatlac/backend/js/handover.js?v=7" defer></script>
-        <script src="/timkiemdothatlac/backend/js/home.js?v=7" defer></script>
+        <script src="/timkiemdothatlac/backend/js/home.js?v=9" defer></script>
 
         <script src="/timkiemdothatlac/backend/js/profile.js?v=7" defer></script>
 
@@ -381,8 +381,9 @@
 
                     <!-- 5.1. Tin đã đăng -->
 
-                    <a href="/timkiemdothatlac/backend/php/my-posts.php"
-                       class="stat-card">
+                    <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts"
+                        data-page="my-posts"
+                        class="stat-card">
 
                         <div class="stat-icon blue">
 
@@ -405,8 +406,9 @@
 
                     <!-- 5.2. Yêu cầu nhận đồ -->
 
-                    <a href="/timkiemdothatlac/backend/php/requests.php"
-                       class="stat-card">
+                    <a href="/timkiemdothatlac/backend/php/home.php?page=requests"
+                        data-page="requests"
+                        class="stat-card">
 
                         <div class="stat-icon purple">
 
@@ -430,8 +432,9 @@
 
                     <!-- 5.3. Tin đang chờ duyệt -->
 
-                    <a href="/timkiemdothatlac/backend/php/my-posts.php?status=pending"
-                       class="stat-card">
+                    <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts"
+                        data-page="my-posts"
+                        class="stat-card">
 
                         <div class="stat-icon orange">
 
@@ -454,8 +457,9 @@
 
                     <!-- 5.4. Tin đã tìm lại -->
 
-                    <a href="/timkiemdothatlac/backend/php/my-posts.php?status=returned"
-                       class="stat-card">
+                    <a href="/timkiemdothatlac/backend/php/home.php?page=my-posts"
+                        data-page="my-posts"
+                        class="stat-card">
 
                         <div class="stat-icon green">
 

@@ -895,3 +895,18 @@
     }
 
 }
+/* ========================================
+   KHẮC PHỤC HIỂN THỊ ẢNH ĐỒ VẬT
+======================================== */
+
+.mp-post-image img[hidden],
+.mp-image-placeholder[hidden] {
+    display: none !important;
+}
+
+.mp-post-image img:not([hidden]) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

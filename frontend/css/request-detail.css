@@ -824,3 +824,204 @@
     height: 36px;
 
 }
+/* ==========================================
+   BỔ SUNG BẰNG CHỨNG XÁC MINH
+========================================== */
+
+.rd-supplement {
+
+    margin-top: 24px;
+
+    padding: 20px;
+
+    background: #f8faff;
+
+    border: 1px solid #dbeafe;
+
+    border-radius: 12px;
+
+}
+
+.rd-supplement[hidden] {
+
+    display: none !important;
+
+}
+
+.rd-supplement-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 14px;
+
+    color: #2563eb;
+
+}
+
+.rd-supplement-heading h3 {
+
+    margin: 0;
+
+    font-size: 17px;
+
+    font-weight: 600;
+
+}
+
+.rd-supplement-heading svg {
+
+    width: 21px;
+
+    height: 21px;
+
+}
+
+.rd-supplement-message {
+
+    padding: 12px;
+
+    background: #eff6ff;
+
+    border-radius: 8px;
+
+    color: #1e40af;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+}
+
+.rd-supplement label {
+
+    display: block;
+
+    margin: 16px 0 8px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: #334155;
+
+}
+
+.rd-supplement textarea,
+
+.rd-supplement input[type="file"] {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    background: #ffffff;
+
+    border: 1px solid #cbd5e1;
+
+    border-radius: 8px;
+
+    font: inherit;
+
+}
+
+.rd-supplement textarea {
+
+    resize: vertical;
+
+    min-height: 100px;
+
+}
+
+.rd-supplement textarea:focus,
+
+.rd-supplement input:focus {
+
+    outline: 2px solid #93c5fd;
+
+    outline-offset: 1px;
+
+}
+
+.rd-supplement-hint {
+
+    margin-top: 8px;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+    color: #64748b;
+
+}
+
+.rd-supplement-submit {
+
+    width: 100%;
+
+    margin-top: 12px;
+
+    padding: 12px 16px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #2563eb;
+
+    color: #ffffff;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.rd-supplement-submit:hover {
+
+    background: #1d4ed8;
+
+}
+
+.rd-supplement-submit:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+#rdSupplementResult {
+
+    font-size: 14px;
+
+    line-height: 1.5;
+
+    color: #dc2626;
+
+}
+
+#rdSupplementResult.is-success {
+
+    color: #15803d;
+
+}
+
+@media (max-width: 600px) {
+
+    .rd-supplement {
+
+        padding: 14px;
+
+    }
+
+}

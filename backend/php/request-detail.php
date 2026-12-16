@@ -134,9 +134,7 @@ require_once __DIR__ . '/../../config/database.php';
 // Thư mục lưu bằng chứng riêng tư.
 // Không nằm trong thư mục htdocs.
 
-$evidenceDirectory =
-
-    '/Applications/XAMPP/xamppfiles/private/campus_lost_found/evidence';
+$evidenceDirectory = EVIDENCE_PATH;
 
 
 // ==========================================
