@@ -892,3 +892,107 @@ a {
     }
 
 }
+/* =========================================
+   ANH NEN TRUONG DAI HOC QUY NHON
+========================================= */
+
+.register-right {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: #315b91;
+}
+
+/* Anh nen goc */
+.register-right::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(15, 23, 42, 0.35),
+            rgba(15, 23, 42, 0.35)
+        ),
+        url("/timkiemdothatlac/assets/images/campus-qnu.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    z-index: -2;
+}
+
+/* Hieu ung mo vung ria */
+.register-right::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(15, 23, 42, 0.35),
+            rgba(15, 23, 42, 0.35)
+        ),
+        url("../../assets/images/campus-qnu.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    filter: blur(6px);
+
+    -webkit-mask-image: radial-gradient(
+        ellipse at center,
+        transparent 30%,
+        #000 85%
+    );
+
+    mask-image: radial-gradient(
+        ellipse at center,
+        transparent 30%,
+        #000 85%
+    );
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Noi dung tren anh */
+.illustration-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+}
+
+/* An anh minh hoa cu */
+.student-image {
+    display: none;
+}
+
+/* Tieu de */
+.illustration-content h2 {
+    color: #ffffff;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 24px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Tieu de phu */
+.illustration-content h3 {
+    color: #ffffff;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+/* Mo ta */
+.illustration-content p {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 15px;
+    line-height: 1.8;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
